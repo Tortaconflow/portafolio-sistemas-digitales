@@ -135,6 +135,76 @@ export const content = {
     secondary: "Explorar servicios profesionales",
     note: "Aprender no pide registro ni datos personales. Los servicios se cotizan aparte, sin compromiso.",
   },
+  raiz: {
+    hero: {
+      region: "Oaxaca · Tabasco",
+      wordmark: "CÍDIKS",
+      headline: "Webs, WhatsApp e IA para negocios de Oaxaca y Tabasco.",
+      subtitle: "Comprender desde la raíz antes de construir.",
+    },
+    actions: {
+      quote: "Cotizar por WhatsApp",
+      quoteFallback: "Cotiza por WhatsApp",
+      prices: "Ver servicios y precios",
+      learn: "Aprender gratis",
+      allServices: "Ver todos los servicios",
+    },
+    prices: {
+      title: "Servicios y precios",
+      free: "Gratis",
+      planMessage: "Hola, me interesa el plan",
+    },
+    needs: { title: "¿Qué necesitas hoy?" },
+    cases: {
+      title: "Proyectos y evidencia",
+      region: "Rollo de proyectos",
+      swipe: "Desliza",
+      back: "Proyecto anterior",
+      next: "Proyecto siguiente",
+      open: "Ver proyecto",
+      images: {
+        "paraiso-laguna": { width: 1200, height: 750 },
+        gubidxa: { width: 960, height: 1280 },
+        "consejo-cien-miradas": { width: 1200, height: 630 },
+        altitud: { width: 900, height: 1125, src: "/projects/altitud/altitud-001-campaign-900.webp" },
+        "jl-tours": { width: 744, height: 845 },
+      } as Record<string, { width: number; height: number; src?: string }>,
+    },
+    process: { lead: "Primero la raíz, después construir." },
+    learn: {
+      title: "Aprende gratis con CÍDIKS Comunidad",
+      text: "Rutas y guías para mejorar tu negocio a tu ritmo.",
+      action: "Ver las rutas gratuitas de CÍDIKS Comunidad",
+    },
+    origen: {
+      title: "Origen",
+      text: "En Oaxaca la tierra sube; en Tabasco se extiende. CÍDIKS significa «raíz». Por eso empiezo entendiendo tu negocio antes de construir nada.",
+      // TODO(verificar fuente antes de deploy)
+      etymology: "cídiks · «raíz», documentada en ayapaneco de Tabasco",
+    },
+    close: { title: "Hablemos de tu negocio." },
+    photos: {
+      credit: "FOTO: REILY CASTRO",
+      sierra: {
+        file: "sierra",
+        width: 587,
+        height: 1256,
+        alt: "Tejas y casas en una ladera de Oaxaca, con montañas azules bajo el cielo.",
+      },
+      montealban: {
+        file: "montealban-nubes",
+        width: 1033,
+        height: 580,
+        alt: "Vista del valle de Oaxaca desde Monte Albán, con nubes bajas sobre las montañas.",
+      },
+      llanura: {
+        file: "llanura",
+        width: 904,
+        height: 723,
+        alt: "Claro de pasto en Tabasco, rodeado de árboles y plataneras.",
+      },
+    },
+  },
   problem: {
     label: "EL PUNTO DE PARTIDA",
     title: "Una web no genera valor por existir.",

@@ -7,8 +7,25 @@ import {
 } from "./home-community.ts";
 import { useSectionEvent } from "./section-events.ts";
 import { track } from "./analytics.ts";
+import { RaizPhoto } from "./RaizPhoto.tsx";
 
 export function OriginSection({ detailed = false }: { detailed?: boolean }) {
+  if (!detailed) {
+    const { origen, photos } = c.raiz;
+    return (
+      <section className="raiz-wrap raiz-section raiz-origin" aria-labelledby="raiz-origin">
+        <div>
+          <h2 id="raiz-origin">{origen.title}</h2>
+          <p>{origen.text}</p>
+          <p className="raiz-etymology">{origen.etymology}</p>
+        </div>
+        <figure>
+          <RaizPhoto name="llanura" sizes="(max-width: 760px) calc(100vw - 48px), 440px" />
+          <figcaption className="raiz-label">{photos.credit}</figcaption>
+        </figure>
+      </section>
+    );
+  }
   return (
     <section
       className="section container origin-section"
@@ -29,38 +46,29 @@ export function OriginSection({ detailed = false }: { detailed?: boolean }) {
           La frase expresa una forma de trabajar. No es una traducción literal
           indígena ni una afirmación sobre una herencia ancestral.
         </p>
-        {detailed ? (
-          <>
-            <h3>Crear rápido, pero no construir a ciegas.</h3>
-            <p>
-              La IA me permitió producir con rapidez. Los problemas técnicos de
-              uno de mis primeros proyectos me llevaron a estudiar arquitectura,
-              seguridad, pruebas y documentación. Hoy el proceso incluye acordar
-              el alcance, revisar lo construido y explicar sus límites.
-            </p>
-            <h3>Que cada proyecto ayude al siguiente.</h3>
-            <p>
-              La dirección es aprender de decisiones, errores, horas y costos
-              reales. Estoy construyendo ese registro; su valor acumulativo
-              todavía debe comprobarse con proyectos y datos.
-            </p>
-            <details>
-              <summary>Sobre el intercambio en los primeros proyectos</summary>
-              <p>
-                El trueque fue una forma temprana de intercambiar capacidad de
-                producción por un activo valioso: producto, conocimiento,
-                relación o aprendizaje. Cada intercambio necesita alcance, valor
-                y condiciones acordadas. El trabajo comercial se cotiza; el
-                trueque no es el modelo financiero principal.
-              </p>
-            </details>
-          </>
-        ) : (
-          <a className="inline-link" href="#sobre-mi">
-            Conoce la historia y los criterios de CÍDIKS{" "}
-            <span aria-hidden="true">↗</span>
-          </a>
-        )}
+        <h3>Crear rápido, pero no construir a ciegas.</h3>
+        <p>
+          La IA me permitió producir con rapidez. Los problemas técnicos de
+          uno de mis primeros proyectos me llevaron a estudiar arquitectura,
+          seguridad, pruebas y documentación. Hoy el proceso incluye acordar
+          el alcance, revisar lo construido y explicar sus límites.
+        </p>
+        <h3>Que cada proyecto ayude al siguiente.</h3>
+        <p>
+          La dirección es aprender de decisiones, errores, horas y costos
+          reales. Estoy construyendo ese registro; su valor acumulativo
+          todavía debe comprobarse con proyectos y datos.
+        </p>
+        <details>
+          <summary>Sobre el intercambio en los primeros proyectos</summary>
+          <p>
+            El trueque fue una forma temprana de intercambiar capacidad de
+            producción por un activo valioso: producto, conocimiento,
+            relación o aprendizaje. Cada intercambio necesita alcance, valor
+            y condiciones acordadas. El trabajo comercial se cotiza; el
+            trueque no es el modelo financiero principal.
+          </p>
+        </details>
       </div>
     </section>
   );

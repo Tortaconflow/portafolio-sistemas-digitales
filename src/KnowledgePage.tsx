@@ -1,15 +1,13 @@
 import { content as c } from "./content.ts";
 import { EDUCATION_ARTICLES, type EducationArticle } from "./education.ts";
-import { HomeHero } from "./HomeHero.tsx";
-import { HomeJourney } from "./HomeJourney.tsx";
+import { RaizHome } from "./RaizHome.tsx";
 
 export function StaticHome() {
   return (
     <>
       <SiteHeader />
       <main id="main">
-        <HomeHero />
-        <HomeJourney onInterest={() => {}} onSelectProject={() => {}} />
+        <RaizHome />
       </main>
       <SiteFooter />
     </>
