@@ -211,7 +211,7 @@ test("mensaje largo completo y alternativa si el portapapeles falla", async ({ p
   expect(await message.evaluate((element: HTMLTextAreaElement) => element.selectionEnd - element.selectionStart)).toBe((await message.inputValue()).length);
 });
 
-test("ruta directa, HTML sin JavaScript y navegación editorial existente", async ({ page, browser, baseURL }) => {
+test("ruta directa, HTML sin JavaScript y navegación editorial existente", async ({ page, browser, baseURL, isMobile }) => {
   const noJs = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const staticPage = await noJs.newPage();
   expect((await staticPage.goto("/asesor-ia/"))?.status()).toBe(200);
@@ -222,7 +222,10 @@ test("ruta directa, HTML sin JavaScript y navegación editorial existente", asyn
   await expect(staticPage).toHaveURL(/\/conocimiento\/$/);
   await noJs.close();
   await page.goto("/");
-  await page.getByRole("link", { name: "Crear un brief con el Asesor CÍDIKS", exact: true }).click();
+  if (isMobile) await page.getByRole("button", { name: /Menú/ }).click();
+  const diagnosis = page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Diagnóstico", exact: true });
+  await expect(diagnosis).toHaveAttribute("href", "/asesor-ia/");
+  await diagnosis.click();
   await page.getByRole('button', { name: /Quiero responder unas preguntas/ }).click();
   await expect(page.locator("#advisor-activity")).toBeVisible();
   await page.getByRole("link", { name: "Conocimiento", exact: true }).click();
