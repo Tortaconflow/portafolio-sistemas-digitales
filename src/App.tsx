@@ -1,8 +1,8 @@
 import { track } from "./analytics";
-import { HomeJourney, OriginSection } from "./HomeJourney";
+import { OriginSection } from "./HomeJourney";
 import { CaseEvidence } from "./CaseEvidence";
 import { Contact } from "./Contact";
-import { HomeHero } from "./HomeHero";
+import { RaizHome } from "./RaizHome";
 import { FloatingAssistant } from "./components/FloatingAssistant";
 import { useSectionEvent } from "./section-events";
 import {
@@ -633,20 +633,7 @@ export function App() {
         </div>
       </header>
       <main id="main">
-        {view === "inicio" && <HomeHero />}
-        {view === "inicio" && (
-          <HomeJourney
-            onInterest={setInterest}
-            onSelectProject={(p, i) => {
-              if (i === 0) window.location.hash = "#paraiso-laguna";
-              else {
-                window.history.pushState(null, "", "#casos");
-                window.dispatchEvent(new PopStateEvent("popstate"));
-                setProject(p);
-              }
-            }}
-          />
-        )}
+        {view === "inicio" && <RaizHome />}
         {view === "diagnostico" && (
           <>
             <section

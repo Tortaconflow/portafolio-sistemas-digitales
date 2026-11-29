@@ -15,10 +15,11 @@ import { track } from "../src/analytics.ts";
 
 const html = readFileSync("dist/index.html", "utf8");
 assert.ok(
-  html.includes("Comprender antes"),
+  html.includes(content.raiz.hero.headline),
   "Home should have readable HTML before JS",
 );
-assert.ok(html.includes("de construir."));
+assert.ok(html.includes(content.raiz.hero.subtitle));
+assert.equal((html.match(/<h1[ >]/g) || []).length, 1, "Un solo h1 en la home prerenderizada");
 assert.ok(
   /<title>[^<]*Educación gratuita[^<]*Oaxaca<\/title>/.test(html) &&
     /<meta name="description" content="[^"]*Aprende gratis[^"]*orientación[^"]*servicios|<meta name="description" content="[^"]*Aprende gratis[^"]*contrata[^"]*Oaxaca/.test(html),
@@ -33,7 +34,7 @@ assert.equal(
   EDUCATION_ARTICLES.length,
   "Unique article slugs",
 );
-// La vista previa de Comunidad en la home no importa las fuentes (peso del JavaScript):
+// Se conservan los datos de la vista previa extendida de Comunidad:
 // aquí se comprueba que sus rutas y cantidades coinciden con /comunidad/ y los recursos verificados.
 const verifiedForHome = COMMUNITY_RESOURCES.filter(
   (r): r is VerifiedCommunityResource => r.status === "verified",
@@ -141,7 +142,7 @@ for (const r of COMMUNITY_RESOURCES.filter((r) => r.status === "pending")) {
   assert.ok(!community.includes(`data-community-resource="${r.id}"`), `Un pendiente no se muestra como recurso: ${r.id}`);
 }
 assert.ok(!/<a[\s>]/.test(pendingHtml), "Los recursos pendientes no llevan enlaces");
-// Descubrimiento: Comunidad es visible en la home (hero, selector, sección propia y cierre)
+// Comunidad es visible en la home (encabezado, hero y sección propia)
 // y se enlaza desde el índice de Conocimiento.
 const knowledgeIndex = readFileSync("dist/conocimiento/index.html", "utf8");
 assert.equal(
@@ -150,7 +151,7 @@ assert.equal(
   "Conocimiento enlaza a Comunidad desde el encabezado y desde su cuerpo",
 );
 const homeLinks = html.split(`href="${COMMUNITY_PAGE.path}"`).length - 1;
-assert.ok(homeLinks >= 4, `La home enlaza a Comunidad desde varios bloques (${homeLinks})`);
+assert.ok(homeLinks >= 3, `La home enlaza a Comunidad desde varios bloques (${homeLinks})`);
 const learnSection = html.match(/<section[^>]*id="aprende"[\s\S]*?<\/section>/)?.[0] ?? "";
 assert.ok(
   learnSection.includes(`href="${COMMUNITY_PAGE.path}"`),
@@ -161,18 +162,21 @@ assert.ok(
   "La home solo orienta: las guías se enlazan desde /comunidad/ y /conocimiento/",
 );
 assert.ok(!/<script/.test(learnSection) && !/https?:\/\//.test(learnSection), "#aprende sin scripts ni enlaces externos");
-// Orden de la home: selector de necesidades y Comunidad antes que los servicios.
-const at = (needle: string) => html.indexOf(needle);
+// Orden comercial del HTML prerenderizado.
+const sections = ["inicio", "precios-inicio", "raiz-featured-title", "raiz-process", "necesidades", "raiz-cases", "aprende", "raiz-origin", "final-title"];
+const positions = sections.map((id) => html.indexOf(`id="${id}"`));
 assert.ok(
-  at('id="necesidades"') > at('id="inicio"') &&
-    at('id="aprende"') > at('id="necesidades"') &&
-    at('id="soluciones"') > at('id="aprende"'),
-  "Orden: hero, necesidades, Comunidad, servicios",
+  positions.every((position, index) => position !== -1 && (index === 0 || position > positions[index - 1])),
+  "Orden: hero, precios, caso destacado, proceso, necesidades, casos, Aprende, origen y cierre",
 );
-for (const href of ["/comunidad/", "/asesor-ia/", "/conocimiento/", "#servicios"]) {
-  const needs = html.match(/<section[^>]*id="necesidades"[\s\S]*?<\/section>/)?.[0] ?? "";
-  assert.ok(needs.includes(`href="${href}"`), `Selector de necesidades enlaza a ${href}`);
+for (const id of ["metodo", "demo", "soluciones", "identidad"]) {
+  assert.ok(!html.includes(`id="${id}"`), `#${id} fuera de la composición de inicio`);
 }
+const needs = html.match(/<section[^>]*id="necesidades"[\s\S]*?<\/section>/)?.[0] ?? "";
+assert.equal((needs.match(/href="#servicios"/g) || []).length, content.services.items.length);
+assert.ok(html.includes(content.raiz.hero.imageAlt) && html.includes("<clipPath"), "Rótulo vectorial en el HTML estático");
+assert.ok(!html.includes("/brand/raiz/"), "La portada no incrusta fotografías de territorio");
+assert.ok(html.includes(content.raiz.origen.sourceUrl), "Origen enlaza la fuente del nombre");
 for (const path of ["/", content.advisor.path, ...pages]) {
   const nav =
     readFileSync(`dist${path}index.html`, "utf8").match(
