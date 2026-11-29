@@ -14,8 +14,8 @@ test("hero comercial: encabezado único, WhatsApp primero y Comunidad en las acc
   await expect(actions.nth(0)).toHaveAccessibleName(raiz.actions.quote);
   await expect(actions.nth(0)).toHaveAttribute("href", c.links.whatsapp);
   await expect(actions.nth(0)).toHaveAttribute("rel", /\bnoopener\b/);
-  await expect(actions.nth(1)).toHaveText(raiz.actions.prices);
-  await expect(actions.nth(1)).toHaveAttribute("href", "#precios");
+  await expect(actions.nth(1)).toHaveAccessibleName(raiz.actions.homePrices);
+  await expect(actions.nth(1)).toHaveAttribute("href", "#precios-inicio");
   await expect(actions.nth(2)).toHaveAttribute("href", "/comunidad/");
 
   const noJs = await browser.newContext({ javaScriptEnabled: false, baseURL });
@@ -23,6 +23,7 @@ test("hero comercial: encabezado único, WhatsApp primero y Comunidad en las acc
     const staticHome = await noJs.newPage();
     await staticHome.goto("/");
     await expect(staticHome.getByRole("heading", { level: 1 })).toHaveText(raiz.hero.headline);
+    await expect(staticHome.getByRole("img", { name: raiz.hero.imageAlt })).toBeVisible();
     await expect(staticHome.locator(".hero-actions a").first()).toHaveAttribute("href", c.links.whatsapp);
     await expect(staticHome.locator("#precios-inicio .raiz-plan")).toHaveCount(3);
   } finally {
@@ -30,15 +31,20 @@ test("hero comercial: encabezado único, WhatsApp primero y Comunidad en las acc
   }
 
   await actions.nth(1).click();
-  await expect(page).toHaveURL(/#precios$/);
-  await expect(page.locator("#precios")).toBeVisible();
+  await expect(page).toHaveURL(/#precios-inicio$/);
+  await expect(page.locator("#precios-inicio")).toBeInViewport();
 });
 
 test("precios: tres planes del catálogo con montos y mensajes de WhatsApp", async ({ page }) => {
   await page.goto("/");
   const prices = page.locator("#precios-inicio");
-  const cards = prices.getByRole("article");
+  const cards = prices.locator(".raiz-plan");
   await expect(cards).toHaveCount(3);
+  const details = prices.locator(".raiz-plan-details");
+  await expect(details).not.toHaveAttribute("open");
+  await details.locator("summary").click();
+  const planDetails = details.getByRole("article");
+  await expect(planDetails).toHaveCount(3);
 
   for (const [index, plan] of c.pricing.plans.entries()) {
     const card = cards.nth(index);
@@ -46,8 +52,9 @@ test("precios: tres planes del catálogo con montos y mensajes de WhatsApp", asy
     await expect(card.locator(".raiz-price")).toHaveText(
       plan.price === 0 ? raiz.prices.free : `${c.pricing.from} $${plan.price.toLocaleString("es-MX")} ${c.pricing.currency}`,
     );
-    await expect(card.getByRole("listitem")).toHaveText(plan.items);
-    const href = await card.getByRole("link", { name: new RegExp(plan.cta) }).getAttribute("href");
+    const planDetail = planDetails.nth(index);
+    await expect(planDetail.getByRole("listitem")).toHaveText(plan.items);
+    const href = await planDetail.getByRole("link", { name: new RegExp(plan.cta) }).getAttribute("href");
     const quote = new URL(href!);
     const destination = new URL(c.links.whatsapp);
     expect(`${quote.origin}${quote.pathname}`).toEqual(`${destination.origin}${destination.pathname}`);
@@ -79,6 +86,9 @@ test("necesidades y Comunidad: seis servicios y un acceso breve a las rutas grat
 test("el rollo muestra casos aprobados y avanza una tarjeta con teclado y botones", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  const featured = page.getByRole("region", { name: "Paraíso Laguna", exact: true });
+  await expect(featured.getByRole("group", { name: raiz.cases.featured.pathLabel })).toContainText(raiz.cases.featured.steps[1]);
+  await expect(featured.getByRole("link")).toHaveAttribute("href", "#paraiso-laguna");
   const roll = page.getByRole("region", { name: raiz.cases.region });
   const approved = c.projects.filter((project) => project.evidenceApproved);
   await expect(roll.getByRole("heading")).toHaveText(approved.map((project) => project.title));
@@ -120,7 +130,7 @@ test("home accesible WCAG 2.1 A/AA y sin desbordes en móvil y escritorio", asyn
     .analyze();
   expect(result.violations, JSON.stringify(result.violations, null, 2)).toEqual([]);
 
-  const targets = page.locator(".raiz").locator("a, button");
+  const targets = page.locator(".raiz").locator("a:visible, button:visible, summary:visible");
   expect(await targets.evaluateAll((nodes) => nodes.every((node) => node.getBoundingClientRect().height >= 44))).toBe(true);
 
   for (const width of [320, 390, 1440]) {
@@ -129,6 +139,8 @@ test("home accesible WCAG 2.1 A/AA y sin desbordes en móvil y escritorio", asyn
   }
   if (isMobile) {
     await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator(".hero-actions").getByRole("link", { name: raiz.actions.quote })).toBeInViewport();
+    await expect(page.locator(".raiz-price").first()).toBeInViewport();
     await page.getByRole("button", { name: /Menú/ }).click();
     const nav = page.getByRole("navigation", { name: "Principal" });
     await expect(nav.getByRole("link").first()).toHaveText("Comunidad");

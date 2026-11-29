@@ -1,5 +1,18 @@
 # Portada comercial Raíz v6
 
+## Revisión aprobada · paisaje en el rótulo
+
+El paisaje de Oaxaca y Tabasco se representa con trazos vectoriales dentro de las letras de CÍDIKS. Las fotos de referencia siguen disponibles para Origen. En la portada, el botón de WhatsApp y los tres montos quedan antes de Paraíso Laguna y del proceso breve. El acceso a Comunidad se conserva entre las acciones del hero.
+
+- «Ver precios» del hero lleva a `#precios-inicio`. En el cierre, «Ver servicios y precios» abre `#precios`, la vista completa de Servicios.
+- El catálogo breve muestra los montos directamente. El desplegable conserva las inclusiones, las condiciones y los mensajes de WhatsApp por plan.
+- La ficha oscura de Paraíso Laguna muestra el recorrido entre la web de experiencias y WhatsApp. Su enlace abre el caso existente. El rollo de proyectos conserva los casos aprobados.
+- Origen atribuye el nombre al vocabulario ayapaneco de Antonio García de León, página 222. [Artículo publicado por el INAH](https://revistas.inah.gob.mx/index.php/anales/article/download/7285/8128#page=14).
+
+Las capturas y los detalles de abajo documentan la primera versión de Raíz v6.
+
+## Primera versión
+
 Rama local `feat/raiz-ventas-v6`, creada desde `main` en `43ee763`. El ZIP se descomprimió en `raiz-v6/` y esa carpeta se excluyó en `.git/info/exclude`.
 
 ## Qué cambió

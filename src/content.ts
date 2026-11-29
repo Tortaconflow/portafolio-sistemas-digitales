@@ -139,13 +139,16 @@ export const content = {
     hero: {
       region: "Oaxaca · Tabasco",
       wordmark: "CÍDIKS",
+      imageAlt: "CÍDIKS con las capas de la sierra de Oaxaca y el horizonte de Tabasco dentro de las letras",
       headline: "Webs, WhatsApp e IA para negocios de Oaxaca y Tabasco.",
       subtitle: "Comprender desde la raíz antes de construir.",
+      contactPrompt: "¿Qué parte de tu negocio quieres mejorar?",
     },
     actions: {
       quote: "Cotizar por WhatsApp",
       quoteFallback: "Cotiza por WhatsApp",
       prices: "Ver servicios y precios",
+      homePrices: "Ver precios",
       learn: "Aprender gratis",
       allServices: "Ver todos los servicios",
     },
@@ -153,10 +156,17 @@ export const content = {
       title: "Servicios y precios",
       free: "Gratis",
       planMessage: "Hola, me interesa el plan",
+      details: "Ver qué incluye cada plan",
     },
     needs: { title: "¿Qué necesitas hoy?" },
     cases: {
       title: "Proyectos y evidencia",
+      featured: {
+        label: "Caso documentado · Turismo",
+        description: "Una web para consultar experiencias y contactar por WhatsApp desde el celular.",
+        pathLabel: "Recorrido de Paraíso Laguna",
+        steps: ["Web de experiencias", "Consultas por WhatsApp"],
+      },
       region: "Rollo de proyectos",
       swipe: "Desliza",
       back: "Proyecto anterior",
@@ -170,7 +180,15 @@ export const content = {
         "jl-tours": { width: 744, height: 845 },
       } as Record<string, { width: number; height: number; src?: string }>,
     },
-    process: { lead: "Primero la raíz, después construir." },
+    process: {
+      title: "Primero entendemos tu negocio.",
+      detail: "Ver el método completo",
+      steps: [
+        { title: "Escuchar", text: "Conocemos tu oferta y cómo te encuentran tus clientes." },
+        { title: "Entender", text: "Ubicamos dónde se atora el recorrido." },
+        { title: "Construir", text: "Probamos contigo la solución acordada." },
+      ],
+    },
     learn: {
       title: "Aprende gratis con CÍDIKS Comunidad",
       text: "Rutas y guías para mejorar tu negocio a tu ritmo.",
@@ -178,9 +196,9 @@ export const content = {
     },
     origen: {
       title: "Origen",
-      text: "En Oaxaca la tierra sube; en Tabasco se extiende. CÍDIKS significa «raíz». Por eso empiezo entendiendo tu negocio antes de construir nada.",
-      // TODO(verificar fuente antes de deploy)
-      etymology: "cídiks · «raíz», documentada en ayapaneco de Tabasco",
+      text: "CÍDIKS toma su nombre de cídiks, «raíz» en un vocabulario ayapaneco de Tabasco.",
+      source: "Vocabulario de Antonio García de León, INAH, p. 222",
+      sourceUrl: "https://revistas.inah.gob.mx/index.php/anales/article/download/7285/8128#page=14",
     },
     close: { title: "Hablemos de tu negocio." },
     photos: {

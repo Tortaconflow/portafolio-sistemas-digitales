@@ -2,7 +2,7 @@ import { useId, useRef } from "react";
 import { track } from "./analytics.ts";
 import { content as c, isWebUrl } from "./content.ts";
 import { OriginSection } from "./HomeJourney.tsx";
-import { RaizPhoto } from "./RaizPhoto.tsx";
+import { RaizLandscape } from "./RaizLandscape.tsx";
 import { useSectionEvent } from "./section-events.ts";
 
 const r = c.raiz;
@@ -12,11 +12,8 @@ function RaizHero() {
   return (
     <section id="inicio" className="raiz-wrap raiz-hero" aria-labelledby="raiz-headline">
       <div>
-        <p className="raiz-label">{r.hero.region}</p>
-        <div className="raiz-wordmark" aria-hidden="true">{r.hero.wordmark}</div>
         <h1 id="raiz-headline">{r.hero.headline}</h1>
         <p className="raiz-subtitle">{r.hero.subtitle}</p>
-        <p className="raiz-intro">{c.hero.body}</p>
         <div className="hero-actions raiz-actions">
           <a
             className="raiz-button"
@@ -30,23 +27,19 @@ function RaizHero() {
           >
             {r.actions.quote} <Arrow />
           </a>
-          <a className="raiz-button raiz-button-outline" href="#precios" onClick={() => track("hero_cta_click", { target: "servicios" })}>
-            {r.actions.prices}
+          <a className="raiz-text-link" href="#precios-inicio" onClick={() => track("hero_cta_click", { target: "servicios" })}>
+            {r.actions.homePrices} <span aria-hidden="true">↓</span>
           </a>
           <a className="raiz-text-link" href="/comunidad/" onClick={() => track("hero_cta_click", { target: "comunidad" })}>
             {r.actions.learn} <Arrow />
           </a>
         </div>
+        <p className="raiz-contact-prompt">{r.hero.contactPrompt}</p>
       </div>
 
-      <figure className="raiz-frame">
-        <div className="raiz-frame-image">
-          <RaizPhoto name="sierra" sizes="(max-width: 379px) calc(100vw - 68px), 310px" eager />
-          <svg className="raiz-cloud" viewBox="0 0 320 36" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 16C38 4 69 17 108 8s75 7 115 1 67 7 97-2v21c-34 6-60-4-96 1s-77-9-117-2S41 22 0 34Z" />
-          </svg>
-        </div>
-        <figcaption className="raiz-label">{r.photos.credit}</figcaption>
+      <figure className="raiz-landscape">
+        <RaizLandscape />
+        <figcaption className="raiz-label">{r.hero.region}</figcaption>
       </figure>
     </section>
   );
@@ -54,47 +47,72 @@ function RaizHero() {
 
 function PricingWindow() {
   return (
-    <section id="precios-inicio" className="raiz-wrap raiz-section" aria-labelledby="raiz-prices">
+    <section id="precios-inicio" className="raiz-wrap raiz-pricing" aria-labelledby="raiz-prices">
       <h2 id="raiz-prices">{r.prices.title}</h2>
-      <p>{c.pricing.body}</p>
-      <figure className="raiz-prices-photo">
-        <div className="raiz-panes">
-          <RaizPhoto name="montealban" sizes="(max-width: 1279px) calc(100vw - 48px), 1200px" />
-        </div>
-        <figcaption className="raiz-label">{r.photos.credit}</figcaption>
-      </figure>
-
       <div className="raiz-plans">
-        {c.pricing.plans.map((plan) => {
-          const url = new URL(c.links.whatsapp);
-          url.searchParams.set("text", `${r.prices.planMessage} ${plan.name}.`);
-          const price = plan.price === 0
-            ? r.prices.free
-            : `${c.pricing.from} $${plan.price.toLocaleString("es-MX")} ${c.pricing.currency}`;
-
-          return (
-            <article className="raiz-plan" key={plan.id}>
-              <h3>{plan.name}</h3>
-              <p className="raiz-price">{price}</p>
-              <ul>
-                {plan.items.map((item) => <li key={item}>{item}</li>)}
-              </ul>
-              <a
-                className="raiz-button raiz-button-outline"
-                href={url.href}
-                target="_blank"
-                rel="noopener"
-                onClick={() => track("contact_click", { channel: "whatsapp", origin: "direct" })}
-              >
-                {plan.cta} <Arrow />
-              </a>
-            </article>
-          );
-        })}
+        {c.pricing.plans.map((plan) => (
+          <article className="raiz-plan" key={plan.id}>
+            <h3>{plan.name}</h3>
+            <p className="raiz-price">
+              {plan.price === 0 ? r.prices.free : `${c.pricing.from} $${plan.price.toLocaleString("es-MX")} ${c.pricing.currency}`}
+            </p>
+          </article>
+        ))}
       </div>
-      <div className="raiz-price-notes">
-        <div><p>{c.pricing.advance}</p><p>{c.pricing.extra}</p></div>
-        <a className="raiz-text-link" href="#servicios">{r.actions.allServices} <Arrow /></a>
+      <p className="raiz-price-note">{c.pricing.body}</p>
+      <details className="raiz-plan-details">
+        <summary>{r.prices.details} <span aria-hidden="true">⌄</span></summary>
+        <div className="raiz-plan-catalog">
+          {c.pricing.plans.map((plan) => {
+            const url = new URL(c.links.whatsapp);
+            url.searchParams.set("text", `${r.prices.planMessage} ${plan.name}.`);
+            return (
+              <article className="raiz-plan-detail" key={plan.id}>
+                <h3>{plan.name}</h3>
+                <ul>
+                  {plan.items.map((item) => <li key={item}>{item}</li>)}
+                </ul>
+                <a
+                  className="raiz-button raiz-button-outline"
+                  href={url.href}
+                  target="_blank"
+                  rel="noopener"
+                  onClick={() => track("contact_click", { channel: "whatsapp", origin: "direct" })}
+                >
+                  {plan.cta} <Arrow />
+                </a>
+              </article>
+            );
+          })}
+        </div>
+        <div className="raiz-price-notes">
+          <div><p>{c.pricing.advance}</p><p>{c.pricing.extra}</p></div>
+          <a className="raiz-text-link" href="#servicios">{r.actions.allServices} <Arrow /></a>
+        </div>
+      </details>
+    </section>
+  );
+}
+
+function FeaturedProject() {
+  const project = c.projects.find(({ id, evidenceApproved }) => id === "paraiso-laguna" && evidenceApproved);
+  if (!project) return null;
+
+  const featured = r.cases.featured;
+  return (
+    <section className="raiz-featured" aria-labelledby="raiz-featured-title">
+      <div className="raiz-wrap raiz-featured-body">
+        <div>
+          <p className="raiz-label">{featured.label}</p>
+          <h2 id="raiz-featured-title">{project.title}</h2>
+          <p>{featured.description}</p>
+          <a className="raiz-text-link" href={`#${project.id}`}>{r.cases.open} <Arrow /></a>
+        </div>
+        <div className="raiz-featured-flow" role="group" aria-label={featured.pathLabel}>
+          <strong>{featured.steps[0]}</strong>
+          <span aria-hidden="true">→</span>
+          <strong>{featured.steps[1]}</strong>
+        </div>
       </div>
     </section>
   );
@@ -186,18 +204,19 @@ function ProjectRoll() {
 function RaizProcess() {
   const ref = useSectionEvent("methodology_view", { location: "home" });
   return (
-    <section className="raiz-wrap raiz-section" ref={ref} aria-labelledby="raiz-process">
-      <p className="raiz-label">{r.process.lead}</p>
-      <h2 id="raiz-process">{c.process.title}</h2>
-      <ol className="raiz-steps">
-        {c.process.items.map((step, index) => (
-          <li key={step.title}>
-            <span className="raiz-label" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-            <h3>{step.title}</h3>
-            <p>{step.text}</p>
-          </li>
-        ))}
-      </ol>
+    <section className="raiz-wrap raiz-section raiz-process" ref={ref} aria-labelledby="raiz-process">
+      <h2 id="raiz-process">{r.process.title}</h2>
+      <div>
+        <ol className="raiz-steps">
+          {r.process.steps.map((step) => (
+            <li key={step.title}>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </li>
+          ))}
+        </ol>
+        <a className="raiz-text-link" href="#proceso">{r.process.detail} <Arrow /></a>
+      </div>
     </section>
   );
 }
@@ -224,6 +243,8 @@ export function RaizHome() {
     <div className="raiz">
       <RaizHero />
       <PricingWindow />
+      <FeaturedProject />
+      <RaizProcess />
 
       <section id="necesidades" className="raiz-wrap raiz-section" aria-labelledby="raiz-needs">
         <h2 id="raiz-needs">{r.needs.title}</h2>
@@ -238,8 +259,6 @@ export function RaizHome() {
       </section>
 
       <ProjectRoll />
-      <RaizProcess />
-      <StoneBand />
 
       <section id="aprende" className="raiz-wrap raiz-section raiz-learn" aria-labelledby="raiz-learn">
         <div>

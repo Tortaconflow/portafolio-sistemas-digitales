@@ -7,22 +7,17 @@ import {
 } from "./home-community.ts";
 import { useSectionEvent } from "./section-events.ts";
 import { track } from "./analytics.ts";
-import { RaizPhoto } from "./RaizPhoto.tsx";
 
 export function OriginSection({ detailed = false }: { detailed?: boolean }) {
   if (!detailed) {
-    const { origen, photos } = c.raiz;
+    const { origen } = c.raiz;
     return (
       <section className="raiz-wrap raiz-section raiz-origin" aria-labelledby="raiz-origin">
-        <div>
-          <h2 id="raiz-origin">{origen.title}</h2>
-          <p>{origen.text}</p>
-          <p className="raiz-etymology">{origen.etymology}</p>
-        </div>
-        <figure>
-          <RaizPhoto name="llanura" sizes="(max-width: 760px) calc(100vw - 48px), 440px" />
-          <figcaption className="raiz-label">{photos.credit}</figcaption>
-        </figure>
+        <h2 id="raiz-origin">{origen.title}</h2>
+        <p>{origen.text}</p>
+        <a className="raiz-text-link" href={origen.sourceUrl} target="_blank" rel="noopener">
+          {origen.source} <span aria-hidden="true">↗</span>
+        </a>
       </section>
     );
   }

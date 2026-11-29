@@ -163,22 +163,20 @@ assert.ok(
 );
 assert.ok(!/<script/.test(learnSection) && !/https?:\/\//.test(learnSection), "#aprende sin scripts ni enlaces externos");
 // Orden comercial del HTML prerenderizado.
-const sections = ["inicio", "precios-inicio", "necesidades", "raiz-cases", "raiz-process", "aprende", "raiz-origin", "final-title"];
+const sections = ["inicio", "precios-inicio", "raiz-featured-title", "raiz-process", "necesidades", "raiz-cases", "aprende", "raiz-origin", "final-title"];
 const positions = sections.map((id) => html.indexOf(`id="${id}"`));
 assert.ok(
   positions.every((position, index) => position !== -1 && (index === 0 || position > positions[index - 1])),
-  "Orden: hero, precios, necesidades, casos, proceso, Aprende, origen y cierre",
+  "Orden: hero, precios, caso destacado, proceso, necesidades, casos, Aprende, origen y cierre",
 );
 for (const id of ["metodo", "demo", "soluciones", "identidad"]) {
   assert.ok(!html.includes(`id="${id}"`), `#${id} fuera de la composición de inicio`);
 }
 const needs = html.match(/<section[^>]*id="necesidades"[\s\S]*?<\/section>/)?.[0] ?? "";
 assert.equal((needs.match(/href="#servicios"/g) || []).length, content.services.items.length);
-for (const photo of ["sierra", "montealban-nubes", "llanura"]) {
-  for (const file of [`${photo}.webp`, `${photo}-480.webp`]) {
-    assert.ok(html.includes(`/brand/raiz/${file}`) && existsSync(`dist/brand/raiz/${file}`), `Foto local: ${file}`);
-  }
-}
+assert.ok(html.includes(content.raiz.hero.imageAlt) && html.includes("<clipPath"), "Rótulo vectorial en el HTML estático");
+assert.ok(!html.includes("/brand/raiz/"), "La portada no incrusta fotografías de territorio");
+assert.ok(html.includes(content.raiz.origen.sourceUrl), "Origen enlaza la fuente del nombre");
 for (const path of ["/", content.advisor.path, ...pages]) {
   const nav =
     readFileSync(`dist${path}index.html`, "utf8").match(
