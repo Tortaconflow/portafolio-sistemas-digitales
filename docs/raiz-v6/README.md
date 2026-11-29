@@ -9,7 +9,9 @@ El paisaje de Oaxaca y Tabasco se representa con trazos vectoriales dentro de la
 - La ficha oscura de Paraíso Laguna muestra el recorrido entre la web de experiencias y WhatsApp. Su enlace abre el caso existente. El rollo de proyectos conserva los casos aprobados.
 - Origen atribuye el nombre al vocabulario ayapaneco de Antonio García de León, página 222. [Artículo publicado por el INAH](https://revistas.inah.gob.mx/index.php/anales/article/download/7285/8128#page=14).
 
-Las capturas y los detalles de abajo documentan la primera versión de Raíz v6.
+**Capturas de la revisión aprobada.** [Escritorio, 1440 px](portada-aprobada-1440.png) · [Móvil, 390 px](portada-aprobada-390.png).
+
+Las capturas y los detalles de la sección siguiente documentan la primera versión de Raíz v6.
 
 ## Primera versión
 
