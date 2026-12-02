@@ -65,7 +65,7 @@ export const COMMUNITY_MISSIONS: readonly CommunityMission[] = [
     skillPracticed: "Conversión clara de interés en pedidos",
     curiosity: {
       context:
-        "Publicaste la foto de tu producto estrella. En 24 horas tuviste buena respuesta visual, pero tu bandeja de pedidos sigue vacía.",
+        "Valeria vende tote bags estampadas en «Bruma Textil». Ayer publicó su diseño nuevo: en 24 horas recibió buena respuesta visual, pero su libreta de pedidos sigue en cero.",
       metrics: [
         { value: "86", label: "Me gusta", tone: "warm" },
         { value: "14", label: "Comentarios «Info»", tone: "neutral" },
@@ -73,52 +73,52 @@ export const COMMUNITY_MISSIONS: readonly CommunityMission[] = [
       ],
     },
     decision: {
-      prompt: "Tienes presupuesto y tiempo limitados esta semana. ¿Qué decides hacer primero?",
+      prompt: "Valeria tiene tiempo y presupuesto limitados esta semana. ¿Qué experimento le recomiendas probar primero?",
       options: [
         {
           id: "pagar-pauta",
           label: "Invertir \$300 en publicidad para llegar a más personas",
-          summary: "Si 86 personas dieron me gusta, quizá con 1,000 alcances sí lleguen compradores.",
-          consequenceTitle: "Más visitas, el mismo cuello de botella",
+          summary: "Hipótesis: si 86 personas dieron me gusta, quizá con 1,000 alcances sí lleguen compradores.",
+          consequenceTitle: "Ejemplo hipotético: más visitas, el mismo cuello de botella",
           consequenceDetail:
-            "Simulación editorial: aumentas el alcance, pero quienes entran siguen sin ver precio, tiempos de entrega ni cómo pedir. Terminas respondiendo 40 mensajes manuales con la misma fricción.",
+            "Ejemplo hipotético (no es una predicción garantizada): aumentas el alcance, pero quienes entran siguen sin ver precio, tiempos de entrega ni cómo pedir. Valeria termina respondiendo 40 mensajes manuales con la misma fricción.",
           simulatedMetrics: [
-            { label: "Alcance simulado", before: "420", after: "1,850" },
+            { label: "Alcance hipotético", before: "420", after: "1,850" },
             { label: "Mensajes «¿Precio?»", before: "14", after: "52" },
             { label: "Pedidos cerrados", before: "0", after: "1–2 (con alta fricción)" },
           ],
           feedback:
-            "Pagar anuncios amplifica lo que ya existe. Si tu oferta no está clara, solo pagas por multiplicar las dudas.",
+            "Pagar anuncios amplifica lo que ya existe. Si tu hipótesis es que falta alcance, primero asegúrate de que quienes ya llegan puedan comprar sin fricción.",
         },
         {
           id: "bajar-precio",
           label: "Hacer una promoción de 20% de descuento por 48 horas",
-          summary: "Tal vez el producto se percibe caro y un descuento destrabe la primera compra.",
-          consequenceTitle: "Menos margen sin resolver la duda real",
+          summary: "Hipótesis: tal vez el producto se percibe caro y un descuento destrabe la primera compra.",
+          consequenceTitle: "Ejemplo hipotético: menos margen sin validar si el precio era el problema",
           consequenceDetail:
-            "Simulación editorial: el problema no era el precio (nadie lo conocía aún). Bajar el margen antes de explicar qué vendes reduce tu ganancia cuando sí te compren.",
+            "Ejemplo hipotético: el público ni siquiera conocía el precio original. Bajar el margen antes de comprobar si el obstáculo era la falta de información reduce tu ganancia.",
           simulatedMetrics: [
             { label: "Margen por unidad", before: "35%", after: "15%" },
             { label: "Dudas sobre entrega", before: "Altas", after: "Iguales" },
             { label: "Pedidos cerrados", before: "0", after: "1 (con margen bajo)" },
           ],
           feedback:
-            "Un descuento no sustituye la claridad. Antes de bajar precios, asegúrate de que el cliente entienda qué recibe y cómo pedirlo.",
+            "Un descuento puede funcionar cuando el cliente ya conoce el valor y compara opciones, pero no resuelve la falta de claridad básica.",
         },
         {
           id: "aclarar-oferta",
           label: "Corregir la ficha: precio visible, qué incluye y botón directo de pedido",
-          summary: "Antes de buscar más gente, eliminar las dudas de quienes ya mostraron interés.",
-          consequenceTitle: "Fricción reducida desde el primer contacto",
+          summary: "Hipótesis: antes de buscar más gente, eliminar las dudas de quienes ya mostraron interés.",
+          consequenceTitle: "Ejemplo hipotético: fricción reducida desde el primer contacto",
           consequenceDetail:
-            "Simulación editorial: quienes ya te siguen ven el precio, qué incluye y cómo apartarlo en 2 pasos. Las preguntas dejan de ser «¿info?» y pasan a ser «¿tienes en talla M?».",
+            "Ejemplo hipotético: quienes ya siguen a Bruma Textil ven el precio, medidas y cómo apartar en 2 pasos. Puedes comprobar si funciona midiendo cuántos mensajes pasan de «¿info?» a «¿tienes en negro?».",
           simulatedMetrics: [
             { label: "Claridad de oferta", before: "Baja", after: "Alta" },
             { label: "Preguntas repetidas", before: "14", after: "3" },
-            { label: "Intención real", before: "0", after: "4–6 consultas calificadas" },
+            { label: "Consultas calificadas", before: "0", after: "4–6 consultas" },
           ],
           feedback:
-            "Excelente criterio. En negocios pequeños, la claridad convierte mucho más barato que la publicidad.",
+            "Buen primer experimento. Cuando ya hay interés visible pero cero pedidos, aclarar precio y entrega es la hipótesis más rápida y económica de comprobar antes de invertir en pauta.",
         },
       ],
     },

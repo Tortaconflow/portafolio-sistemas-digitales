@@ -16,7 +16,85 @@ import {
   loadAprendeProgress,
   type AprendeProgressMap,
 } from "./ComunidadMission.tsx";
-import { SiteFooter, SiteHeader } from "./KnowledgePage.tsx";
+import { SiteFooter } from "./KnowledgePage.tsx";
+import { content as siteContent } from "./content.ts";
+
+function AprendeHeader() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
+  return (
+    <>
+      <a className="skip-link" href="#main">
+        Ir al contenido
+      </a>
+      <header className="aprende-header">
+        <div className="container aprende-header-inner">
+          <a
+            className="aprende-brand"
+            href="/#inicio"
+            aria-label="Cídiks · Reily Castro · Inicio"
+          >
+            <img src={siteContent.brand.symbol} width="36" height="36" alt="" />
+            <span className="aprende-brand-text">
+              <img
+                className="cidiks-wordmark"
+                src={siteContent.brand.wordmark}
+                width="84"
+                height="32"
+                alt="Cídiks"
+              />
+              <small>Aprende</small>
+            </span>
+          </a>
+
+          <button
+            type="button"
+            className="aprende-menu-toggle"
+            aria-expanded={menuOpen}
+            aria-controls="aprende-nav"
+            aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+            onClick={() => setMenuOpen((prev) => !prev)}
+          >
+            <span className="aprende-menu-icon" aria-hidden="true">
+              {menuOpen ? "✕" : "☰"}
+            </span>
+          </button>
+
+          <nav
+            id="aprende-nav"
+            aria-label="Principal"
+            className={`aprende-nav ${menuOpen ? "is-open" : ""}`}
+          >
+            <a href="/comunidad/" aria-current="page" onClick={() => setMenuOpen(false)}>
+              Comunidad
+            </a>
+            <a href="/conocimiento/" onClick={() => setMenuOpen(false)}>
+              Conocimiento
+            </a>
+            <a href="/asesor-ia/" onClick={() => setMenuOpen(false)}>
+              Diagnóstico
+            </a>
+            <a href="/#casos" onClick={() => setMenuOpen(false)}>
+              Proyectos
+            </a>
+            <a href="/#contacto" className="aprende-nav-cta" onClick={() => setMenuOpen(false)}>
+              Quiero un diagnóstico <span aria-hidden="true">↗</span>
+            </a>
+          </nav>
+        </div>
+      </header>
+    </>
+  );
+}
 
 const ROUTE_BENEFITS: Record<CommunityRouteId, { headline: string; benefit: string }> = {
   "empezar-a-vender": {
@@ -146,14 +224,14 @@ export function ComunidadPage() {
 
   return (
     <>
-      <SiteHeader />
+      <AprendeHeader />
       <main id="main" className="aprende-main">
         {/* HERO EDITORIAL */}
         <section className="aprende-hero" aria-labelledby="aprende-hero-title">
           <div className="container aprende-hero-grid">
             <div className="aprende-hero-copy">
               <div className="aprende-trust-row">
-                <span className="aprende-pill aprende-pill--success">100% Gratuito</span>
+                <span className="aprende-pill aprende-pill--success">Contenido CÍDIKS 100% gratuito</span>
                 <span className="aprende-pill aprende-pill--neutral">Sin registro obligatorio</span>
               </div>
               <h1 id="aprende-hero-title">Tu próxima gran idea empieza aquí.</h1>
@@ -243,10 +321,15 @@ export function ComunidadPage() {
             {COMMUNITY_ROUTES.map((route) => {
               const info = ROUTE_BENEFITS[route.id];
               const isExpanded = expandedRouteId === route.id;
-              const guides = guidesForRoute(route);
 
               return (
-                <article key={route.id} id={route.id} className="aprende-route-card">
+                <article
+                  key={route.id}
+                  id={route.id}
+                  className={`aprende-route-card aprende-route-card--${route.id} ${
+                    isExpanded ? "is-selected" : ""
+                  }`}
+                >
                   <div className="aprende-route-top">
                     <RouteIllustration routeId={route.id} />
                     <div>
@@ -266,33 +349,49 @@ export function ComunidadPage() {
                       {isExpanded ? "Ocultar temario" : "Ver habilidades y guías"}
                     </button>
                   </div>
-
-                  {isExpanded && (
-                    <div className="aprende-route-drawer">
-                      <p className="aprende-route-goal">
-                        <strong>Qué lograrás:</strong> {route.learningGoal}
-                      </p>
-                      <p className="aprende-mono-label">Guías recomendadas ({guides.length})</p>
-                      <ul className="aprende-guide-list">
-                        {guides.map((g) => (
-                          <li key={g.slug}>
-                            <a href={`/conocimiento/${g.slug}/`}>
-                              <strong>{g.title}</strong>
-                              <span>{g.readTime}</span>
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                      <div className="aprende-route-activity">
-                        <strong>Actividad: {route.activity.title}</strong> ({route.activity.duration})
-                        <p>{route.learningCriterion}</p>
-                      </div>
-                    </div>
-                  )}
                 </article>
               );
             })}
           </div>
+
+          {expandedRouteId && (() => {
+            const route = COMMUNITY_ROUTES.find((r) => r.id === expandedRouteId);
+            if (!route) return null;
+            const guides = guidesForRoute(route);
+            return (
+              <div className="aprende-route-panel" role="region" aria-label={`Temario de ${route.title}`}>
+                <div className="aprende-route-panel-head">
+                  <div>
+                    <span className="aprende-mono-label">{route.title}</span>
+                    <h3>Qué lograrás en esta ruta</h3>
+                  </div>
+                  <button
+                    type="button"
+                    className="aprende-btn-secondary"
+                    onClick={() => setExpandedRouteId(null)}
+                  >
+                    Cerrar
+                  </button>
+                </div>
+                <p className="aprende-route-goal">{route.learningGoal}</p>
+                <p className="aprende-mono-label">Guías recomendadas ({guides.length})</p>
+                <ul className="aprende-guide-list">
+                  {guides.map((g) => (
+                    <li key={g.slug}>
+                      <a href={`/conocimiento/${g.slug}/`}>
+                        <strong>{g.title}</strong>
+                        <span>{g.readTime}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <div className="aprende-route-activity">
+                  <strong>Actividad práctica: {route.activity.title}</strong> ({route.activity.duration})
+                  <p>{route.learningCriterion}</p>
+                </div>
+              </div>
+            );
+          })()}
         </section>
 
         {/* CURSOS GRATUITOS Y CERTIFICACIONES */}

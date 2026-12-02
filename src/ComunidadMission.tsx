@@ -39,11 +39,11 @@ export function saveAprendeProgress(map: AprendeProgressMap): void {
 }
 
 const MOMENT_LABELS = [
-  "1. Curiosidad",
-  "2. Decisión",
-  "3. Consecuencia",
-  "4. Comprensión",
-  "5. Transferencia",
+  "1. Descubre el problema",
+  "2. ¿Qué harías tú?",
+  "3. Mira qué sucede",
+  "4. Descubre por qué",
+  "5. Aplícalo a tu negocio",
 ];
 
 function PurposefulCalculator({ type }: { type: CommunityMission["transfer"]["calculatorType"] }) {
@@ -180,6 +180,13 @@ export function ComunidadMission({
         <p className="aprende-mission-hook">{mission.hookQuestion}</p>
       </header>
 
+      <div className="aprende-progress-track" aria-hidden="true">
+        <div
+          className="aprende-progress-fill"
+          style={{ width: `${(progress.step / 5) * 100}%` }}
+        />
+      </div>
+
       <nav className="aprende-stepper" aria-label={`Progreso en ${mission.title}`}>
         {MOMENT_LABELS.map((label, idx) => {
           const stepNum = idx + 1;
@@ -202,7 +209,7 @@ export function ComunidadMission({
       <div className="aprende-mission-body">
         {progress.step === 1 && (
           <div className="aprende-moment" data-moment="1">
-            <p className="aprende-moment-kicker">Momento 1 · Curiosidad</p>
+            <p className="aprende-moment-kicker">Paso 1 · Descubre el problema</p>
             <p className="aprende-moment-text">{mission.curiosity.context}</p>
             <div className="aprende-metrics-row">
               {mission.curiosity.metrics.map((m) => (
@@ -226,7 +233,7 @@ export function ComunidadMission({
 
         {progress.step === 2 && (
           <div className="aprende-moment" data-moment="2">
-            <p className="aprende-moment-kicker">Momento 2 · Decisión</p>
+            <p className="aprende-moment-kicker">Paso 2 · ¿Qué harías tú?</p>
             <p className="aprende-moment-text">
               <strong>{mission.decision.prompt}</strong>
             </p>
@@ -251,11 +258,11 @@ export function ComunidadMission({
 
         {progress.step === 3 && (
           <div className="aprende-moment" data-moment="3">
-            <p className="aprende-moment-kicker">Momento 3 · Consecuencia</p>
+            <p className="aprende-moment-kicker">Paso 3 · Mira qué sucede</p>
             {selectedDecision ? (
               <>
                 <div className="aprende-sim-notice">
-                  Simulación editorial: los siguientes datos ilustran el efecto probable de tu decisión y no garantizan ventas reales.
+                  Ejemplo hipotético (no es una predicción garantizada): observa cómo podría cambiar el escenario según tu hipótesis.
                 </div>
                 <h4 className="aprende-consequence-title">{selectedDecision.consequenceTitle}</h4>
                 <p className="aprende-moment-text">{selectedDecision.consequenceDetail}</p>
