@@ -8,6 +8,15 @@ import { EDUCATION_ARTICLES } from "./src/education.ts";
 import { content, isWebUrl, releaseIssues } from "./src/content.ts";
 import { AdvisorPage } from "./src/advisor/AdvisorPage.tsx";
 import { ComunidadPage } from "./src/ComunidadPage.tsx";
+import { CatalogPage, MissionPage, RoutePage } from "./src/ComunidadPaginas.tsx";
+import {
+  CATALOG_PATH,
+  COMMUNITY_MISSIONS,
+  communityMissionIssues,
+  missionNumber,
+  missionPath,
+  routePath,
+} from "./src/comunidad-misiones.ts";
 import {
   COMMUNITY_PAGE,
   COMMUNITY_ROUTES,
@@ -40,7 +49,7 @@ export default defineConfig({
           ),
           name: "editorial",
         });
-        // Solo aporta comunidad.css; /comunidad/ no carga JavaScript.
+        // comunidad.css y la mejora progresiva (misiones, avance local, guardados, sin conexión).
         this.emitFile({
           type: "chunk",
           id: fileURLToPath(new URL("./src/comunidad-entry.ts", import.meta.url)),
@@ -175,8 +184,6 @@ export default defineConfig({
           : [];
         if (!communityScript || !communityStyles.length)
           throw new Error("Community assets missing");
-        // El chunk de JavaScript queda vacío: se descarta y solo se publica el CSS.
-        delete bundle[communityScript.fileName];
         if (!editorialScript || !cssFiles.length)
           throw new Error("Editorial assets missing");
         const pages = [
@@ -306,44 +313,107 @@ export default defineConfig({
         const communityIssues = [
           ...communityRouteIssues(),
           ...communityResourceIssues(),
+          ...communityMissionIssues(),
         ];
         if (communityIssues.length)
           throw new Error(`Comunidad: ${communityIssues.join("; ")}`);
         const communityUrl = domain + COMMUNITY_PAGE.path;
-        const communitySchema = {
-          "@context": "https://schema.org",
-          "@graph": [
-            {
+        const communityCrumb = { "@type": "ListItem", position: 2, name: COMMUNITY_PAGE.name, item: communityUrl };
+        const homeCrumb = { "@type": "ListItem", position: 1, name: "Inicio", item: `${domain}/` };
+        const communityPages: {
+          path: string;
+          title: string;
+          description: string;
+          node: ReturnType<typeof createElement>;
+          schema: Record<string, unknown>;
+        }[] = [
+          {
+            path: COMMUNITY_PAGE.path,
+            title: COMMUNITY_PAGE.title,
+            description: COMMUNITY_PAGE.description,
+            node: createElement(ComunidadPage),
+            schema: {
               "@type": "CollectionPage",
               "@id": `${communityUrl}#collection`,
               name: COMMUNITY_PAGE.name,
               description: COMMUNITY_PAGE.description,
               url: communityUrl,
               inLanguage: "es-MX",
+              isAccessibleForFree: true,
               mainEntity: {
                 "@type": "ItemList",
                 itemListElement: COMMUNITY_ROUTES.map((route, index) => ({
                   "@type": "ListItem",
                   position: index + 1,
                   name: route.title,
-                  url: `${communityUrl}#${route.id}`,
+                  url: domain + routePath(route.id),
                 })),
               },
             },
-            {
-              "@type": "BreadcrumbList",
-              itemListElement: [
-                { "@type": "ListItem", position: 1, name: "Inicio", item: `${domain}/` },
-                { "@type": "ListItem", position: 2, name: COMMUNITY_PAGE.name, item: communityUrl },
-              ],
+          },
+          ...COMMUNITY_ROUTES.map((route) => ({
+            path: routePath(route.id),
+            title: `${route.intent}: ruta gratuita | CÍDIKS Comunidad`,
+            description: route.benefit,
+            node: createElement(RoutePage, { route }),
+            schema: {
+              "@type": "Course",
+              name: route.title,
+              description: route.benefit,
+              url: domain + routePath(route.id),
+              inLanguage: "es-MX",
+              isAccessibleForFree: true,
+              educationalLevel: "Inicial",
+              provider: { "@type": "Organization", name: "CÍDIKS", url: domain },
             },
-          ],
-        };
-        this.emitFile({
-          type: "asset",
-          fileName: COMMUNITY_PAGE.path.slice(1) + "index.html",
-          source: `<!doctype html><html lang="es-MX"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#244C3B"><title>${escapeHtml(COMMUNITY_PAGE.title)}</title><meta name="description" content="${escapeHtml(COMMUNITY_PAGE.description)}"><meta name="robots" content="${ready ? "index, follow" : "noindex, nofollow"}"><link rel="canonical" href="${escapeHtml(communityUrl)}"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="48x48" href="/brand/favicon/favicon-48.png"><link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon/favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="/brand/favicon/apple-touch-icon.png"><meta property="og:title" content="${escapeHtml(COMMUNITY_PAGE.title)}"><meta property="og:description" content="${escapeHtml(COMMUNITY_PAGE.description)}"><meta property="og:url" content="${escapeHtml(communityUrl)}"><meta property="og:type" content="website"><meta property="og:locale" content="es_MX"><meta property="og:image" content="${escapeHtml(domain + content.seo.image)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escapeHtml(COMMUNITY_PAGE.title)}"><meta name="twitter:description" content="${escapeHtml(COMMUNITY_PAGE.description)}"><meta name="twitter:image" content="${escapeHtml(domain + content.seo.image)}">${[...cssFiles, ...communityStyles].map((css) => `<link rel="stylesheet" href="/${css.fileName}">`).join("")}<script type="application/ld+json">${JSON.stringify(communitySchema).replace(/</g, "\\u003c")}</script></head><body class="knowledge-page community-page">${renderToStaticMarkup(createElement(ComunidadPage))}</body></html>`,
-        });
+          })),
+          ...COMMUNITY_MISSIONS.map((mission) => ({
+            path: missionPath(mission),
+            title: `Misión ${missionNumber(mission)}: ${mission.title} | CÍDIKS Comunidad`,
+            description: `${mission.hook} Una misión de ${mission.minutes} minutos, gratuita y sin registro.`,
+            node: createElement(MissionPage, { mission }),
+            schema: {
+              "@type": "LearningResource",
+              name: mission.title,
+              description: mission.hook,
+              url: domain + missionPath(mission),
+              inLanguage: "es-MX",
+              isAccessibleForFree: true,
+              learningResourceType: "Interactive exercise",
+              timeRequired: `PT${mission.minutes}M`,
+              teaches: mission.skill,
+            },
+          })),
+          {
+            path: CATALOG_PATH,
+            title: "Cursos gratuitos para emprendedores | CÍDIKS Comunidad",
+            description:
+              "Cursos gratuitos en español de instituciones reconocidas, con sus condiciones de gratuidad y de certificado explicadas con claridad.",
+            node: createElement(CatalogPage),
+            schema: {
+              "@type": "CollectionPage",
+              name: "Cursos gratuitos para emprendedores",
+              url: domain + CATALOG_PATH,
+              inLanguage: "es-MX",
+            },
+          },
+        ];
+        for (const page of communityPages) {
+          const url = domain + page.path;
+          const crumbs =
+            page.path === COMMUNITY_PAGE.path
+              ? [homeCrumb, communityCrumb]
+              : [homeCrumb, communityCrumb, { "@type": "ListItem", position: 3, name: page.title.split(" | ")[0], item: url }];
+          const schema = {
+            "@context": "https://schema.org",
+            "@graph": [page.schema, { "@type": "BreadcrumbList", itemListElement: crumbs }],
+          };
+          this.emitFile({
+            type: "asset",
+            fileName: page.path.slice(1) + "index.html",
+            source: `<!doctype html><html lang="es-MX"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#244C3B"><title>${escapeHtml(page.title)}</title><meta name="description" content="${escapeHtml(page.description)}"><meta name="robots" content="${ready ? "index, follow" : "noindex, nofollow"}"><link rel="canonical" href="${escapeHtml(url)}"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="48x48" href="/brand/favicon/favicon-48.png"><link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon/favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="/brand/favicon/apple-touch-icon.png"><meta property="og:title" content="${escapeHtml(page.title)}"><meta property="og:description" content="${escapeHtml(page.description)}"><meta property="og:url" content="${escapeHtml(url)}"><meta property="og:type" content="website"><meta property="og:locale" content="es_MX"><meta property="og:image" content="${escapeHtml(domain + content.seo.image)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escapeHtml(page.title)}"><meta name="twitter:description" content="${escapeHtml(page.description)}"><meta name="twitter:image" content="${escapeHtml(domain + content.seo.image)}">${[...cssFiles, ...communityStyles].map((css) => `<link rel="stylesheet" href="/${css.fileName}">`).join("")}<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script><script type="module" src="/${communityScript.fileName}"></script></head><body class="knowledge-page community-page">${renderToStaticMarkup(page.node)}</body></html>`,
+          });
+        }
         this.emitFile({
           type: "asset",
           fileName: "robots.txt",
@@ -353,7 +423,7 @@ export default defineConfig({
           this.emitFile({
             type: "asset",
             fileName: "sitemap.xml",
-            source: `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/", ...pages.map((page) => page.path), content.advisor.path, COMMUNITY_PAGE.path].map((path) => `<url><loc>${escapeHtml(domain + path)}</loc><lastmod>${path === content.advisor.path ? "2026-10-10" : path === COMMUNITY_PAGE.path ? COMMUNITY_PAGE.lastmod : lastmod}</lastmod></url>`).join("")}</urlset>`,
+            source: `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/", ...pages.map((page) => page.path), content.advisor.path, ...communityPages.map((page) => page.path)].map((path) => `<url><loc>${escapeHtml(domain + path)}</loc><lastmod>${path === content.advisor.path ? "2026-10-10" : path.startsWith(COMMUNITY_PAGE.path) ? COMMUNITY_PAGE.lastmod : lastmod}</lastmod></url>`).join("")}</urlset>`,
           });
       },
     },

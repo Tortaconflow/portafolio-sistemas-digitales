@@ -1,267 +1,230 @@
-import { COMMUNITY_PAGE, COMMUNITY_ROUTES, guidesForRoute } from "./comunidad.ts";
+import { COMMUNITY_ROUTES, guidesForRoute } from "./comunidad.ts";
+import { verifiedResources, verifiedResourcesForRoute } from "./comunidad-recursos.ts";
 import {
-  ACCOUNT_LABELS,
-  COMMUNITY_INSTITUTIONS,
-  LANGUAGE_LABELS,
-  LEVEL_LABELS,
-  formatCheckedOn,
-  publicPendingResources,
-  verifiedResourcesForRoute,
-  type VerifiedCommunityResource,
-} from "./comunidad-recursos.ts";
+  CATALOG_PATH,
+  missionNumber,
+  missionPath,
+  missionsForRoute,
+  orderedMissions,
+  routePath,
+} from "./comunidad-misiones.ts";
+import { AprendeNav, Cover, CourseCard, ScopeNote, Section, routeMinutes } from "./comunidad-ui.tsx";
 import { SiteFooter, SiteHeader } from "./KnowledgePage.tsx";
 
-/** Recurso externo ya verificado. El enlace sale en otra pestaña, sin referrer ni acceso a esta página. */
-function ResourceCard({ resource }: { resource: VerifiedCommunityResource }) {
-  const institution = COMMUNITY_INSTITUTIONS[resource.institutionId].name;
-  return (
-    <article className="community-resource" data-community-resource={resource.id}>
-      <p className="mono">
-        {institution} · {resource.topic}
-      </p>
-      <h4>{resource.title}</h4>
-      <dl>
-        <div>
-          <dt>Qué aprenderás en este recurso</dt>
-          <dd>{resource.learn}</dd>
-        </div>
-        <div>
-          <dt>Nivel recomendado</dt>
-          <dd>
-            {LEVEL_LABELS[resource.level]}
-            {resource.levelSource === "editorial"
-              ? `. Es una clasificación editorial de CÍDIKS, no un nivel declarado por ${institution}.`
-              : ""}
-          </dd>
-        </div>
-        {resource.duration && (
-          <div>
-            <dt>Duración</dt>
-            <dd>{resource.duration}</dd>
-          </div>
-        )}
-        <div>
-          <dt>Idioma disponible</dt>
-          <dd>{resource.languages.map((language) => LANGUAGE_LABELS[language]).join(", ")}</dd>
-        </div>
-        <div>
-          <dt>Gratuidad</dt>
-          <dd>
-            {resource.free.conditions}
-            {resource.free.paidExtras ? ` ${resource.free.paidExtras}` : ""}
-          </dd>
-        </div>
-        <div>
-          <dt>Cuenta</dt>
-          <dd>{ACCOUNT_LABELS[resource.free.account]}</dd>
-        </div>
-        <div>
-          <dt>Actividad después del curso</dt>
-          <dd>{resource.activity}</dd>
-        </div>
-        <div>
-          <dt>Verificación</dt>
-          <dd>
-            Revisado el{" "}
-            <time dateTime={resource.verification.checkedOn}>
-              {formatCheckedOn(resource.verification.checkedOn)}
-            </time>
-            . {resource.verification.method}
-          </dd>
-        </div>
-      </dl>
-      <a className="inline-link" href={resource.url} target="_blank" rel="noopener noreferrer">
-        Abrir en {institution} (pestaña nueva) <span aria-hidden="true">↗</span>
-      </a>
-    </article>
-  );
-}
-
 /**
- * /comunidad/: HTML estático generado en el build. No necesita JavaScript,
- * cuentas ni datos del visitante; todo es enlace y texto.
+ * /comunidad/: inicio de la experiencia educativa. HTML estático generado en el build; funciona sin
+ * JavaScript. comunidad-app.ts añade «Continúa donde te quedaste», el avance y los guardados.
  */
 export function ComunidadPage() {
+  const first = orderedMissions()[0];
+  const courses = verifiedResources();
   return (
     <>
       <SiteHeader />
-      <main id="main" className="container editorial-main community">
-        <nav aria-label="Ruta de navegación" className="editorial-breadcrumb">
-          <a href="/">Inicio</a>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{COMMUNITY_PAGE.name}</span>
-        </nav>
-        <header className="editorial-index-heading">
-          <p className="eyebrow">{COMMUNITY_PAGE.name}</p>
-          <h1>Aprende a mejorar tu negocio, un paso a la vez.</h1>
-          <p className="editorial-deck">
-            Tres rutas gratuitas para emprendedores. Cada una reúne guías que ya
-            puedes leer, una actividad que haces tú y una forma de comprobar lo
-            que aprendiste. En esta página no necesitas registrarte ni dejar tus datos.
-          </p>
-        </header>
-        <nav className="editorial-categories" aria-label="Rutas de aprendizaje">
-          {COMMUNITY_ROUTES.map((route, index) => (
-            <a key={route.id} href={`#${route.id}`}>
-              {index + 1}. {route.title}
-            </a>
-          ))}
-        </nav>
-        <section className="community-how" aria-labelledby="como-funciona">
-          <h2 id="como-funciona">Cómo usar cada ruta</h2>
-          <ol>
-            <li>
-              <strong>Lee</strong> las guías en el orden sugerido. Cada una
-              dura unos minutos.
-            </li>
-            <li>
-              <strong>Haz</strong> la actividad con tu propio negocio. Solo
-              necesitas papel o una hoja de cálculo.
-            </li>
-            <li>
-              <strong>Comprueba</strong> lo aprendido con el criterio de la
-              ruta, de preferencia con otra persona.
-            </li>
-          </ol>
-        </section>
-        {COMMUNITY_ROUTES.map((route, index) => {
-          const titleId = `${route.id}-titulo`;
-          const resources = verifiedResourcesForRoute(route.id);
-          return (
-            <section
-              key={route.id}
-              id={route.id}
-              className="community-route"
-              aria-labelledby={titleId}
-              data-community-route={route.id}
-            >
-              <p className="eyebrow">
-                Ruta {index + 1} de {COMMUNITY_ROUTES.length}
+      <main id="main" className="aprende" data-ap-page="inicio">
+        <AprendeNav current="inicio" />
+        <section className="ap-hero" aria-labelledby="ap-hero-titulo">
+          <div className="ap-wrap ap-hero-grid">
+            <div className="ap-hero-copy">
+              <p className="ap-eyebrow">CÍDIKS Comunidad · Aprende gratis</p>
+              <h1 id="ap-hero-titulo">Las grandes ideas también empiezan desde cero.</h1>
+              <p className="ap-lede">
+                Aprende habilidades para emprender, mejorar tu negocio y construir tu futuro
+                profesional, en misiones de 4&nbsp;minutos que aplicas el mismo día.
               </p>
-              <h2 id={titleId}>{route.title}</h2>
-              <dl className="community-facts">
-                <div>
-                  <dt>Para quién es</dt>
-                  <dd>{route.audience}</dd>
-                </div>
-                <div>
-                  <dt>Qué aprenderás</dt>
-                  <dd>{route.learningGoal}</dd>
-                </div>
-              </dl>
-              <h3>1. Lee estas guías</h3>
-              <ol className="community-guides">
-                {guidesForRoute(route).map((guide, guideIndex) => (
-                  <li key={guide.slug}>
-                    <a href={`/conocimiento/${guide.slug}/`}>
-                      <span className="mono">
-                        Guía {guideIndex + 1} · {guide.category} · {guide.readTime}
-                      </span>
-                      <h4>{guide.title}</h4>
-                      <p>{guide.tagline}</p>
-                      <span className="inline-link">
-                        Leer guía <span aria-hidden="true">↗</span>
+              <div className="ap-hero-actions">
+                <a className="ap-button" href={missionPath(first)} data-ap-start>
+                  Empieza tu primera misión <span aria-hidden="true">→</span>
+                </a>
+                <a className="ap-link" href="#objetivos">
+                  Elige qué quieres lograr
+                </a>
+              </div>
+              <ul className="ap-trust" aria-label="Condiciones">
+                <li>Gratis</li>
+                <li>Sin registro</li>
+                <li>Hecho para tu celular</li>
+              </ul>
+            </div>
+            <div className="ap-hero-preview" aria-hidden="true">
+              <span className="ap-preview-label">Misión {missionNumber(first)} · {first.minutes} min</span>
+              <span className="ap-preview-hook">{first.hook}</span>
+              <span className="ap-preview-options">
+                {first.decision.options.map((option) => (
+                  <span key={option.text}>{option.text}</span>
+                ))}
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <div className="ap-wrap">
+          <aside className="ap-continue" data-ap-continue hidden aria-labelledby="ap-continue-titulo">
+            <p className="ap-eyebrow" id="ap-continue-titulo">Continúa donde te quedaste</p>
+            <a className="ap-continue-link" href="/comunidad/" data-ap-continue-link>
+              <span data-ap-continue-title />
+              <span aria-hidden="true">→</span>
+            </a>
+          </aside>
+
+          <Section
+            id="objetivos"
+            eyebrow="Rutas"
+            title="¿Qué quieres lograr?"
+            intro={<p>Elige una meta. Cada ruta empieza por lo que vas a conseguir y avanza en misiones cortas.</p>}
+          >
+            <ul className="ap-goals">
+              {COMMUNITY_ROUTES.map((route) => {
+                const missions = missionsForRoute(route.id);
+                const courseCount = verifiedResourcesForRoute(route.id).length;
+                return (
+                  <li key={route.id}>
+                    <a className="ap-goal" href={routePath(route.id)} data-community-route={route.id}>
+                      <Cover cover={route.cover} decorative className="ap-goal-cover" />
+                      <span className="ap-goal-body">
+                        <span className="ap-goal-title">{route.intent}</span>
+                        <span className="ap-goal-benefit">{route.benefit}</span>
+                        <span className="ap-goal-meta">
+                          {missions.length} misiones · {routeMinutes(route)} min · 1 reto práctico
+                          {courseCount ? ` · ${courseCount} ${courseCount === 1 ? "curso" : "cursos"}` : ""}
+                        </span>
+                        <span className="ap-meter" data-ap-route-meter={route.id} data-ap-total={missions.length} hidden>
+                          <span className="ap-meter-bar"><span /></span>
+                          <span className="ap-meter-text" />
+                        </span>
                       </span>
                     </a>
                   </li>
-                ))}
-              </ol>
-              <div className="community-activity">
-                <h3>2. Haz esta actividad: {route.activity.title}</h3>
-                <p className="mono community-time">
-                  Tiempo estimado: {route.activity.duration}
-                </p>
-                <ol>
-                  {route.activity.steps.map((step) => (
-                    <li key={step}>{step}</li>
-                  ))}
-                </ol>
-                <p>
-                  <strong>Lo que conservas:</strong> {route.activity.evidence}
-                </p>
+                );
+              })}
+            </ul>
+            <p className="ap-note">
+              ¿Te interesa la inteligencia artificial? Empieza por la misión{" "}
+              <a href={missionPath(orderedMissions().find((m) => m.id === "automatizar-o-no")!)}>
+                «¿Automatizar o usar IA? Primero, ordena»
+              </a>{" "}
+              y el curso gratuito de Microsoft Learn de la ruta Organizar. Abriremos más rutas cuando
+              tengamos contenido verificado suficiente.
+            </p>
+          </Section>
+
+          <Section id="como-funciona" eyebrow="Método" title="Así se aprende aquí">
+            <ol className="ap-steps">
+              <li>
+                <strong>Decide.</strong> Cada misión plantea una situación real de negocio. Eliges y
+                ves al momento qué pasaría.
+              </li>
+              <li>
+                <strong>Aplica.</strong> Lo llevas a tu propio negocio con una tarea corta, sin
+                instrucciones largas.
+              </li>
+              <li>
+                <strong>Profundiza.</strong> Si quieres más, cada misión abre su guía completa, un reto
+                semanal y cursos gratuitos.
+              </li>
+            </ol>
+          </Section>
+
+          <Section
+            id="cursos"
+            eyebrow="Para seguir creciendo"
+            title="Cursos gratuitos de otras instituciones"
+            intro={
+              <p>
+                CÍDIKS te ayuda a encontrarlos; los imparte y certifica cada institución. Te decimos con
+                claridad qué es gratis y qué falta confirmar.
+              </p>
+            }
+          >
+            <ul className="ap-course-grid">
+              {courses.slice(0, 2).map((resource) => (
+                <li key={resource.id}>
+                  <CourseCard resource={resource} compact />
+                </li>
+              ))}
+            </ul>
+            <p>
+              <a className="ap-button ap-button--outline" href={CATALOG_PATH}>
+                Ver los {courses.length} cursos y sus condiciones <span aria-hidden="true">→</span>
+              </a>
+            </p>
+          </Section>
+
+          <Section
+            id="mi-avance"
+            eyebrow="Tu progreso"
+            title="Mi avance"
+            intro={
+              <p data-ap-progress-empty>
+                Cuando termines una misión, aquí verás lo que practicaste y los cursos que guardes. Se
+                guarda solo en este dispositivo: sin cuentas ni datos personales.
+              </p>
+            }
+          >
+            <div className="ap-progress" data-ap-progress data-ap-total={orderedMissions().length} hidden>
+              <p className="ap-progress-count" data-ap-progress-count />
+              <h3>Habilidades que practicaste</h3>
+              <ul className="ap-skill-list" data-ap-skills />
+              <div data-ap-review hidden className="ap-review">
+                <h3>Repaso de 1 minuto</h3>
+                <p data-ap-review-question />
+                <a className="ap-link" href="/comunidad/" data-ap-review-link>
+                  Responder de nuevo
+                </a>
               </div>
-              <div className="community-check">
-                <h3>3. Comprueba que aprendiste</h3>
-                <p>{route.learningCriterion}</p>
-              </div>
-              {resources.length > 0 && (
-                <section className="community-resources" aria-labelledby={`${route.id}-recursos`}>
-                  <h3 id={`${route.id}-recursos`}>Para profundizar: cursos gratuitos de otras instituciones</h3>
-                  <p>
-                    Son recursos de terceros que ya revisamos. Su contenido y condiciones los
-                    define cada institución y pueden cambiar. Algunos piden una cuenta o iniciar
-                    sesión en su plataforma; lo indicamos en cada uno.
-                  </p>
-                  <ul className="community-resource-list">
-                    {resources.map((resource) => (
-                      <li key={resource.id}>
-                        <ResourceCard resource={resource} />
+              <h3>Cursos guardados</h3>
+              <ul className="ap-saved-list" data-ap-saved>
+                <li data-ap-saved-empty>
+                  Aún no guardas cursos. Usa «Guardar» en el <a href={CATALOG_PATH}>catálogo</a>.
+                </li>
+              </ul>
+              <button type="button" className="ap-button ap-button--quiet" data-ap-reset>
+                Borrar mi avance de este dispositivo
+              </button>
+            </div>
+            <p className="ap-status" role="status" data-ap-status />
+          </Section>
+
+          <Section id="guias" eyebrow="Biblioteca" title="Todas las guías, por ruta">
+            <p className="ap-intro">
+              Cada misión es la puerta de entrada a una guía completa. Si prefieres leer, empieza aquí.
+            </p>
+            <div className="ap-guide-columns">
+              {COMMUNITY_ROUTES.map((route) => (
+                <div key={route.id}>
+                  <h3>{route.title}</h3>
+                  <ul className="ap-guide-list">
+                    {guidesForRoute(route).map((guide) => (
+                      <li key={guide.slug}>
+                        <a href={`/conocimiento/${guide.slug}/`}>
+                          {guide.title} <span className="ap-muted">· {guide.readTime.replace(" de lectura", "")}</span>
+                        </a>
                       </li>
                     ))}
                   </ul>
-                </section>
-              )}
-            </section>
-          );
-        })}
-        {publicPendingResources().length > 0 && (
-          <section className="community-pending" aria-labelledby="recursos-pendientes">
-            <h2 id="recursos-pendientes">Recursos en verificación</h2>
-            <p>
-              Son cursos de otras instituciones que estamos revisando. Mientras falten datos por
-              confirmar, no los recomendamos ni los enlazamos.
-            </p>
-            <dl className="community-facts">
-              {publicPendingResources().map((resource) => (
-                <div key={resource.id}>
-                  <dt>{COMMUNITY_INSTITUTIONS[resource.institutionId].name}</dt>
-                  <dd>
-                    Ruta prevista:{" "}
-                    {COMMUNITY_ROUTES.find((route) => route.id === resource.routeId)?.title}. Tema:{" "}
-                    {resource.topic}. En revisión: todavía no lo recomendamos.
-                  </dd>
                 </div>
               ))}
-            </dl>
+            </div>
+          </Section>
+
+          <section className="ap-section ap-next" aria-labelledby="despues">
+            <h2 id="despues">¿Prefieres que alguien revise tu caso contigo?</h2>
+            <p>
+              Es opcional y no necesitas haber terminado nada. También puedes preparar tus ideas con el
+              diagnóstico guiado.
+            </p>
+            <p className="ap-next-actions">
+              <a className="ap-button ap-button--outline" href="/#contacto">
+                Cuéntame qué quieres resolver <span aria-hidden="true">↗</span>
+              </a>
+              <a className="ap-link" href="/asesor-ia/">
+                Diagnóstico guiado
+              </a>
+            </p>
           </section>
-        )}
-        <section className="community-next" aria-labelledby="despues">
-          <h2 id="despues">Después de una ruta</h2>
-          <p>
-            Puedes repetir la actividad con otro producto o servicio, o seguir
-            con otra ruta. Si prefieres que alguien revise tu caso contigo, la
-            conversación es opcional y no necesitas haber terminado nada.
-          </p>
-          <p>
-            <a className="button" href="/#contacto">
-              Cuéntame qué quieres resolver <span aria-hidden="true">↗</span>
-            </a>
-          </p>
-          <ul className="community-links">
-            <li>
-              <a className="inline-link" href="/conocimiento/">
-                Ver todas las guías
-              </a>
-            </li>
-            <li>
-              <a className="inline-link" href="/asesor-ia/">
-                Preparar un brief con el Asesor CÍDIKS
-              </a>
-            </li>
-          </ul>
-        </section>
-        <section className="community-scope" aria-labelledby="alcance">
-          <h2 id="alcance">Alcance de esta página</h2>
-          <p>
-            Las rutas, actividades y criterios son una propuesta editorial de
-            CÍDIKS. No son resultados de clientes, una certificación ni una
-            garantía de ventas. Cuando una guía se apoya en fuentes externas,
-            las enlaza al final. Los cursos de otras instituciones son de
-            terceros: su contenido, disponibilidad, idioma y condiciones pueden
-            cambiar, así que revisa la fecha de verificación y confirma las
-            condiciones en su página oficial.
-          </p>
-        </section>
+
+          <ScopeNote />
+        </div>
       </main>
       <SiteFooter />
     </>

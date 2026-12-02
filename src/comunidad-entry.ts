@@ -1,3 +1,4 @@
-// Entrada solo de estilos: el build empaqueta comunidad.css y lo enlaza desde
-// /comunidad/ (ver vite.config.ts). La página no carga JavaScript.
+// Entrada de /comunidad/…: estilos propios y mejora progresiva (misiones paso a paso,
+// avance local, cursos guardados y lectura sin conexión). Ver vite.config.ts.
 import "./comunidad.css";
+import "./comunidad-app.ts";

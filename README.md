@@ -8,6 +8,8 @@ La home presenta problema, método, soluciones, demo ilustrativa, casos, educaci
 
 El área `/conocimiento/` y sus diez guías se generan como HTML en el build, con canonical, metadatos y datos estructurados propios. Funcionan sin React en el navegador; un módulo pequeño reutiliza la analítica existente. La home incluye contenido HTML previo a JavaScript. No hay CMS ni nuevas suscripciones.
 
+CÍDIKS Aprende (`/comunidad/`: rutas, misiones interactivas, catálogo de cursos, avance local y modo sin conexión) está documentado en [docs/aprende-v1](docs/aprende-v1/README.md).
+
 Documentación de esta evolución: [auditoría y decisiones](docs/cidiks-evolution.md), [medición y backlog](docs/cidiks-learning.md), [verificación](docs/cidiks-validation.md).
 
 ## Uso local

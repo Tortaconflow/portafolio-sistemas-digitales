@@ -19,9 +19,19 @@ export interface CommunityActivity {
   evidence: string;
 }
 
+/** Fotografías propias del archivo de CÍDIKS (public/brand/raiz/, «FOTO: REILY CASTRO»). */
+export type CommunityCover = "llanura" | "sierra" | "montealban";
+
 export interface CommunityRoute {
   id: CommunityRouteId;
   title: string;
+  /** La ruta en palabras de quien la elige: «Quiero…». */
+  intent: string;
+  /** Beneficio en una frase, antes de cualquier temario. */
+  benefit: string;
+  cover: CommunityCover;
+  /** Ícono de marca en public/brand/icons/. */
+  icon: string;
   /** Para quién es la ruta, en palabras de quien la lee. */
   audience: string;
   /** Qué podrá hacer la persona al terminar. */
@@ -40,13 +50,17 @@ export const COMMUNITY_PAGE = {
   title: "Rutas gratuitas para emprendedores | CÍDIKS Comunidad",
   description:
     "Rutas gratuitas para emprendedores: empezar a vender, organizar tu negocio y mejorar tu presencia digital, con guías, una actividad y cómo comprobar lo aprendido.",
-  lastmod: "2026-11-23",
+  lastmod: "2026-12-02",
 } as const;
 
 export const COMMUNITY_ROUTES: readonly CommunityRoute[] = [
   {
     id: "empezar-a-vender",
     title: "Empezar a vender",
+    intent: "Quiero empezar a vender",
+    benefit: "Que quien te encuentra entienda qué vendes, cuánto cuesta y cómo pedirte, y que ninguna conversación se te enfríe.",
+    cover: "llanura",
+    icon: "cidiks-atencion",
     audience:
       "Personas con un producto o servicio que ya tienen interesados, pero venden poco o de forma desordenada, y reciben sus pedidos por redes o mensajes.",
     learningGoal:
@@ -75,6 +89,10 @@ export const COMMUNITY_ROUTES: readonly CommunityRoute[] = [
   {
     id: "organizar-mi-negocio",
     title: "Organizar mi negocio",
+    intent: "Quiero organizar mi negocio",
+    benefit: "Recuperar tiempo midiendo antes de cambiar, decidir con datos si conviene automatizar o usar IA, y tener tus cuentas bajo control.",
+    cover: "sierra",
+    icon: "cidiks-automatizacion",
     audience:
       "Personas que hacen casi todo ellas mismas, repiten las mismas tareas cada semana o van a recibir una solución digital hecha por otra persona.",
     learningGoal:
@@ -103,6 +121,10 @@ export const COMMUNITY_ROUTES: readonly CommunityRoute[] = [
   {
     id: "mejorar-mi-presencia-digital",
     title: "Mejorar mi presencia digital",
+    intent: "Quiero mejorar mi presencia digital",
+    benefit: "Que te encuentren con datos correctos en todos lados, te entiendan en segundos y decidas con criterio si hoy necesitas una página web.",
+    cover: "montealban",
+    icon: "cidiks-presencia",
     audience:
       "Negocios con local, zona de atención o redes sociales que quieren que los encuentren y entiendan, con o sin página web.",
     learningGoal:
@@ -156,6 +178,8 @@ export function communityRouteIssues(
     routeIds.add(route.id);
     for (const [field, value] of [
       ["title", route.title],
+      ["intent", route.intent],
+      ["benefit", route.benefit],
       ["audience", route.audience],
       ["learningGoal", route.learningGoal],
       ["learningCriterion", route.learningCriterion],

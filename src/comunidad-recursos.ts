@@ -32,6 +32,49 @@ export type AccountRequirement =
   | "de-pago"
   | "no-indicado";
 
+/**
+ * Certificación, separada de la gratuidad del curso. Solo se declara un estado distinto de
+ * "por-verificar" cuando se leyó en la página oficial (con su fecha). CÍDIKS no emite certificados.
+ */
+export type CertificateStatus =
+  | "certificado-gratuito"
+  | "certificado-de-pago"
+  | "sin-certificado"
+  | "por-verificar";
+
+export interface ResourceCertificate {
+  status: CertificateStatus;
+  /** Lo que dice la página oficial (obligatorio si el estado está confirmado). */
+  detail?: string;
+  /** AAAA-MM-DD en que se confirmó en la página oficial (obligatorio si el estado está confirmado). */
+  checkedOn?: string;
+  /** Nota interna: qué falta confirmar y qué evidencia indirecta existe. No se muestra. */
+  pendingNote?: string;
+}
+
+export const CERTIFICATE_LABELS: Record<CertificateStatus, { short: string; long: string; rank: number }> = {
+  "certificado-gratuito": {
+    short: "Curso y certificado gratis",
+    long: "El curso y su certificado son gratuitos, según la página oficial.",
+    rank: 0,
+  },
+  "certificado-de-pago": {
+    short: "Curso gratis, certificado de pago",
+    long: "El curso es gratuito, pero el certificado o su examen tienen costo.",
+    rank: 1,
+  },
+  "sin-certificado": {
+    short: "Curso gratis, sin certificado",
+    long: "El curso es gratuito y no otorga certificado.",
+    rank: 2,
+  },
+  "por-verificar": {
+    short: "Certificado por verificar",
+    long: "Todavía no confirmamos en la página oficial si otorga certificado ni cuánto cuesta. Revísalo ahí antes de inscribirte.",
+    rank: 3,
+  },
+};
+
 export interface ResourceVerification {
   /** AAAA-MM-DD: día en que se leyó la página oficial del recurso. */
   checkedOn: string;
@@ -50,6 +93,8 @@ export interface VerifiedCommunityResource {
   url: string;
   routeId: CommunityRouteId;
   topic: string;
+  /** Habilidad que desarrolla, en palabras de quien aprende. */
+  skill: string;
   level: ResourceLevel;
   /**
    * "editorial": el nivel lo clasificó CÍDIKS y la institución no lo declara; se muestra así.
@@ -66,6 +111,7 @@ export interface VerifiedCommunityResource {
     paidExtras?: string;
     account: AccountRequirement;
   };
+  certificate: ResourceCertificate;
   /** Qué aprenderá la persona. */
   learn: string;
   /** Actividad práctica que puede hacer sola después del recurso. */
@@ -157,6 +203,7 @@ export const COMMUNITY_RESOURCES: readonly CommunityResource[] = [
     url: "https://academy.hubspot.com/es/courses/digital-marketing",
     routeId: "mejorar-mi-presencia-digital",
     topic: "Marketing digital para tu presencia en línea",
+    skill: "Atraer clientes con marketing digital",
     level: "inicial",
     levelSource: "editorial",
     duration: "5 horas y 45 minutos",
@@ -164,6 +211,11 @@ export const COMMUNITY_RESOURCES: readonly CommunityResource[] = [
     free: {
       conditions: "El curso es gratuito, según la información pública de su página oficial.",
       account: "requerida",
+    },
+    certificate: {
+      status: "por-verificar",
+      pendingNote:
+        "2026-12-02: en resultados de búsqueda, la página oficial en español se titula «Curso de marketing digital online gratis con certificado». El entorno no pudo abrirla (proxy). Falta leer en la página oficial si el certificado es gratuito y qué exige.",
     },
     learn:
       "Un curso de marketing digital de HubSpot Academy. Su temario completo está en la página oficial.",
@@ -183,12 +235,18 @@ export const COMMUNITY_RESOURCES: readonly CommunityResource[] = [
     url: "https://www.facebookblueprint.com/student/path/211935-use-whatsapp-business",
     routeId: "empezar-a-vender",
     topic: "Uso de WhatsApp para un negocio",
+    skill: "Atender y vender por WhatsApp",
     level: "inicial",
     duration: "18 minutos",
     languages: ["es"],
     free: {
       conditions: "El curso es gratuito, según la información pública de su página oficial.",
       account: "sesion-facebook",
+    },
+    certificate: {
+      status: "por-verificar",
+      pendingNote:
+        "2026-12-02: solo fuentes secundarias (blogs) indican insignias de finalización sin costo y exámenes de certificación de pago aparte. No confirmado en la página oficial.",
     },
     learn:
       "Un curso introductorio de Meta Blueprint sobre cómo usar WhatsApp para un negocio. Su temario completo está en la página oficial.",
@@ -208,11 +266,17 @@ export const COMMUNITY_RESOURCES: readonly CommunityResource[] = [
     url: "https://learn.microsoft.com/es-mx/training/paths/work-smarter-with-ai/",
     routeId: "organizar-mi-negocio",
     topic: "Trabajo más eficiente con inteligencia artificial",
+    skill: "Usar inteligencia artificial para trabajar mejor",
     level: "inicial",
     languages: ["es"],
     free: {
       conditions: "La ruta es gratuita, según la información pública de su página oficial.",
       account: "no-para-leer",
+    },
+    certificate: {
+      status: "por-verificar",
+      pendingNote:
+        "2026-12-02: las preguntas frecuentes oficiales de Microsoft Learn, vistas solo en resultados de búsqueda, describen logros y trofeos en el perfil al completar módulos y rutas (un trofeo no es un certificado). Falta confirmarlo en la página.",
     },
     learn:
       "Una ruta de aprendizaje introductoria sobre cómo trabajar de forma más inteligente con IA. Su temario completo está en la página oficial.",
@@ -232,12 +296,18 @@ export const COMMUNITY_RESOURCES: readonly CommunityResource[] = [
     url: "https://skillshop.exceedlms.com/student/collection/711435-promote-with-content?locale=es",
     routeId: "mejorar-mi-presencia-digital",
     topic: "Promoción de una empresa con contenido",
+    skill: "Promocionar tu negocio con contenido",
     level: "inicial",
     duration: "3 horas",
     languages: ["es"],
     free: {
       conditions: "El curso es gratuito, según la información pública de su página oficial.",
       account: "sesion-google",
+    },
+    certificate: {
+      status: "por-verificar",
+      pendingNote:
+        "2026-12-02: fuentes secundarias indican que las certificaciones de Skillshop se obtienen al aprobar evaluaciones y no tienen costo; no consta si esta colección otorga certificado. Falta confirmarlo en la página oficial.",
     },
     learn:
       "Un curso introductorio de Google Skillshop sobre cómo promocionar una empresa con contenido. Su temario completo está en la página oficial.",
@@ -321,7 +391,7 @@ export function communityResourceIssues(
     if (resource.status === "pending") {
       if (resource.pending.trim().length < MIN_TEXT) issues.push(`${label}: falta explicar qué está pendiente`);
       if (typeof resource.publicEntry !== "boolean") issues.push(`${label}: publicEntry debe ser verdadero o falso`);
-      for (const forbidden of ["url", "verification", "free", "languages", "level", "learn", "activity"])
+      for (const forbidden of ["url", "verification", "free", "languages", "level", "learn", "activity", "certificate", "skill"])
         if (forbidden in resource) issues.push(`${label}: un recurso pendiente no puede declarar "${forbidden}"`);
       continue;
     }
@@ -338,6 +408,21 @@ export function communityResourceIssues(
     ] as const)
       if (value.trim().length < min) issues.push(`${label}: ${field} vacío o demasiado corto`);
     if (!(resource.level in LEVEL_LABELS)) issues.push(`${label}: nivel inválido`);
+    if (typeof resource.skill !== "string" || resource.skill.trim().length < 10)
+      issues.push(`${label}: skill vacía o demasiado corta`);
+    const certificate = resource.certificate;
+    if (!certificate || !(certificate.status in CERTIFICATE_LABELS)) issues.push(`${label}: certificate.status inválido`);
+    else if (certificate.status === "por-verificar") {
+      if (!certificate.pendingNote || certificate.pendingNote.trim().length < MIN_TEXT)
+        issues.push(`${label}: un certificado por verificar debe explicar qué falta (pendingNote)`);
+      if (certificate.detail !== undefined || certificate.checkedOn !== undefined)
+        issues.push(`${label}: un certificado por verificar no puede declarar detalle ni fecha`);
+    } else {
+      if (!certificate.detail || certificate.detail.trim().length < MIN_TEXT)
+        issues.push(`${label}: un certificado confirmado necesita el detalle de la página oficial`);
+      if (!certificate.checkedOn || !isCalendarDate(certificate.checkedOn))
+        issues.push(`${label}: un certificado confirmado necesita certificate.checkedOn AAAA-MM-DD`);
+    }
     if (resource.levelSource !== undefined && resource.levelSource !== "editorial")
       issues.push(`${label}: levelSource solo admite "editorial"`);
     if (resource.duration !== undefined && resource.duration.trim().length < 3)
@@ -374,4 +459,20 @@ export function communityResourceIssues(
     }
   }
   return issues;
+}
+
+/** Orden del catálogo: primero los certificados realmente gratuitos; empate por título. */
+export function compareByCertificate(a: VerifiedCommunityResource, b: VerifiedCommunityResource): number {
+  return (
+    CERTIFICATE_LABELS[a.certificate.status].rank - CERTIFICATE_LABELS[b.certificate.status].rank ||
+    a.title.localeCompare(b.title, "es")
+  );
+}
+
+export function verifiedResources(
+  resources: readonly CommunityResource[] = COMMUNITY_RESOURCES,
+): VerifiedCommunityResource[] {
+  return resources
+    .filter((r): r is VerifiedCommunityResource => r.status === "verified")
+    .sort(compareByCertificate);
 }

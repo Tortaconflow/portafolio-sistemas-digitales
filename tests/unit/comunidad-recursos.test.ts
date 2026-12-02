@@ -10,6 +10,7 @@ import {
   pendingResources,
   publicPendingResources,
   verifiedResourcesForRoute,
+  verifiedResources,
   type CommunityResource,
   type VerifiedCommunityResource,
 } from "../../src/comunidad-recursos.ts";
@@ -23,9 +24,11 @@ const sample: VerifiedCommunityResource = {
   url: "https://learn.microsoft.com/es-mx/training/modules/ejemplo-de-prueba/",
   routeId: "organizar-mi-negocio",
   topic: "Tema de ejemplo para las pruebas",
+  skill: "Habilidad de ejemplo para pruebas",
   level: "inicial",
   languages: ["es-MX", "en"],
   free: { conditions: "Condiciones de ejemplo declaradas por la página.", account: "no" },
+  certificate: { status: "por-verificar", pendingNote: "Nota interna de ejemplo: falta leer la página oficial." },
   learn: "Contenido de ejemplo solo para pruebas unitarias.",
   activity: "Actividad de ejemplo solo para pruebas unitarias.",
   verification: { checkedOn: "2026-01-15", method: "Método de ejemplo solo para pruebas." },
@@ -137,6 +140,29 @@ test("el validador acepta un recurso bien formado y detecta cada defecto", () =>
   assert.ok(hasIssue([sample, { ...sample, url: `${sample.url}otro/` }], "id repetido"));
   assert.ok(hasIssue([sample, { ...sample, id: "otro-id", url: `${sample.url}otro/` }], "más de una vez"));
   assert.ok(hasIssue([{ ...sample, institutionId: "no-existe" as never }], "institución desconocida"));
+});
+
+test("certificados: solo se confirman con detalle y fecha de la página oficial", () => {
+  const confirmed = { status: "certificado-gratuito", detail: "Detalle de ejemplo leído en la página oficial.", checkedOn: "2026-01-15" } as const;
+  assert.deepEqual(communityResourceIssues([{ ...sample, certificate: confirmed }]), []);
+  assert.ok(hasIssue([{ ...sample, certificate: { status: "certificado-gratuito" } }], "detalle"));
+  assert.ok(hasIssue([{ ...sample, certificate: { ...confirmed, checkedOn: "ayer" } }], "certificate.checkedOn"));
+  assert.ok(hasIssue([{ ...sample, certificate: { status: "por-verificar" } }], "pendingNote"));
+  assert.ok(hasIssue([{ ...sample, certificate: { ...sample.certificate, detail: "Un detalle sin verificar todavía." } }], "no puede declarar"));
+  assert.ok(hasIssue([{ ...sample, certificate: { status: "gratis" as never } }], "certificate.status"));
+  assert.ok(hasIssue([{ ...sample, skill: "" }], "skill"));
+  // Orden del catálogo: certificado gratuito primero.
+  const a = { ...sample, id: "a", title: "B", certificate: confirmed };
+  const b = { ...sample, id: "b", title: "A" };
+  assert.deepEqual(verifiedResources([b, a]).map((r) => r.id), ["a", "b"]);
+});
+
+test("ningún certificado se declara confirmado sin evidencia oficial registrada", () => {
+  for (const r of COMMUNITY_RESOURCES)
+    if (r.status === "verified" && r.certificate.status !== "por-verificar") {
+      assert.ok(r.certificate.checkedOn, `${r.id}: fecha`);
+      assert.ok(r.certificate.detail, `${r.id}: detalle`);
+    }
 });
 
 test("el validador rechaza pendientes con enlace y más de cinco recursos", () => {

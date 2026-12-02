@@ -4,6 +4,14 @@ import { EDUCATION_ARTICLES } from "../src/education.ts";
 import { HOME_COMMUNITY_ROUTES, HOME_RESOURCES_CHECKED_ON } from "../src/home-community.ts";
 import { content } from "../src/content.ts";
 import { COMMUNITY_PAGE, COMMUNITY_ROUTES } from "../src/comunidad.ts";
+import { CATALOG_PATH, COMMUNITY_MISSIONS, missionPath, routePath } from "../src/comunidad-misiones.ts";
+
+const COMMUNITY_PATHS = [
+  COMMUNITY_PAGE.path,
+  CATALOG_PATH,
+  ...COMMUNITY_ROUTES.map((route) => routePath(route.id)),
+  ...COMMUNITY_MISSIONS.map((mission) => missionPath(mission)),
+];
 import {
   ACCOUNT_LABELS,
   COMMUNITY_INSTITUTIONS,
@@ -64,7 +72,7 @@ for (const resource of verifiedForHome)
 const pages = [
   "/conocimiento/",
   ...EDUCATION_ARTICLES.map((a) => `/conocimiento/${a.slug}/`),
-  COMMUNITY_PAGE.path,
+  ...COMMUNITY_PATHS,
 ];
 const sitemap = readFileSync("dist/sitemap.xml", "utf8");
 for (const path of pages) {
@@ -87,16 +95,21 @@ for (const path of pages) {
     );
   }
 }
-// CÍDIKS Comunidad: página estática sin JavaScript, compatible con la CSP de public/.htaccess.
+// CÍDIKS Comunidad: HTML estático completo + un único módulo propio (mejora progresiva),
+// compatible con la CSP de public/.htaccess: sin scripts en línea, sin analítica ni terceros.
+for (const path of COMMUNITY_PATHS) {
+  const page = readFileSync(`dist${path}index.html`, "utf8");
+  const scripts = page.match(/<script[^>]*>/g) ?? [];
+  assert.equal(scripts.length, 2, `${path}: JSON-LD y un módulo propio`);
+  assert.ok(scripts.includes('<script type="application/ld+json">'), `${path}: JSON-LD`);
+  assert.ok(scripts.some((tag) => /^<script type="module" src="\/assets\/comunidad-[\w-]+\.js">$/.test(tag)), `${path}: módulo propio`);
+  assert.ok(!page.includes("googletagmanager"), `${path}: sin analítica`);
+  assert.ok(!/<style[\s>]|\sstyle=/.test(page), `${path}: sin estilos en línea (CSP)`);
+}
 const community = readFileSync(`dist${COMMUNITY_PAGE.path}index.html`, "utf8");
 assert.ok(
   community.includes('<meta name="robots" content="index, follow">'),
   "Comunidad indexable como el resto de páginas editoriales",
-);
-assert.deepEqual(
-  community.match(/<script[^>]*>/g),
-  ['<script type="application/ld+json">'],
-  "Comunidad no carga ni ejecuta JavaScript (solo datos JSON-LD)",
 );
 assert.ok(!/<style[\s>]|\sstyle=/.test(community), "Comunidad sin estilos en línea (CSP)");
 assert.ok(!/https?:\/\/(?!reilycastro\.com)[^"'\s<]*\.(?:js|css)/.test(community), "Sin recursos externos");
@@ -104,7 +117,7 @@ const communityIds = new Set([...community.matchAll(/\sid="([^"]+)"/g)].map((m) 
 for (const m of community.matchAll(/href="#([^"]+)"/g))
   assert.ok(communityIds.has(m[1]), `Ancla sin destino: #${m[1]}`);
 for (const route of COMMUNITY_ROUTES) {
-  assert.ok(communityIds.has(route.id), `Ruta ausente: ${route.id}`);
+  assert.ok(community.includes(`href="${routePath(route.id)}"`), `Meta sin enlace a su ruta: ${route.id}`);
   for (const slug of route.guideSlugs)
     assert.equal(
       community.split(`href="/conocimiento/${slug}/"`).length - 1,
@@ -112,11 +125,12 @@ for (const route of COMMUNITY_ROUTES) {
       `Guía enlazada una sola vez: ${slug}`,
     );
 }
-// Biblioteca de recursos externos: un enlace seguro por recurso verificado; los pendientes, sin enlace.
+// Biblioteca de recursos externos (catálogo): un enlace seguro por recurso verificado; los pendientes, sin enlace.
+const catalog = readFileSync(`dist${CATALOG_PATH}index.html`, "utf8");
 const verifiedResources = COMMUNITY_RESOURCES.filter(
   (r): r is VerifiedCommunityResource => r.status === "verified",
 );
-const externalAnchors = [...community.matchAll(/<a\s[^>]*href="(https?:\/\/[^"]+)"[^>]*>/g)];
+const externalAnchors = [...catalog.matchAll(/<a\s[^>]*href="(https?:\/\/[^"]+)"[^>]*>/g)];
 assert.equal(externalAnchors.length, verifiedResources.length, "Un enlace externo por recurso verificado");
 for (const [tag, href] of externalAnchors) {
   assert.ok(href.startsWith("https://"), `Enlace externo HTTPS: ${href}`);
@@ -127,19 +141,19 @@ for (const [tag, href] of externalAnchors) {
   assert.ok(verifiedResources.some((r) => r.url === href), `Enlace externo no registrado: ${href}`);
 }
 for (const r of verifiedResources)
-  assert.ok(new RegExp(`datetime="${r.verification.checkedOn}"`, "i").test(community), `Fecha de verificación visible: ${r.id}`);
+  assert.ok(new RegExp(`datetime="${r.verification.checkedOn}"`, "i").test(catalog), `Fecha de verificación visible: ${r.id}`);
 for (const r of verifiedResources) {
-  assert.ok(community.includes(ACCOUNT_LABELS[r.free.account]), `Condición de cuenta visible: ${r.id}`);
-  if (r.duration) assert.ok(community.includes(r.duration), `Duración visible: ${r.id}`);
+  assert.ok(catalog.includes(ACCOUNT_LABELS[r.free.account]), `Condición de cuenta visible: ${r.id}`);
+  if (r.duration) assert.ok(catalog.includes(r.duration), `Duración visible: ${r.id}`);
   if (r.levelSource === "editorial")
-    assert.ok(community.includes("clasificación editorial de CÍDIKS"), `Nivel editorial declarado: ${r.id}`);
+    assert.ok(catalog.includes("clasificación editorial de CÍDIKS"), `Nivel editorial declarado: ${r.id}`);
 }
-const pendingHtml = community.match(/<section class="community-pending"[\s\S]*?<\/section>/)?.[0] ?? "";
+const pendingHtml = catalog.match(/<section class="[^"]*community-pending[^"]*"[\s\S]*?<\/section>/)?.[0] ?? "";
 for (const r of COMMUNITY_RESOURCES.filter((r) => r.status === "pending")) {
   const name = COMMUNITY_INSTITUTIONS[r.institutionId].name;
   if (r.publicEntry) assert.ok(pendingHtml.includes(name), `Pendiente público visible aparte: ${r.id}`);
-  else assert.ok(!community.includes(name), `Entrada pendiente oculta: ${r.id}`);
-  assert.ok(!community.includes(`data-community-resource="${r.id}"`), `Un pendiente no se muestra como recurso: ${r.id}`);
+  else assert.ok(!catalog.includes(name), `Entrada pendiente oculta: ${r.id}`);
+  assert.ok(!catalog.includes(`data-community-resource="${r.id}"`), `Un pendiente no se muestra como recurso: ${r.id}`);
 }
 assert.ok(!/<a[\s>]/.test(pendingHtml), "Los recursos pendientes no llevan enlaces");
 // Comunidad es visible en la home (encabezado, hero y sección propia)
