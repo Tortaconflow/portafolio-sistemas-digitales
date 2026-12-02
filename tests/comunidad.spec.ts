@@ -279,3 +279,42 @@ test("simulador La Calle Viva, laboratorios táctiles y persistencia local en Mi
   await expect(page.locator(".taller-pulse")).toContainText("0/15 pasos");
 });
 
+
+test("turnos del barrio: decisiones, fichas, dos dificultades y mejor marca local", async ({ page }) => {
+  await page.goto(PATH);
+  await page.getByRole("link", { name: "Jugar un turno" }).click();
+  const game = page.getByRole("region", { name: "Turno del barrio" });
+  await expect(game).toBeFocused();
+  await game.getByRole("button", { name: "Jugar turno rápido" }).click();
+  await expect(game.getByRole("heading", { name: "Mariana necesita ayuda" })).toBeFocused();
+  await game.getByRole("button", { name: "Pedir una pista" }).click();
+  await expect(game.getByText(/La incertidumbre está en el precio y la entrega/)).toBeVisible();
+  await game.getByRole("button", { name: /Confirmar precio, horario y punto/ }).click();
+  await expect(game.getByRole("heading", { name: "Lo que pasó con Mariana" })).toBeFocused();
+  await expect(game.getByText("+3 confianza")).toBeVisible();
+  await game.getByRole("button", { name: "Atender al siguiente cliente" }).click();
+  await expect(game.getByRole("heading", { name: "Iván necesita ayuda" })).toBeFocused();
+  await expect(game.getByText(/La incertidumbre está en el precio y la entrega/)).toHaveCount(0);
+  await game.getByRole("button", { name: /Tomar el pedido y dejarlo en una lista compartida/ }).click();
+  await game.getByRole("button", { name: "Atender al siguiente cliente" }).click();
+  await expect(game.getByRole("button", { name: /Confirmar el horario y corregir ambos perfiles/ })).toBeDisabled();
+  await game.getByRole("button", { name: /Confirmar por mensaje/ }).click();
+  await game.getByRole("button", { name: "Cerrar el turno" }).click();
+  await expect(game.getByRole("heading", { name: "¡El barrio confía en ti!" })).toBeFocused();
+  await expect(game.getByText("7 de 6 puntos")).toBeVisible();
+  await game.getByText("Revisar las decisiones del turno").click();
+  await expect(game.locator(".calle-turno-log li")).toHaveCount(3);
+
+  await game.getByRole("button", { name: "Probar hora pico" }).click();
+  await expect(game.getByText("1 / 6")).toBeVisible();
+  for (let customer = 1; customer <= 6; customer++) {
+    await game.getByRole("button", { name: "Dejar pasar al cliente" }).click();
+    await game.getByRole("button", { name: customer < 6 ? "Atender al siguiente cliente" : "Cerrar el turno" }).click();
+  }
+  await expect(game.getByRole("heading", { name: "Cerraste el turno" })).toBeVisible();
+  await game.getByRole("button", { name: "Repetir turno" }).click();
+  await expect(game.getByText("8 / 8")).toBeVisible();
+  await page.reload();
+  await expect(game.getByText("Mejor marca: 7 puntos")).toBeVisible();
+  await expect(game.getByText("Mejor marca: 0 puntos")).toBeVisible();
+});

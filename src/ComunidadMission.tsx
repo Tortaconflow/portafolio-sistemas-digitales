@@ -8,6 +8,7 @@ import {
 } from "./comunidad-misiones.ts";
 import { COMMUNITY_INSTITUTIONS, COMMUNITY_RESOURCES, type VerifiedCommunityResource } from "./comunidad-recursos.ts";
 import { CalleVivaSceneSvg } from "./ComunidadIllustrations.tsx";
+import { CalleVivaTurno } from "./CalleVivaTurno.tsx";
 
 export interface MissionSavedState {
   decisionId?: string;
@@ -452,11 +453,16 @@ export function CalleVivaSimulator({
             <strong>{mission.shopName}</strong>
             <p>{mission.title} · {mission.duration}</p>
           </div>
-          <a className="taller-btn taller-btn--primary" href={`#panel-${mission.id}`}>
-            {saved.solved ? "Revisar el reto" : "Entrar al reto"}
-          </a>
+          <div className="calle-map-actions">
+            <a className="taller-btn taller-btn--primary" href="#turno-del-barrio">Jugar un turno</a>
+            <a className="taller-btn taller-btn--outline" href={`#panel-${mission.id}`}>
+              {saved.solved ? "Revisar el reto" : "Entrar al reto"}
+            </a>
+          </div>
         </div>
       </div>
+
+      <CalleVivaTurno />
 
       {COMMUNITY_MISSIONS.filter((item) => item.id !== mission.id).map((item) => (
         <div

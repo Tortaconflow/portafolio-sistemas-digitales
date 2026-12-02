@@ -2171,3 +2171,248 @@
     width: 100%;
   }
 }
+
+.calle-map-actions,
+.calle-turno-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.calle-turno {
+  margin-bottom: 1.4rem;
+  overflow: hidden;
+  background: var(--tl-hoja);
+  border: 1px solid var(--tl-cantera);
+  border-radius: 16px;
+  scroll-margin-top: 1rem;
+}
+
+.calle-turno :is(h3, h4, p, dl, ol, dd, blockquote) {
+  margin: 0;
+}
+
+.calle-turno :is(h3, h4) {
+  font-family: var(--tl-font-title);
+}
+
+.calle-turno-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem 1rem;
+  padding: clamp(1rem, 3vw, 1.6rem);
+  color: #fff5df;
+  background: #183b30;
+}
+
+.calle-turno-header h3 {
+  color: inherit;
+  font-size: clamp(1.38rem, 3.5vw, 2rem);
+}
+
+.calle-turno-header p {
+  color: #e7eedf;
+}
+
+.calle-turno-mode {
+  padding: 0.25rem 0.6rem;
+  color: #254132;
+  background: #e8e1b3;
+  border-radius: 6px;
+  font-weight: 800;
+}
+
+.calle-turno-modes,
+.calle-turno-content {
+  display: grid;
+  gap: 0.9rem;
+  padding: clamp(0.9rem, 3vw, 1.6rem);
+}
+
+.calle-turno-modes,
+.calle-turno-options {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
+.calle-turno-mode-card {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: #f5ecdb;
+  border: 1px solid #d9c6a9;
+  border-radius: 10px;
+}
+
+.calle-turno-mode-card .taller-btn {
+  align-self: end;
+}
+
+.calle-turno-record {
+  font-weight: 700;
+  color: #25513d;
+}
+
+.calle-turno-hud {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.calle-turno-hud div {
+  padding: 0.55rem 0.35rem;
+  background: #e6ebda;
+  border-radius: 8px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.calle-turno-hud dt {
+  font-size: 0.87rem;
+}
+
+.calle-turno-hud dd {
+  font-family: var(--tl-font-title);
+  font-size: clamp(1.05rem, 3vw, 1.55rem);
+  font-weight: 800;
+  color: #183b30;
+}
+
+.calle-turno-track {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.25rem, 1fr));
+  gap: 0.35rem;
+  padding: 0;
+  list-style: none;
+}
+
+.calle-turno-track li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  padding: 0.32rem;
+  background: #efebe0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.calle-turno-track li.is-visited {
+  background: #e3ebda;
+}
+
+.calle-turno-track li[aria-current="step"] {
+  border-color: #254834;
+  background: #dbe7ce;
+  color: #254834;
+  font-weight: 800;
+}
+
+.calle-turno-ticket,
+.calle-turno-result,
+.calle-turno-clue {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+  padding: clamp(0.8rem, 3vw, 1.2rem);
+  background: #f8ecd9;
+  border: 1px solid #d9c6a9;
+  border-inline-start: 4px solid #9b5839;
+  border-radius: 8px;
+}
+
+.calle-turno-ticket {
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) clamp(58px, 18%, 120px);
+  gap: 0.65rem;
+}
+
+.calle-turno-ticket img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 6 / 5;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.calle-turno-ticket p {
+  color: #684624;
+  font-weight: 800;
+}
+
+.calle-turno-ticket blockquote {
+  font-size: clamp(1rem, 2.5vw, 1.22rem);
+}
+
+.calle-turno-result.is-positive {
+  background: #e6ebda;
+  border-color: #9fb393;
+  border-inline-start-color: #315943;
+}
+
+.calle-turno-result .taller-btn {
+  margin-top: 0.5rem;
+}
+
+.calle-turno-options {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.calle-turno-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 0.6rem;
+  min-height: 54px;
+  padding: 0.65rem;
+  text-align: left;
+  font: inherit;
+  font-weight: 700;
+  color: #213c2d;
+  background: #fffdf5;
+  border: 1px solid #718268;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.calle-turno-option:hover:not(:disabled) {
+  background: #e6ebda;
+  border-color: #315943;
+}
+
+.calle-turno-option:disabled {
+  cursor: not-allowed;
+  color: #575b50;
+  background: #eae7e0;
+  border-style: dashed;
+}
+
+.calle-turno-option small {
+  white-space: nowrap;
+  padding: 0.05rem 0.35rem;
+  font-size: 0.85rem;
+  color: #533b24;
+  background: #f3e1bc;
+  border-radius: 5px;
+}
+
+.calle-turno-log summary {
+  min-height: 44px;
+  padding-block: 0.55rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.calle-turno-log ol {
+  padding-inline-start: 1.35rem;
+}
+
+.calle-turno-log li + li {
+  margin-top: 0.4rem;
+}
