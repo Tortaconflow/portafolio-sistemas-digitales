@@ -1,12 +1,35 @@
 import type { CommunityRouteId } from "./comunidad.ts";
 
+export type SceneMood = "initial" | "overload" | "discount" | "clear";
+
+export interface BusinessMeters {
+  /** 1..5: Qué tan fácil entiende un desconocido qué vendes, cuánto cuesta y cómo pedir. */
+  clarity: 1 | 2 | 3 | 4 | 5;
+  /** 1..5: Horas libres que conservas para producir y descansar sin ahogarte en mensajes. */
+  time: 1 | 2 | 3 | 4 | 5;
+  /** 1..5: Certeza que siente alguien nuevo antes de visitarte o hacerte un pedido. */
+  trust: 1 | 2 | 3 | 4 | 5;
+  /** 1..5: Cuidado de tu margen y dinero antes de gastar sin evidencia. */
+  budget: 1 | 2 | 3 | 4 | 5;
+}
+
 export interface MissionDecisionOption {
   id: string;
+  roman: "I" | "II" | "III";
   label: string;
-  summary: string;
+  effortTag: string;
+  hypothesis: string;
+  isRecommended: boolean;
+  sceneMood: SceneMood;
+  customerBubble: {
+    speaker: string;
+    role: string;
+    quote: string;
+  };
+  metersAfter: BusinessMeters;
   consequenceTitle: string;
   consequenceDetail: string;
-  simulatedMetrics: {
+  beforeAfter: {
     label: string;
     before: string;
     after: string;
@@ -24,338 +47,645 @@ export interface MissionRetrievalQuestion {
   }[];
 }
 
+export interface OfferPiece {
+  id: string;
+  label: string;
+  previewLine: string;
+  doubtRemoved: string;
+  defaultOn?: boolean;
+}
+
+export interface ChannelContradiction {
+  id: string;
+  channel: string;
+  brokenLabel: string;
+  fixedLabel: string;
+  impact: string;
+}
+
 export interface CommunityMission {
   id: string;
   routeId: CommunityRouteId;
-  badge: string;
+  shopNumber: string;
+  shopName: string;
+  shopKind: string;
+  placeLabel: string;
   title: string;
   hookQuestion: string;
   duration: string;
   skillPracticed: string;
+  relatedGuideSlug: string;
+  relatedResourceId: string;
+  initialBubble: {
+    speaker: string;
+    role: string;
+    quote: string;
+  };
+  initialMeters: BusinessMeters;
   curiosity: {
     context: string;
-    metrics: { value: string; label: string; tone: "warm" | "alert" | "neutral" }[];
+    signals: { value: string; label: string; tone: "warm" | "alert" | "neutral" }[];
   };
   decision: {
     prompt: string;
     options: MissionDecisionOption[];
   };
+  lab:
+    | {
+        kind: "offer-builder";
+        title: string;
+        instruction: string;
+        pieces: OfferPiece[];
+      }
+    | {
+        kind: "time-lab";
+        title: string;
+        instruction: string;
+        presetsTimesPerDay: number[];
+        presetsMinutesEach: number[];
+      }
+    | {
+        kind: "channel-inspector";
+        title: string;
+        instruction: string;
+        contradictions: ChannelContradiction[];
+      };
   comprehension: {
     conceptName: string;
     explanation: string;
     concreteExample: string;
     retrieval: MissionRetrievalQuestion;
   };
-  transfer: {
-    prompt: string;
-    checklist: string[];
-    calculatorType: "conversion" | "time-cost" | "visibility";
-    relatedResourceId: string;
-  };
 }
+
+export const METER_DEFINITIONS: {
+  key: keyof BusinessMeters;
+  label: string;
+  hint: string;
+}[] = [
+  {
+    key: "clarity",
+    label: "Claridad al cliente",
+    hint: "¿Se entiende qué ofreces, precio y pedido sin preguntar?",
+  },
+  {
+    key: "time",
+    label: "Tiempo libre",
+    hint: "¿Conservas horas para tu oficio o todo se va en chats?",
+  },
+  {
+    key: "trust",
+    label: "Confianza",
+    hint: "¿Quien no te conoce siente certeza al contactarte?",
+  },
+  {
+    key: "budget",
+    label: "Cuidado del margen",
+    hint: "¿Pruebas con orden antes de gastar o regalar margen?",
+  },
+];
 
 export const COMMUNITY_MISSIONS: readonly CommunityMission[] = [
   {
     id: "86-me-gusta-0-pedidos",
     routeId: "empezar-a-vender",
-    badge: "Misión destacada · Ventas reales",
-    title: "86 me gusta, 0 pedidos",
-    hookQuestion: "¿Por qué la gente reacciona a tu publicación, pero nadie te compra?",
-    duration: "6 minutos",
-    skillPracticed: "Conversión clara de interés en pedidos",
+    shopNumber: "Local 01",
+    shopName: "Taller «Bruma Textil»",
+    shopKind: "Textil y diseño hecho a mano",
+    placeLabel: "Oaxaca · Ruta Empezar a vender",
+    title: "86 «me gusta» y ningún pedido",
+    hookQuestion: "¿Por qué la gente reacciona con entusiasmo a tu foto, pero nadie concreta la compra?",
+    duration: "5 min",
+    skillPracticed: "Convertir atención en consultas claras sin gastar de más",
+    relatedGuideSlug: "caso-textil-por-que-los-likes-no-son-ventas",
+    relatedResourceId: "meta-blueprint-use-whatsapp-business",
+    initialBubble: {
+      speaker: "Mariana",
+      role: "Vecina mirando desde su celular",
+      quote: "«Qué bolsa tan bonita… pero no dice cuánto cuesta, qué mide ni si entregan en el centro. Luego pregunto.»",
+    },
+    initialMeters: {
+      clarity: 1,
+      time: 3,
+      trust: 2,
+      budget: 4,
+    },
     curiosity: {
       context:
-        "Valeria vende tote bags estampadas en «Bruma Textil». Ayer publicó su diseño nuevo: en 24 horas recibió buena respuesta visual, pero su libreta de pedidos sigue en cero.",
-      metrics: [
-        { value: "86", label: "Me gusta", tone: "warm" },
-        { value: "14", label: "Comentarios «Info»", tone: "neutral" },
-        { value: "0", label: "Pedidos cerrados", tone: "alert" },
+        "Valeria teje y estampa bolsas de manta en «Bruma Textil». Ayer subió una foto preciosa con luz de tarde: recibió decenas de reacciones y catorce comentarios diciendo «Info», pero hoy su libreta de pedidos sigue en cero.",
+      signals: [
+        { value: "86", label: "Reacciones a la foto", tone: "warm" },
+        { value: "14", label: "Comentarios «¿Info?»", tone: "neutral" },
+        { value: "0", label: "Pedidos anotados", tone: "alert" },
       ],
     },
     decision: {
-      prompt: "Valeria tiene tiempo y presupuesto limitados esta semana. ¿Qué experimento le recomiendas probar primero?",
+      prompt: "Valeria tiene poco tiempo y presupuesto cuidado esta semana. Elige una carta para poner a prueba en su taller:",
       options: [
         {
           id: "pagar-pauta",
-          label: "Invertir \$300 en publicidad para llegar a más personas",
-          summary: "Hipótesis: si 86 personas dieron me gusta, quizá con 1,000 alcances sí lleguen compradores.",
-          consequenceTitle: "Ejemplo hipotético: más visitas, el mismo cuello de botella",
+          roman: "I",
+          label: "Pagar $300 MXN de anuncios con la misma publicación",
+          effortTag: "Gasto inmediato · Sin cambiar el mensaje",
+          hypothesis: "Supuesto: si 86 personas reaccionaron, con más alcance aparecerán compradores.",
+          isRecommended: false,
+          sceneMood: "overload",
+          customerBubble: {
+            speaker: "42 mensajes en espera",
+            role: "Bandeja saturada a las 9:30 pm",
+            quote: "«¿Precio?» · «¿Cuánto mide?» · «¿Dónde entregas?» — y cuando Valeria responde horas después, ya se enfriaron.",
+          },
+          metersAfter: {
+            clarity: 1,
+            time: 1,
+            trust: 2,
+            budget: 2,
+          },
+          consequenceTitle: "Escenario hipotético: multiplicas las dudas, no los pedidos",
           consequenceDetail:
-            "Ejemplo hipotético (no es una predicción garantizada): aumentas el alcance, pero quienes entran siguen sin ver precio, tiempos de entrega ni cómo pedir. Valeria termina respondiendo 40 mensajes manuales con la misma fricción.",
-          simulatedMetrics: [
-            { label: "Alcance hipotético", before: "420", after: "1,850" },
-            { label: "Mensajes «¿Precio?»", before: "14", after: "52" },
-            { label: "Pedidos cerrados", before: "0", after: "1–2 (con alta fricción)" },
+            "En este escenario pedagógico (no es una predicción garantizada), pagar alcance sobre una publicación incompleta atrae más curiosos al mismo cuello de botella: nadie sabe cuánto cuesta ni cómo apartar.",
+          beforeAfter: [
+            { label: "Mensajes repetidos «¿Precio?»", before: "14", after: "48 por responder a mano" },
+            { label: "Horas libres en el taller", before: "Estables", after: "Se van contestando lo mismo" },
+            { label: "Certeza para comprar", before: "Baja", after: "Sigue baja" },
           ],
           feedback:
-            "Pagar anuncios amplifica lo que ya existe. Si tu hipótesis es que falta alcance, primero asegúrate de que quienes ya llegan puedan comprar sin fricción.",
+            "Los anuncios amplifican lo que ya existe. Si hay interés pero nadie pide, primero revisa si falta información básica para decidir.",
         },
         {
           id: "bajar-precio",
-          label: "Hacer una promoción de 20% de descuento por 48 horas",
-          summary: "Hipótesis: tal vez el producto se percibe caro y un descuento destrabe la primera compra.",
-          consequenceTitle: "Ejemplo hipotético: menos margen sin validar si el precio era el problema",
+          roman: "II",
+          label: "Lanzar 20% de descuento relámpago por dos días",
+          effortTag: "Sacrifica margen · Sin evidencia",
+          hypothesis: "Supuesto: quizá no compran porque sienten caro el producto.",
+          isRecommended: false,
+          sceneMood: "discount",
+          customerBubble: {
+            speaker: "Luis",
+            role: "Comprador buscando regalo",
+            quote: "«Dice 20% menos, pero veinte por ciento ¿de cuánto? Tampoco veo si llega antes del viernes.»",
+          },
+          metersAfter: {
+            clarity: 2,
+            time: 2,
+            trust: 2,
+            budget: 1,
+          },
+          consequenceTitle: "Escenario hipotético: entregas tu ganancia sin saber cuál era la traba",
           consequenceDetail:
-            "Ejemplo hipotético: el público ni siquiera conocía el precio original. Bajar el margen antes de comprobar si el obstáculo era la falta de información reduce tu ganancia.",
-          simulatedMetrics: [
-            { label: "Margen por unidad", before: "35%", after: "15%" },
-            { label: "Dudas sobre entrega", before: "Altas", after: "Iguales" },
-            { label: "Pedidos cerrados", before: "0", after: "1 (con margen bajo)" },
+            "En este escenario educativo, las personas ni siquiera conocían el precio original ni las condiciones de entrega. Reducir tu margen a ciegas castiga tu trabajo artesanal sin quitar la incertidumbre.",
+          beforeAfter: [
+            { label: "Margen para materiales y trabajo", before: "Saludable", after: "Recortado sin probar antes" },
+            { label: "Dudas sobre medidas y envío", before: "Altas", after: "Idénticas" },
+            { label: "Aprendizaje real", before: "Incierto", after: "Sigues sin saber qué frenaba" },
           ],
           feedback:
-            "Un descuento puede funcionar cuando el cliente ya conoce el valor y compara opciones, pero no resuelve la falta de claridad básica.",
+            "Bajar precio sin haber mostrado antes qué incluye y cómo se entrega desgasta tu oficio y no resuelve la confusión.",
         },
         {
           id: "aclarar-oferta",
-          label: "Corregir la ficha: precio visible, qué incluye y botón directo de pedido",
-          summary: "Hipótesis: antes de buscar más gente, eliminar las dudas de quienes ya mostraron interés.",
-          consequenceTitle: "Ejemplo hipotético: fricción reducida desde el primer contacto",
+          roman: "III",
+          label: "Completar la ficha: precio, medidas, entrega y enlace directo de pedido",
+          effortTag: "$0 MXN · 35 min de orden",
+          hypothesis: "Supuesto: si quien ya tuvo interés ve todo claro en un vistazo, podrá pedir sin trabas.",
+          isRecommended: true,
+          sceneMood: "clear",
+          customerBubble: {
+            speaker: "Mariana",
+            role: "Vecina escribiendo por WhatsApp",
+            quote: "«Hola Valeria, vi la bolsa azul de 38×42 cm ($420). ¿Me apartas una para recoger el jueves en el taller?»",
+          },
+          metersAfter: {
+            clarity: 5,
+            time: 4,
+            trust: 5,
+            budget: 5,
+          },
+          consequenceTitle: "Escenario hipotético: menos preguntas sueltas, conversaciones listas para cerrar",
           consequenceDetail:
-            "Ejemplo hipotético: quienes ya siguen a Bruma Textil ven el precio, medidas y cómo apartar en 2 pasos. Puedes comprobar si funciona midiendo cuántos mensajes pasan de «¿info?» a «¿tienes en negro?».",
-          simulatedMetrics: [
-            { label: "Claridad de oferta", before: "Baja", after: "Alta" },
-            { label: "Preguntas repetidas", before: "14", after: "3" },
-            { label: "Consultas calificadas", before: "0", after: "4–6 consultas" },
+            "En este escenario educativo, quienes ya miraban el trabajo de Valeria ahora entienden en 20 segundos qué incluye, cuánto cuesta y cómo pedirlo. Puedes comprobarlo comparando una semana de mensajes antes y después.",
+          beforeAfter: [
+            { label: "Tipo de mensaje que llega", before: "«¿Info?»", after: "«¿Tienes disponible en azul para el jueves?»" },
+            { label: "Gasto adicional", before: "$0", after: "$0 (solo claridad editorial)" },
+            { label: "Seguimiento en libreta", before: "Disperso", after: "Ordenado por cliente y fecha" },
           ],
           feedback:
-            "Buen primer experimento. Cuando ya hay interés visible pero cero pedidos, aclarar precio y entrega es la hipótesis más rápida y económica de comprobar antes de invertir en pauta.",
+            "Criterio clave: antes de buscar más ojos o bajar tu precio, quita las piedras del camino a las personas que ya se detuvieron frente a tu mostrador.",
+        },
+      ],
+    },
+    lab: {
+      kind: "offer-builder",
+      title: "Mesa de prueba: arma una ficha que se entienda sola",
+      instruction:
+        "Activa y desactiva las 4 piezas de la publicación de «Bruma Textil» y observa qué dudas desaparecen en el celular del cliente:",
+      pieces: [
+        {
+          id: "foto-oficio",
+          label: "1. Foto real con luz natural y escala",
+          previewLine: "Fotografía real de bolsa tejida en manta gruesa (cabe libreta tamaño carta).",
+          doubtRemoved: "Ya no dudan cómo luce en realidad ni de qué tamaño aproximado es.",
+          defaultOn: true,
+        },
+        {
+          id: "precio-visible",
+          label: "2. Precio claro (o «desde cuánto»)",
+          previewLine: "Precio: $420 MXN (pieza lista) · Personalizada desde $490 MXN.",
+          doubtRemoved: "Evitas el miedo a preguntar «¿precio?» y filtras a quien sí busca ese rango.",
+        },
+        {
+          id: "entrega-medidas",
+          label: "3. Medidas, material y entrega",
+          previewLine: "Mide 38 × 42 cm · Algodón lavado · Entrega jueves en Centro o envío nacional.",
+          doubtRemoved: "Resuelves cuándo y dónde la reciben antes de que abandonen la publicación.",
+        },
+        {
+          id: "paso-unico",
+          label: "4. Un solo paso claro para apartar",
+          previewLine: "Botón a WhatsApp: «Hola, quiero apartar la bolsa [color] para el jueves».",
+          doubtRemoved: "El cliente no tiene que inventar qué escribirte para iniciar el pedido.",
         },
       ],
     },
     comprehension: {
-      conceptName: "Fricción de compra vs. Alcance",
+      conceptName: "Atención estética no es sistema de pedido",
       explanation:
-        "Un «me gusta» mide atención, no intención de compra. Cuando un cliente interesado tiene que adivinar el precio, preguntar por mensaje y esperar horas para saber cómo pagar, abandona. A eso se le llama fricción de compra.",
+        "Un «me gusta» significa que tu trabajo llamó la atención un segundo. Para que esa chispa se vuelva pedido hacen falta tres certezas visibles sin esperar respuesta: qué es exactamente, cuánto cuesta y cuál es el primer paso concreto para pedirlo.",
       concreteExample:
-        "Ejemplo real: Un taller textil pasó de publicar solo fotos bonitas a incluir en cada publicación: precio exacto, medidas disponibles, tiempo de entrega y enlace directo a WhatsApp con mensaje prellenado.",
+        "Cómo comprobarlo en 7 días: escribe en una sola hoja tu producto principal con esos cuatro datos, dásela a leer a alguien que no conozca tu negocio y anota en qué parte tuvo que hacerte una pregunta.",
       retrieval: {
-        prompt: "Si tienes 100 visitas y 0 pedidos, ¿qué debes revisar antes de pagar publicidad?",
+        prompt: "Si una publicación ya recibe reacciones y comentarios, pero cero pedidos, ¿qué conviene probar primero?",
         options: [
           {
             id: "a",
-            label: "Si el precio, lo que incluye y la forma de pedir están visibles sin preguntar",
+            label: "Revisar que precio, qué incluye, entrega y forma de pedir se entiendan sin preguntar",
             isCorrect: true,
             explanation:
-              "Correcto. Eliminar la fricción de compra asegura que el tráfico que ya tienes pueda convertirse en pedidos.",
+              "Así es. Quitar la fricción de compra cuesta cero pesos y te permite medir con claridad si el interés real se convierte en pedidos.",
           },
           {
             id: "b",
-            label: "Cambiar el logotipo y los colores de la cuenta",
+            label: "Invertir de inmediato en anuncios pagados para triplicar las visitas",
             isCorrect: false,
             explanation:
-              "El diseño ayuda a generar confianza, pero no resuelve la falta de información básica para comprar.",
+              "Más tráfico hacia una ficha confusa suele multiplicar mensajes sin respuesta y cansancio operativo.",
           },
           {
             id: "c",
-            label: "Publicar tres veces más seguido sin cambiar el texto",
+            label: "Abrir otra red social nueva para publicar el mismo contenido",
             isCorrect: false,
             explanation:
-              "Repetir una publicación incompleta genera más trabajo sin resolver por qué la gente no compra.",
+              "Sumar canales duplica tu carga semanal sin resolver la duda que hoy frena a quien ya te encontró.",
           },
         ],
       },
-    },
-    transfer: {
-      prompt:
-        "Aplica esto hoy mismo a tu producto o servicio principal usando la calculadora de conversión y la lista de verificación.",
-      checklist: [
-        "Precio o rango de precio visible desde el primer vistazo.",
-        "Qué incluye exactamente y tiempo estimado de entrega.",
-        "Un solo paso claro para pedir (sin obligar a preguntar «¿info?»).",
-      ],
-      calculatorType: "conversion",
-      relatedResourceId: "meta-blueprint-whatsapp-business",
     },
   },
   {
     id: "costo-oculto-a-mano",
     routeId: "organizar-mi-negocio",
-    badge: "Misión · Operación y tiempo",
-    title: "El costo oculto de hacerlo todo a mano",
-    hookQuestion: "¿Cuántas horas a la semana pierdes en tareas que crees que «solo toman 5 minutos»?",
-    duration: "5 minutos",
-    skillPracticed: "Medición de procesos antes de automatizar",
+    shopNumber: "Local 02",
+    shopName: "Cocina y Café «La Raíz»",
+    shopKind: "Alimentos y pedidos del día",
+    placeLabel: "Villahermosa · Ruta Organizar mi negocio",
+    title: "El tiempo invisible de repetir todo a mano",
+    hookQuestion: "¿Cuántas horas al mes se te escapan en tareas que parecen «de cinco minutitos»?",
+    duration: "5 min",
+    skillPracticed: "Medir una tarea repetida antes de comprar software o automatizar",
+    relatedGuideSlug: "cuando-vale-la-pena-automatizar-e-ia",
+    relatedResourceId: "microsoft-learn-work-smarter-with-ai",
+    initialBubble: {
+      speaker: "Don Mateo",
+      role: "Encargado entre la estufa y el teléfono",
+      quote: "«Otra vez me piden el menú, la cuenta para transferir y si hay envío… siento que trabajo todo el día y no avanzo.»",
+    },
+    initialMeters: {
+      clarity: 2,
+      time: 1,
+      trust: 3,
+      budget: 4,
+    },
     curiosity: {
       context:
-        "Cada día respondes precios, copias direcciones a mano y buscas comprobantes en chats. Sientes que trabajas todo el día, pero no avanzas en lo importante.",
-      metrics: [
-        { value: "18", label: "Veces al día", tone: "neutral" },
-        { value: "6 min", label: "Por cada vez", tone: "warm" },
-        { value: "?", label: "Horas al mes", tone: "alert" },
+        "En «La Raíz» preparan comida casera deliciosa. Cada mañana Mateo escribe el menú a cada chat, busca el número de tarjeta en fotos viejas y anota pedidos en papelitos sueltos. Alguien le ofreció ayer un software mensual «con inteligencia artificial».",
+      signals: [
+        { value: "18", label: "Veces al día que repite lo mismo", tone: "neutral" },
+        { value: "6 min", label: "Por cada conversación", tone: "warm" },
+        { value: "?", label: "Horas al mes perdidas", tone: "alert" },
       ],
     },
     decision: {
-      prompt: "Quieres recuperar tiempo esta semana. ¿Cuál es tu primer movimiento?",
+      prompt: "Mateo quiere recuperar aire esta misma semana sin poner en riesgo la cocina. ¿Qué carta eliges?",
       options: [
         {
-          id: "comprar-software",
-          label: "Contratar un sistema CRM completo desde hoy",
-          summary: "Si las empresas grandes usan CRM, quizá eso ordene todo de golpe.",
-          consequenceTitle: "Herramienta compleja sobre un proceso desordenado",
+          id: "comprar-crm",
+          roman: "I",
+          label: "Contratar hoy mismo un sistema mensual complejo con chatbot",
+          effortTag: "Renta fija mensual · Curva pesada",
+          hypothesis: "Supuesto: comprar una herramienta avanzada ordenará automáticamente la cocina.",
+          isRecommended: false,
+          sceneMood: "overload",
+          customerBubble: {
+            speaker: "Cliente habitual",
+            role: "Intentando pedir a la 1:45 pm",
+            quote: "«El bot me pide elegir opciones del 1 al 9 y no me deja pedir media orden sin picante… mejor compro aquí al lado.»",
+          },
+          metersAfter: {
+            clarity: 2,
+            time: 1,
+            trust: 2,
+            budget: 1,
+          },
+          consequenceTitle: "Escenario hipotético: automatizar el desorden sale caro y aleja clientes",
           consequenceDetail:
-            "Simulación editorial: sin haber medido qué pasos sobran, terminas pagando una suscripción que nadie usa porque toma más tiempo llenarla que seguir en WhatsApp.",
-          simulatedMetrics: [
-            { label: "Costo mensual", before: "\$0", after: "\$600 MXN" },
-            { label: "Adopción real", before: "N/A", after: "Baja (se abandona en 10 días)" },
-            { label: "Tiempo ahorrado", before: "0 h", after: "0 h" },
+            "En este escenario pedagógico, instalar software complejo sin haber definido primero los 5 pasos reales del pedido crea doble trabajo: nadie actualiza el sistema en hora pico y sigues pagando la mensualidad.",
+          beforeAfter: [
+            { label: "Gasto fijo mensual", before: "$0", after: "Suscripción aunque no se use" },
+            { label: "Calidez en la atención", before: "Cercana", after: "Rígida y frustrante" },
+            { label: "Orden real en cocina", before: "Bajo", after: "Doble bandeja por revisar" },
           ],
           feedback:
-            "Automatizar un desorden solo produce un desorden más rápido y más caro.",
+            "Ninguna herramienta ni IA arregla un proceso cuyos pasos humanos todavía no están claros en papel.",
         },
         {
-          id: "medir-semana",
-          label: "Registrar 5 días cuántas veces repites la tarea y estandarizar 3 respuestas",
-          summary: "Primero medir el tamaño real del problema y probar una mejora gratuita.",
-          consequenceTitle: "Claridad operativa sin gastar un peso",
+          id: "delegar-improvisado",
+          roman: "II",
+          label: "Pasarle el teléfono a un ayudante sin guía escrita ni control de cuentas",
+          effortTag: "Riesgo de errores · Accesos sueltos",
+          hypothesis: "Supuesto: que otra persona conteste como pueda liberará tiempo enseguida.",
+          isRecommended: false,
+          sceneMood: "discount",
+          customerBubble: {
+            speaker: "Ayudante en mostrador",
+            role: "Interrumpiendo cada 10 minutos",
+            quote: "«Oye Mateo, ¿a cuánto damos el envío a Tamulté? ¿Y cuál era la clave del correo donde llegan los comprobantes?»",
+          },
+          metersAfter: {
+            clarity: 2,
+            time: 2,
+            trust: 2,
+            budget: 3,
+          },
+          consequenceTitle: "Escenario hipotético: interrupciones constantes y cuentas sin resguardo",
           consequenceDetail:
-            "Simulación editorial: descubres que esa tarea te quita 9 horas al mes. Con 3 respuestas rápidas y una hoja de cálculo simple reduces el tiempo a la mitad.",
-          simulatedMetrics: [
-            { label: "Costo mensual", before: "\$0", after: "\$0" },
-            { label: "Tiempo mensual en la tarea", before: "9 h", after: "4 h" },
-            { label: "Control del proceso", before: "Bajo", after: "Alto" },
+            "En este escenario educativo, delegar lo que solo vive en tu cabeza provoca precios distintos según quién conteste y expone el control de las cuentas digitales del negocio.",
+          beforeAfter: [
+            { label: "Interrupciones en cocina", before: "Constantes", after: "Siguen cada pocos minutos" },
+            { label: "Control de accesos", before: "Informal", after: "Cuentas compartidas sin registro" },
+            { label: "Errores en pedidos", before: "Ocasionales", after: "Más frecuentes" },
           ],
           feedback:
-            "Medir antes de cambiar te da evidencia real para saber si necesitas software o solo orden.",
+            "Antes de delegar o automatizar, escribe el proceso en 5 pasos y registra quién administra cada cuenta (sin anotar contraseñas).",
         },
         {
-          id: "delegar-sin-guia",
-          label: "Pedirle a alguien más que conteste los mensajes como pueda",
-          summary: "Así te quitas el pendiente de encima rápidamente.",
-          consequenceTitle: "Errores de precio y falta de control",
+          id: "medir-y-ordenar",
+          roman: "III",
+          label: "Medir 5 días la tarea, escribir 5 pasos y fijar 3 respuestas rápidas",
+          effortTag: "$0 MXN · Orden desde la raíz",
+          hypothesis: "Supuesto: medir cuántas veces ocurre y estandarizar lo repetido ahorrará horas sin gastar.",
+          isRecommended: true,
+          sceneMood: "clear",
+          customerBubble: {
+            speaker: "Don Mateo",
+            role: "Viernes por la tarde con libreta en mano",
+            quote: "«Con una sola foto fija del menú del día y el atajo /pedido pasé de 6 minutos a 1 minuto por chat, sin pagar renta.»",
+          },
+          metersAfter: {
+            clarity: 5,
+            time: 5,
+            trust: 4,
+            budget: 5,
+          },
+          consequenceTitle: "Escenario hipotético: recuperas horas reales y decides con números propios",
           consequenceDetail:
-            "Simulación editorial: sin una guía escrita de precios y entregas, la otra persona te pregunta cada 15 minutos y terminas invirtiendo el mismo tiempo supervisando.",
-          simulatedMetrics: [
-            { label: "Interrupciones diarias", before: "0", after: "12" },
-            { label: "Errores en cotización", before: "Bajos", after: "Medios" },
-            { label: "Tiempo libre real", before: "0 h", after: "1 h" },
+            "En este escenario educativo, anotar frecuencia y minutos durante una semana revela el tamaño verdadero del problema. Con el proceso limpio en 5 pasos sabes si basta con orden o si ya amerita automatizar.",
+          beforeAfter: [
+            { label: "Tiempo por consulta repetida", before: "6 min escribiendo todo", after: "1 min con atajo claro" },
+            { label: "Seguridad del negocio", before: "Sin inventario", after: "Lista clara de cuentas y recuperación" },
+            { label: "Base para decidir IA/software", before: "Corazonada", after: "Datos reales de tu semana" },
           ],
           feedback:
-            "No se puede delegar lo que solo existe en tu cabeza. Primero documéntalo en 5 pasos.",
+            "Medir antes de cambiar te devuelve el mando: primero ordenas a mano, luego decides con evidencia si vale la pena automatizar.",
         },
       ],
     },
+    lab: {
+      kind: "time-lab",
+      title: "Mesa de prueba: descubre cuántas horas al mes se lleva una tarea repetida",
+      instruction:
+        "Elige cuántas veces al día repites una tarea manual y cuántos minutos te toma cada vez (considerando 22 días de trabajo al mes):",
+      presetsTimesPerDay: [5, 12, 18, 30],
+      presetsMinutesEach: [3, 6, 10, 15],
+    },
     comprehension: {
-      conceptName: "Medir antes de automatizar",
+      conceptName: "Primero ordenar y medir; después automatizar",
       explanation:
-        "Las tareas pequeñas y repetitivas son invisibles hasta que las multiplicas por 30 días. Antes de comprar herramientas o delegar, mide frecuencia y duración, y escribe los 5 pasos básicos del proceso.",
+        "Una tarea de 6 minutos repetida 18 veces al día consume casi 40 horas al mes: una semana laboral entera oculta en pedacitos. Pero la solución rara vez empieza comprando software: empieza escribiendo los 5 pasos en papel y quitando lo que sobra.",
       concreteExample:
-        "Ejemplo real: Una cocina económica anotó durante una semana cuántas veces daba el menú del día por chat. Al crear una sola imagen diaria fija en su estado, ahorró 45 minutos diarios.",
+        "Regla de seguridad CÍDIKS: al ordenar tu negocio, haz también el inventario de tus cuentas (correo, Google, redes, WhatsApp, dominio) anotando quién las controla y con qué teléfono se recuperan, sin escribir jamás las contraseñas.",
       retrieval: {
-        prompt: "¿Cuándo conviene pasar de una libreta o plantilla gratuita a un software de pago?",
+        prompt: "¿Cuándo tiene sentido incorporar una automatización o herramienta de pago en un negocio pequeño?",
         options: [
           {
             id: "a",
-            label: "Cuando ya mediste el proceso, lo ordenaste y el volumen actual supera la plantilla",
+            label: "Cuando la tarea ya tiene pasos claros en papel, mediste que se repite mucho y el ahorro supera el costo",
             isCorrect: true,
             explanation:
-              "Exacto. El software amplifica un proceso que ya funciona, no lo inventa.",
+              "Exacto. Con pasos claros y frecuencia medida sabes qué automatizar, cuánto tiempo recuperas y cómo detectar fallas.",
           },
           {
             id: "b",
-            label: "Desde el día uno, para verse más profesional",
+            label: "Cuando el negocio está desordenado y esperas que la herramienta invente el proceso por ti",
             isCorrect: false,
             explanation:
-              "Pagar herramientas sin volumen ni proceso claro suele convertirse en gasto fijo innecesario.",
+              "Automatizar un proceso confuso solo multiplica errores y genera gastos mensuales que pronto se abandonan.",
           },
         ],
       },
-    },
-    transfer: {
-      prompt: "Calcula cuántas horas al mes te cuesta hoy tu tarea más repetitiva.",
-      checklist: [
-        "Elige una sola tarea repetitiva (cotizar, agendar, confirmar pagos).",
-        "Escríbela en 5 pasos claros.",
-        "Guarda quién controla las cuentas digitales del negocio (sin anotar contraseñas).",
-      ],
-      calculatorType: "time-cost",
-      relatedResourceId: "microsoft-learn-ia-productividad",
     },
   },
   {
     id: "invisible-en-tu-colonia",
     routeId: "mejorar-mi-presencia-digital",
-    badge: "Misión · Presencia local",
-    title: "Invisible en tu propia colonia",
-    hookQuestion: "Si alguien busca lo que vendes a 3 cuadras de tu local, ¿apareces tú o tu competencia?",
-    duration: "5 minutos",
-    skillPracticed: "Coherencia de presencia local sin depender de web compleja",
+    shopNumber: "Local 03",
+    shopName: "Tienda «Esquina Viva»",
+    shopKind: "Comercio local con atención en barrio",
+    placeLabel: "Oaxaca · Ruta Mejorar mi presencia digital",
+    title: "Invisible a tres cuadras de tu propia puerta",
+    hookQuestion: "Si alguien nuevo busca hoy lo que ofreces desde su celular, ¿te encuentra abierto o se va con la duda?",
+    duration: "5 min",
+    skillPracticed: "Unificar tus datos básicos y decidir con criterio si hoy necesitas web",
+    relatedGuideSlug: "google-maps-perfil-de-negocio",
+    relatedResourceId: "google-skillshop-promote-with-content",
+    initialBubble: {
+      speaker: "Sofía",
+      role: "Caminando a dos calles con su teléfono",
+      quote: "«En Maps dice cerrado, en Instagram tiene otro horario y el teléfono no enlaza a WhatsApp… mejor no me arriesgo a ir.»",
+    },
+    initialMeters: {
+      clarity: 2,
+      time: 3,
+      trust: 1,
+      budget: 4,
+    },
     curiosity: {
       context:
-        "Tienes Instagram activo, pero cuando alguien nuevo busca tu servicio en Google Maps, no apareces o tu horario está desactualizado.",
-      metrics: [
-        { value: "Google", label: "Búsqueda local", tone: "neutral" },
-        { value: "0", label: "Ficha verificada", tone: "alert" },
-        { value: "3", label: "Horarios distintos", tone: "warm" },
+        "Doña Elena atiende «Esquina Viva» con esmero de martes a domingo. Sin embargo, una ficha vieja en Google marca que cierra a las 2 pm, su biografía de redes no dice en qué colonia está y ella se pregunta si debería gastar de golpe en una web grande.",
+      signals: [
+        { value: "3", label: "Horarios distintos publicados", tone: "alert" },
+        { value: "30 s", label: "Tiempo en que decide un desconocido", tone: "warm" },
+        { value: "0", label: "Fotos recientes de fachada", tone: "neutral" },
       ],
     },
     decision: {
-      prompt: "Quieres que clientes nuevos de tu zona te encuentren esta semana. ¿Qué priorizas?",
+      prompt: "Elena quiere que quienes ya buscan su giro en la zona lleguen con confianza. ¿Qué carta juegas primero?",
       options: [
         {
-          id: "crear-web-compleja",
-          label: "Mandar hacer una página web de 5 secciones con blog",
-          summary: "Tener dominio propio da seriedad y posiciona en Google.",
-          consequenceTitle: "Más tiempo y costo antes de cubrir lo básico",
+          id: "web-pesada-primero",
+          roman: "I",
+          label: "Encargar una web grande de 6 secciones sin corregir antes Maps ni redes",
+          effortTag: "Mayor inversión · Deja datos rotos afuera",
+          hypothesis: "Supuesto: tener dominio propio bastará para que la gente llegue al local.",
+          isRecommended: false,
+          sceneMood: "overload",
+          customerBubble: {
+            speaker: "Sofía",
+            role: "Buscando rápido en el mapa desde la calle",
+            quote: "«Yo busqué en Google Maps quién estaba abierto ahorita cerca de mí; ni llegué a ver su página porque seguía diciendo cerrado.»",
+          },
+          metersAfter: {
+            clarity: 3,
+            time: 2,
+            trust: 2,
+            budget: 2,
+          },
+          consequenceTitle: "Escenario hipotético: construyes casa nueva dejando cerrado el portón de la calle",
           consequenceDetail:
-            "Simulación editorial: una web nueva tarda semanas en posicionarse en búsquedas locales si no tienes primero tu perfil de negocio en Google Maps actualizado.",
-          simulatedMetrics: [
-            { label: "Tiempo de lanzamiento", before: "Hoy", after: "3–4 semanas" },
-            { label: "Aparición en Maps", before: "Nula", after: "Sigue nula" },
+            "En este escenario educativo, una página web es muy valiosa cuando necesitas mostrar catálogo o resolver preguntas frecuentes, pero no sustituye tener tu ficha local de Google Maps y tus canales con los mismos datos reales.",
+          beforeAfter: [
+            { label: "Búsquedas cercanas en el mapa", before: "Confusas", after: "Siguen viendo el horario erróneo" },
+            { label: "Tiempo para ver cambios", before: "Hoy", after: "Semanas de espera" },
+            { label: "Coherencia entre canales", before: "Rota", after: "Un canal más que mantener" },
           ],
           feedback:
-            "Una web es útil cuando ya tienes claro qué vendes, pero para búsquedas locales el primer paso gratuito es Google Maps.",
+            "Antes de construir una web, alinea tus datos básicos gratuitos y anota qué problema concreto resolvería esa página.",
         },
         {
-          id: "unificar-ficha-maps",
-          label: "Completar tu perfil en Google Maps y unificar nombre, horario y WhatsApp",
-          summary: "Asegurar que quien te busque en el mapa te encuentre abierto y con cómo llegar.",
-          consequenceTitle: "Visibilidad inmediata para quien ya te busca",
+          id: "abrir-mas-redes",
+          roman: "II",
+          label: "Abrir cuentas nuevas en tres redes más para «tener más presencia»",
+          effortTag: "Más carga semanal · Más dispersión",
+          hypothesis: "Supuesto: estar en todas las aplicaciones hará más visible el negocio.",
+          isRecommended: false,
+          sceneMood: "discount",
+          customerBubble: {
+            speaker: "Visitante nuevo",
+            role: "Encontrando un perfil sin actualizar desde hace meses",
+            quote: "«Su última publicación fue el año pasado… ¿seguirá existiendo el negocio?»",
+          },
+          metersAfter: {
+            clarity: 1,
+            time: 1,
+            trust: 1,
+            budget: 4,
+          },
+          consequenceTitle: "Escenario hipotético: perfiles abandonados que siembran desconfianza",
           consequenceDetail:
-            "Simulación editorial: en pocos días tu negocio aparece con ubicación exacta, fotos reales, horario correcto y botón de llamada o WhatsApp.",
-          simulatedMetrics: [
-            { label: "Coherencia de datos", before: "33%", after: "100%" },
-            { label: "Costo", before: "\$0", after: "\$0" },
+            "En este escenario pedagógico, abrir perfiles que no puedes atender genera el efecto contrario: quien entra a una cuenta abandonada asume que el negocio cerró.",
+          beforeAfter: [
+            { label: "Canales por atender", before: "2 mal alineados", after: "5 a medias" },
+            { label: "Confianza al primer vistazo", before: "Baja", after: "Más baja por abandono" },
+            { label: "Claridad en 30 segundos", before: "Incierta", after: "Dispersa" },
           ],
           feedback:
-            "¡Bien hecho! Antes de invertir en una web, asegura que tus datos básicos sean idénticos en todos lados.",
+            "Existir en muchos sitios no es tener un sistema. Mejor dos canales impecables y coherentes que cinco olvidados.",
+        },
+        {
+          id: "alinear-presencia",
+          roman: "III",
+          label: "Buscarte como cliente nuevo, unificar horario/ubicación/contacto y evaluar si requieres web",
+          effortTag: "$0 MXN · 1 hora enfocada",
+          hypothesis: "Supuesto: datos idénticos y fotos reales dan confianza inmediata a quien ya busca en la zona.",
+          isRecommended: true,
+          sceneMood: "clear",
+          customerBubble: {
+            speaker: "Sofía",
+            role: "Llegando directo a la puerta del local",
+            quote: "«En Maps vi la foto de la fachada verde, que hoy abren hasta las 7 pm y el botón de WhatsApp funcionó a la primera.»",
+          },
+          metersAfter: {
+            clarity: 5,
+            time: 4,
+            trust: 5,
+            budget: 5,
+          },
+          consequenceTitle: "Escenario hipotético: un desconocido entiende quién eres y cómo llegar en 30 segundos",
+          consequenceDetail:
+            "En este escenario educativo, unificar nombre, dirección, horario, teléfono y descripción elimina la desconfianza inicial. Y con las 5 preguntas más frecuentes en mano, Elena decide con razón si ya necesita una página web.",
+          beforeAfter: [
+            { label: "Datos en Maps, redes y WhatsApp", before: "Se contradicen", after: "100% idénticos" },
+            { label: "Decisión sobre página web", before: "Por presión o moda", after: "Basada en necesidades reales" },
+            { label: "Llamadas «¿están abiertos?»", before: "Frecuentes", after: "Resueltas desde la ficha" },
+          ],
+          feedback:
+            "La presencia digital cumple su tarea cuando reduce la duda de un desconocido en medio minuto.",
+        },
+      ],
+    },
+    lab: {
+      kind: "channel-inspector",
+      title: "Mesa de prueba: alinea los 3 canales de «Esquina Viva»",
+      instruction:
+        "Mira lo que hoy encuentra un cliente nuevo desde su celular. Toca cada dato contradictorio para corregirlo y unificar la presencia del local:",
+      contradictions: [
+        {
+          id: "horario",
+          channel: "Google Maps vs. Redes",
+          brokenLabel: "Maps dice «Cerrado domingos» · Instagram dice «Abierto diario»",
+          fixedLabel: "Horario unificado: Martes a domingo, 10:00 a 19:00 h en todos los canales",
+          impact: "Nadie da la vuelta en vano ni descarta visitarte en fin de semana.",
+        },
+        {
+          id: "descripcion",
+          channel: "Biografía y categoría",
+          brokenLabel: "Dice solo «Calidad y tradición para ti» sin explicar qué vende ni dónde está",
+          fixedLabel: "«Tienda de abarrotes locales y café de grano en Barrio de Jalatlaco, Oaxaca»",
+          impact: "Cualquier desconocido entiende qué vendes y en qué zona estás en 10 segundos.",
+        },
+        {
+          id: "contacto",
+          channel: "Teléfono y botón de contacto",
+          brokenLabel: "Número fijo antiguo en Facebook · Enlace roto en biografía",
+          fixedLabel: "Mismo número verificado y enlace directo a WhatsApp Business con horario visible",
+          impact: "Quien tiene una duda concreta puede escribirte en un solo toque.",
         },
       ],
     },
     comprehension: {
-      conceptName: "Presencia digital coherente",
+      conceptName: "Coherencia básica antes de complejidad",
       explanation:
-        "No necesitas estar en todas las redes ni tener una web costosa desde el inicio. Necesitas que tu nombre, horario, ubicación y medio de contacto coincidan exactamente en los lugares donde tus clientes te buscan.",
+        "Antes de preguntarte qué tecnología nueva te falta, haz la prueba del desconocido: búscate desde otro celular. Si tu nombre, qué vendes, dónde atiendes, tu horario y tu contacto coinciden sin contradicciones, ya tienes cimiento firme.",
       concreteExample:
-        "Ejemplo real: Una papelería local corrigió su horario en Google Maps y agregó 4 fotos reales de su fachada. Las llamadas preguntando «¿están abiertos?» bajaron y aumentaron las visitas directas.",
+        "¿Cuándo sí dar el paso a una página web propia? Cuando tus clientes necesitan revisar catálogo, precios, preguntas frecuentes o disponibilidad ordenada que ya no cabe en una biografía o ficha de mapa.",
       retrieval: {
-        prompt: "¿Cuál es la señal más clara de que tu presencia digital básica está lista?",
+        prompt: "¿Qué prueba sencilla confirma que tu presencia digital básica ya está bien cimentada?",
         options: [
           {
             id: "a",
-            label: "Un desconocido puede encontrarte en Google, saber si estás abierto y contactarte en 1 clic",
+            label: "Una persona que no te conoce te busca en el celular y entiende en 30 segundos qué vendes, horario y cómo contactarte",
             isCorrect: true,
             explanation:
-              "Exacto. La presencia digital cumple su función cuando reduce la incertidumbre del cliente nuevo.",
+              "Exacto. Esa prueba observable vale más que cualquier métrica de seguidores.",
           },
           {
             id: "b",
-            label: "Tener cuenta en al menos 5 redes sociales diferentes",
+            label: "Publicar videos diarios aunque el horario y la dirección sigan desactualizados",
             isCorrect: false,
             explanation:
-              "Estar en muchas redes sin mantenerlas actualizadas genera desconfianza.",
+              "El contenido constante ayuda a que te vean, pero si los datos básicos se contradicen pierdes a quien ya quería visitarte.",
           },
         ],
       },
-    },
-    transfer: {
-      prompt: "Haz una auditoría rápida de 3 puntos como si fueras un cliente nuevo.",
-      checklist: [
-        "Búscate en Google desde tu celular sin usar tu cuenta personal.",
-        "Verifica que horario, teléfono y dirección coincidan en Maps y redes.",
-        "Confirma que tu foto de perfil o fachada sea reconocible.",
-      ],
-      calculatorType: "visibility",
-      relatedResourceId: "google-skillshop-negocio",
     },
   },
 ];

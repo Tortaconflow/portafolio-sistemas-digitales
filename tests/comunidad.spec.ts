@@ -77,7 +77,9 @@ test("sin solicitudes de terceros, sin errores y sin recoger datos", async ({ pa
   expect(external).toEqual([]);
   expect(problems).toEqual([]);
   await expect(page.locator("form, input, textarea, select")).toHaveCount(0);
-  await expect(page.locator("script:not([type='application/ld+json'])")).toHaveCount(0);
+  const nonJsonLdScripts = page.locator("script:not([type='application/ld+json'])");
+  await expect(nonJsonLdScripts).toHaveCount(1);
+  await expect(nonJsonLdScripts).toHaveAttribute("src", /^\/assets\/comunidad-[A-Za-z0-9_-]+\.js$/);
 });
 
 test("compatible con la CSP real de producción (public/.htaccess)", async ({ page }) => {
@@ -217,3 +219,46 @@ test("recursos: los verificados muestran todos sus datos y abren de forma segura
   await expect(section.getByRole("link")).toHaveCount(0);
   for (const r of publicPending) await expect(section.getByText(COMMUNITY_INSTITUTIONS[r.institutionId].name, { exact: true })).toBeVisible();
 });
+
+test("simulador La Calle Viva, laboratorios táctiles y persistencia local en Mi Cuaderno", async ({ page }) => {
+  await page.goto(PATH);
+
+  // 1. Jugar una carta en el Local 01 y comprobar consecuencia + cambio en el globo de diálogo
+  const deck = page.getByRole("group", { name: "Cartas de decisión" });
+  await deck.getByRole("button", { name: /Carta III/ }).click();
+  await expect(page.getByText(/menos preguntas sueltas, conversaciones listas para cerrar/)).toBeVisible();
+
+  // 2. Manipular la mesa de prueba (Constructor de oferta sin fricción)
+  const offerGroup = page.getByRole("group", { name: "Elementos de una oferta clara" });
+  await offerGroup.getByRole("checkbox", { name: /2\. Precio claro/ }).click();
+  await offerGroup.getByRole("checkbox", { name: /3\. Medidas, material y entrega/ }).click();
+  await offerGroup.getByRole("checkbox", { name: /4\. Un solo paso claro/ }).click();
+  await expect(page.getByText("0 dudas · Listo para pedir")).toBeVisible();
+
+  // 3. Resolver comprobación de criterio para desbloquear el reto en el pulso local
+  await page.getByRole("group", { name: "Comprobación de criterio" }).getByRole("button", { name: /Revisar que precio, qué incluye/ }).click();
+  await expect(page.locator(".taller-pulse")).toContainText("1/3 retos");
+
+  // 4. Cambiar al Local 02 (Laboratorio de tiempo) y Local 03 (Inspector de canales)
+  await page.getByRole("tab", { name: /Cocina y Café «La Raíz»/ }).click();
+  await expect(page.getByText(/horas al mes dedicadas solo a repetir/)).toBeVisible();
+  await page.getByRole("tab", { name: /Tienda «Esquina Viva»/ }).click();
+  await page.getByRole("group", { name: "Puntos de presencia local" }).getByRole("checkbox").first().click();
+  await expect(page.getByText(/33% \(1 de 3 puntos alineados\)/)).toBeVisible();
+
+  // 5. Marcar un paso en Mi Cuaderno, recargar y comprobar persistencia local y reinicio
+  const cuaderno = page.locator("#mi-cuaderno");
+  await cuaderno.getByRole("button", { name: "Comida o café" }).click();
+  const firstStep = cuaderno.getByRole("checkbox").first();
+  await firstStep.click();
+  await expect(page.locator(".taller-pulse")).toContainText("1/15 pasos");
+
+  await page.reload();
+  await expect(page.locator(".taller-pulse")).toContainText("1/3 retos");
+  await expect(page.locator(".taller-pulse")).toContainText("1/15 pasos");
+
+  await page.locator("#mi-cuaderno").getByRole("button", { name: "Reiniciar cuaderno" }).click();
+  await expect(page.locator(".taller-pulse")).toContainText("0/3 retos");
+  await expect(page.locator(".taller-pulse")).toContainText("0/15 pasos");
+});
+

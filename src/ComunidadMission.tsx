@@ -1,417 +1,820 @@
-import { useEffect, useState } from "react";
-import { COMMUNITY_MISSIONS, type CommunityMission } from "./comunidad-misiones.ts";
+import { useRef, useState } from "react";
+import { COMMUNITY_ROUTES, guidesForRoute, type CommunityRouteId } from "./comunidad.ts";
 import {
-  COMMUNITY_INSTITUTIONS,
-  COMMUNITY_RESOURCES,
-  type VerifiedCommunityResource,
-} from "./comunidad-recursos.ts";
+  COMMUNITY_MISSIONS,
+  METER_DEFINITIONS,
+  type BusinessMeters,
+  type CommunityMission,
+} from "./comunidad-misiones.ts";
+import { COMMUNITY_INSTITUTIONS, COMMUNITY_RESOURCES, type VerifiedCommunityResource } from "./comunidad-recursos.ts";
+import { CalleVivaSceneSvg } from "./ComunidadIllustrations.tsx";
 
-export interface MissionProgress {
-  step: number; // 1..5
+export interface MissionSavedState {
   decisionId?: string;
   retrievalId?: string;
-  checkedItems: string[];
-  completed: boolean;
-  updatedAt: string;
+  solved?: boolean;
 }
 
-export type AprendeProgressMap = Record<string, MissionProgress>;
+export interface CuadernoState {
+  giro: string;
+  focusRouteId: CommunityRouteId;
+  readGuides: string[];
+  completedSteps: string[];
+  missions: Record<string, MissionSavedState>;
+}
 
-const STORAGE_KEY = "cidiks_aprende_progress_v1";
+export const GIRO_OPTIONS = [
+  "Taller o artesanía",
+  "Comida o café",
+  "Comercio de barrio",
+  "Servicios u oficio",
+  "Turismo o experiencias",
+] as const;
 
-export function loadAprendeProgress(): AprendeProgressMap {
-  if (typeof window === "undefined") return {};
+export const DEFAULT_CUADERNO_STATE: CuadernoState = {
+  giro: "Taller o artesanía",
+  focusRouteId: "empezar-a-vender",
+  readGuides: [],
+  completedSteps: [],
+  missions: {},
+};
+
+const STORAGE_KEY = "cidiks_cuaderno_taller_v2";
+
+export function loadCuadernoState(): CuadernoState {
+  if (typeof window === "undefined") return DEFAULT_CUADERNO_STATE;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as AprendeProgressMap) : {};
+    if (!raw) return DEFAULT_CUADERNO_STATE;
+    const parsed = JSON.parse(raw) as Partial<CuadernoState>;
+    const validRouteIds = new Set<string>(COMMUNITY_ROUTES.map((r) => r.id));
+    return {
+      giro:
+        typeof parsed.giro === "string" && parsed.giro.trim()
+          ? parsed.giro
+          : DEFAULT_CUADERNO_STATE.giro,
+      focusRouteId:
+        typeof parsed.focusRouteId === "string" && validRouteIds.has(parsed.focusRouteId)
+          ? (parsed.focusRouteId as CommunityRouteId)
+          : DEFAULT_CUADERNO_STATE.focusRouteId,
+      readGuides: Array.isArray(parsed.readGuides)
+        ? parsed.readGuides.filter((x): x is string => typeof x === "string")
+        : [],
+      completedSteps: Array.isArray(parsed.completedSteps)
+        ? parsed.completedSteps.filter((x): x is string => typeof x === "string")
+        : [],
+      missions:
+        parsed.missions && typeof parsed.missions === "object"
+          ? (parsed.missions as Record<string, MissionSavedState>)
+          : {},
+    };
   } catch {
-    return {};
+    return DEFAULT_CUADERNO_STATE;
   }
 }
 
-export function saveAprendeProgress(map: AprendeProgressMap): void {
+export function saveCuadernoState(next: CuadernoState): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   } catch {
-    // Ignore storage quota errors
+    // Si el navegador bloquea el almacenamiento local, la sesión sigue funcionando en memoria.
   }
 }
 
-const MOMENT_LABELS = [
-  "1. Descubre el problema",
-  "2. ¿Qué harías tú?",
-  "3. Mira qué sucede",
-  "4. Descubre por qué",
-  "5. Aplícalo a tu negocio",
-];
-
-function PurposefulCalculator({ type }: { type: CommunityMission["transfer"]["calculatorType"] }) {
-  const [a, setA] = useState(type === "conversion" ? 80 : 12);
-  const [b, setB] = useState(type === "conversion" ? 5 : 6);
-
-  if (type === "conversion") {
-    const messages = Math.round((a * b) / 100);
-    return (
-      <div className="aprende-calc" aria-label="Calculadora de conversión de interés a consultas">
-        <p className="aprende-calc-title">Simulador de claridad: de «me gusta» a consultas</p>
-        <div className="aprende-calc-grid">
-          <label>
-            <span>Personas que ven tu oferta</span>
-            <input
-              type="number"
-              min={10}
-              max={10000}
-              value={a}
-              onChange={(e) => setA(Math.max(0, Number(e.target.value)))}
-            />
-          </label>
-          <label>
-            <span>% que entiende precio y cómo pedir</span>
-            <input
-              type="number"
-              min={1}
-              max={100}
-              value={b}
-              onChange={(e) => setB(Math.min(100, Math.max(0, Number(e.target.value))))}
-            />
-          </label>
-        </div>
-        <p className="aprende-calc-result">
-          Estimación educativa: <strong>{messages}</strong> personas tendrían claridad suficiente para escribirte sin preguntar «¿info?».
-        </p>
-      </div>
-    );
-  }
-
-  if (type === "time-cost") {
-    const monthlyHours = ((a * b * 22) / 60).toFixed(1);
-    return (
-      <div className="aprende-calc" aria-label="Calculadora de tiempo mensual en tareas repetitivas">
-        <p className="aprende-calc-title">Calculadora de tiempo oculto al mes</p>
-        <div className="aprende-calc-grid">
-          <label>
-            <span>Veces al día que repites la tarea</span>
-            <input
-              type="number"
-              min={1}
-              max={200}
-              value={a}
-              onChange={(e) => setA(Math.max(0, Number(e.target.value)))}
-            />
-          </label>
-          <label>
-            <span>Minutos promedio por vez</span>
-            <input
-              type="number"
-              min={1}
-              max={120}
-              value={b}
-              onChange={(e) => setB(Math.max(0, Number(e.target.value)))}
-            />
-          </label>
-        </div>
-        <p className="aprende-calc-result">
-          En 22 días laborales, esa tarea te toma <strong>{monthlyHours} horas al mes</strong>.
-        </p>
-      </div>
-    );
-  }
-
-  return null;
-}
-
-export function ComunidadMission({
-  mission,
-  onProgressChange,
+function MeterSegments({
+  base,
+  current,
+  hasDecision,
 }: {
-  mission: CommunityMission;
-  onProgressChange?: (map: AprendeProgressMap) => void;
+  base: number;
+  current: number;
+  hasDecision: boolean;
 }) {
-  const [progress, setProgress] = useState<MissionProgress>({
-    step: 1,
-    checkedItems: [],
-    completed: false,
-    updatedAt: new Date().toISOString(),
-  });
-
-  useEffect(() => {
-    const all = loadAprendeProgress();
-    if (all[mission.id]) {
-      setProgress(all[mission.id]);
-    }
-  }, [mission.id]);
-
-  const updateProgress = (patch: Partial<MissionProgress>) => {
-    setProgress((prev) => {
-      const next: MissionProgress = {
-        ...prev,
-        ...patch,
-        updatedAt: new Date().toISOString(),
-      };
-      const all = loadAprendeProgress();
-      all[mission.id] = next;
-      saveAprendeProgress(all);
-      onProgressChange?.(all);
-      return next;
-    });
-  };
-
-  const selectedDecision = mission.decision.options.find((o) => o.id === progress.decisionId);
-  const selectedRetrieval = mission.comprehension.retrieval.options.find(
-    (o) => o.id === progress.retrievalId,
-  );
-  const relatedCourse = COMMUNITY_RESOURCES.find(
-    (r): r is VerifiedCommunityResource =>
-      r.status === "verified" && r.id === mission.transfer.relatedResourceId,
-  );
+  const delta = current - base;
+  const deltaText = delta > 0 ? `+${delta}` : delta < 0 ? `${delta}` : "Igual";
+  const deltaTone = delta > 0 ? "up" : delta < 0 ? "down" : "same";
 
   return (
-    <article className="aprende-mission-card" id={`mision-${mission.id}`}>
-      <header className="aprende-mission-header">
-        <div className="aprende-mission-meta">
-          <span className="aprende-pill aprende-pill--warm">{mission.badge}</span>
-          <span className="aprende-pill aprende-pill--neutral">{mission.duration}</span>
-          {progress.completed && (
-            <span className="aprende-pill aprende-pill--success">Completada</span>
-          )}
-        </div>
-        <h3>{mission.title}</h3>
-        <p className="aprende-mission-hook">{mission.hookQuestion}</p>
-      </header>
+    <div className="calle-meter-bar-wrap">
+      <div className="calle-meter-segments" aria-hidden="true">
+        {[1, 2, 3, 4, 5].map((idx) => (
+          <span
+            key={idx}
+            className={`calle-meter-seg ${idx <= current ? "is-filled" : ""} ${
+              hasDecision && idx > base && idx <= current ? "is-gained" : ""
+            }`}
+          />
+        ))}
+      </div>
+      <span className="calle-meter-score">
+        {current}/5
+        {hasDecision && (
+          <em className={`calle-meter-delta calle-meter-delta--${deltaTone}`}>{deltaText}</em>
+        )}
+      </span>
+    </div>
+  );
+}
 
-      <div className="aprende-progress-track" aria-hidden="true">
-        <div
-          className="aprende-progress-fill"
-          style={{ width: `${(progress.step / 5) * 100}%` }}
-        />
+function HandsOnLab({ mission }: { mission: CommunityMission }) {
+  const [activePieces, setActivePieces] = useState<string[]>(["foto-oficio"]);
+  const [timesPerDay, setTimesPerDay] = useState<number>(18);
+  const [minutesEach, setMinutesEach] = useState<number>(6);
+  const [fixedChannels, setFixedChannels] = useState<string[]>([]);
+
+  if (mission.lab.kind === "offer-builder") {
+    const pieces = mission.lab.pieces;
+    const enabledCount = pieces.filter((p) => activePieces.includes(p.id)).length;
+    const remainingDoubts = pieces.length - enabledCount;
+
+    return (
+      <div className="calle-lab" aria-label={mission.lab.title}>
+        <div className="calle-lab-head">
+          <span className="taller-mono-kicker">Acto II · Practica con tus manos</span>
+          <h4>{mission.lab.title}</h4>
+          <p>{mission.lab.instruction}</p>
+        </div>
+
+        <div className="calle-lab-split">
+          <div className="calle-lab-controls" role="group" aria-label="Elementos de una oferta clara">
+            {pieces.map((piece) => {
+              const isOn = activePieces.includes(piece.id);
+              return (
+                <button
+                  key={piece.id}
+                  type="button"
+                  role="checkbox"
+                  aria-checked={isOn}
+                  className={`calle-toggle-btn ${isOn ? "is-on" : ""}`}
+                  onClick={() =>
+                    setActivePieces((prev) =>
+                      prev.includes(piece.id)
+                        ? prev.filter((id) => id !== piece.id)
+                        : [...prev, piece.id],
+                    )
+                  }
+                >
+                  <span className="calle-toggle-box" aria-hidden="true">
+                    {isOn ? "✓" : "+"}
+                  </span>
+                  <span className="calle-toggle-copy">
+                    <strong>{piece.label}</strong>
+                    <small>{piece.doubtRemoved}</small>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="calle-phone-preview" aria-live="polite">
+            <div className="calle-phone-top">
+              <span>Vista del cliente en celular</span>
+              <span
+                className={`taller-tag ${
+                  remainingDoubts === 0 ? "taller-tag--monte" : "taller-tag--grana"
+                }`}
+              >
+                {remainingDoubts === 0
+                  ? "0 dudas · Listo para pedir"
+                  : `${remainingDoubts} ${remainingDoubts === 1 ? "duda frena" : "dudas frenan"} el pedido`}
+              </span>
+            </div>
+            <div className="calle-phone-body">
+              <p className="calle-phone-shop">Bruma Textil · Oaxaca</p>
+              <ul className="calle-phone-lines">
+                {pieces.map((piece) => {
+                  const isOn = activePieces.includes(piece.id);
+                  return (
+                    <li key={piece.id} className={isOn ? "is-present" : "is-missing"}>
+                      {isOn ? piece.previewLine : `Falta: ${piece.label.replace(/^\d+\.\s*/, "")}`}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (mission.lab.kind === "time-lab") {
+    const monthlyHours = Math.round(((timesPerDay * minutesEach * 22) / 60) * 10) / 10;
+    const orderedHours = Math.round(((timesPerDay * Math.max(1, Math.round(minutesEach / 3)) * 22) / 60) * 10) / 10;
+    const savedHours = Math.max(0, Math.round((monthlyHours - orderedHours) * 10) / 10);
+    const workdaysEquivalent = Math.max(1, Math.min(12, Math.round(monthlyHours / 4)));
+
+    return (
+      <div className="calle-lab" aria-label={mission.lab.title}>
+        <div className="calle-lab-head">
+          <span className="taller-mono-kicker">Acto II · Practica con tus manos</span>
+          <h4>{mission.lab.title}</h4>
+          <p>{mission.lab.instruction}</p>
+        </div>
+
+        <div className="calle-lab-split">
+          <div className="calle-time-selectors">
+            <div>
+              <p className="calle-selector-label">¿Cuántas veces al día se repite?</p>
+              <div className="calle-chip-row" role="group" aria-label="Veces al día">
+                {mission.lab.presetsTimesPerDay.map((val) => (
+                  <button
+                    key={val}
+                    type="button"
+                    aria-pressed={timesPerDay === val}
+                    className={`calle-num-chip ${timesPerDay === val ? "is-selected" : ""}`}
+                    onClick={() => setTimesPerDay(val)}
+                  >
+                    {val} veces
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <p className="calle-selector-label">¿Cuántos minutos te toma cada vez?</p>
+              <div className="calle-chip-row" role="group" aria-label="Minutos por vez">
+                {mission.lab.presetsMinutesEach.map((val) => (
+                  <button
+                    key={val}
+                    type="button"
+                    aria-pressed={minutesEach === val}
+                    className={`calle-num-chip ${minutesEach === val ? "is-selected" : ""}`}
+                    onClick={() => setMinutesEach(val)}
+                  >
+                    {val} min
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="calle-time-readout" aria-live="polite">
+            <p className="calle-time-big">
+              <strong>{monthlyHours} horas al mes</strong> dedicadas solo a repetir esa tarea.
+            </p>
+            <div className="calle-hour-blocks" aria-hidden="true">
+              {Array.from({ length: 12 }, (_, idx) => (
+                <span
+                  key={idx}
+                  className={`calle-hour-cell ${idx < workdaysEquivalent ? "is-busy" : ""}`}
+                />
+              ))}
+            </div>
+            <p className="calle-time-note">
+              Si ordenas el proceso en 5 pasos y usas respuestas listas (bajando a{" "}
+              {Math.max(1, Math.round(minutesEach / 3))} min por vez), liberarías cerca de{" "}
+              <strong>{savedHours} horas al mes</strong> sin pagar suscripciones.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const items = mission.lab.contradictions;
+  const alignedCount = fixedChannels.length;
+  const pct = Math.round((alignedCount / items.length) * 100);
+
+  return (
+    <div className="calle-lab" aria-label={mission.lab.title}>
+      <div className="calle-lab-head">
+        <span className="taller-mono-kicker">Acto II · Practica con tus manos</span>
+        <h4>{mission.lab.title}</h4>
+        <p>{mission.lab.instruction}</p>
       </div>
 
-      <nav className="aprende-stepper" aria-label={`Progreso en ${mission.title}`}>
-        {MOMENT_LABELS.map((label, idx) => {
-          const stepNum = idx + 1;
-          const isActive = progress.step === stepNum;
-          const isDone = progress.step > stepNum || progress.completed;
+      <div className="calle-inspector-top" aria-live="polite">
+        <span>Coherencia ante un cliente desconocido:</span>
+        <strong className={alignedCount === items.length ? "is-complete" : ""}>
+          {pct}% ({alignedCount} de {items.length} puntos alineados)
+        </strong>
+      </div>
+
+      <div className="calle-inspector-grid" role="group" aria-label="Puntos de presencia local">
+        {items.map((item) => {
+          const isFixed = fixedChannels.includes(item.id);
           return (
             <button
-              key={label}
+              key={item.id}
               type="button"
-              className={`aprende-step-btn ${isActive ? "is-active" : ""} ${isDone ? "is-done" : ""}`}
-              onClick={() => updateProgress({ step: stepNum })}
-              aria-current={isActive ? "step" : undefined}
+              role="checkbox"
+              aria-checked={isFixed}
+              className={`calle-channel-card ${isFixed ? "is-fixed" : ""}`}
+              onClick={() =>
+                setFixedChannels((prev) =>
+                  prev.includes(item.id)
+                    ? prev.filter((x) => x !== item.id)
+                    : [...prev, item.id],
+                )
+              }
             >
-              {label}
+              <span className="calle-channel-head">
+                <span className="taller-mono-kicker">{item.channel}</span>
+                <span className={`taller-tag ${isFixed ? "taller-tag--monte" : "taller-tag--grana"}`}>
+                  {isFixed ? "Unificado ✓" : "Toca para corregir"}
+                </span>
+              </span>
+              <strong>{isFixed ? item.fixedLabel : item.brokenLabel}</strong>
+              <small>{item.impact}</small>
             </button>
           );
         })}
-      </nav>
+      </div>
+    </div>
+  );
+}
 
-      <div className="aprende-mission-body">
-        {progress.step === 1 && (
-          <div className="aprende-moment" data-moment="1">
-            <p className="aprende-moment-kicker">Paso 1 · Descubre el problema</p>
-            <p className="aprende-moment-text">{mission.curiosity.context}</p>
-            <div className="aprende-metrics-row">
-              {mission.curiosity.metrics.map((m) => (
-                <div key={m.label} className={`aprende-metric-box aprende-metric-box--${m.tone}`}>
-                  <strong>{m.value}</strong>
-                  <span>{m.label}</span>
+export function CalleVivaSimulator({
+  cuaderno,
+  onUpdateCuaderno,
+}: {
+  cuaderno: CuadernoState;
+  onUpdateCuaderno: (updater: (prev: CuadernoState) => CuadernoState) => void;
+}) {
+  const [activeMissionId, setActiveMissionId] = useState<string>(COMMUNITY_MISSIONS[0].id);
+
+  const mission =
+    COMMUNITY_MISSIONS.find((m) => m.id === activeMissionId) || COMMUNITY_MISSIONS[0];
+  const saved = cuaderno.missions[mission.id] || {};
+  const chosenOption = mission.decision.options.find((o) => o.id === saved.decisionId);
+  const chosenRetrieval = mission.comprehension.retrieval.options.find(
+    (o) => o.id === saved.retrievalId,
+  );
+
+  const currentMeters: BusinessMeters = chosenOption
+    ? chosenOption.metersAfter
+    : mission.initialMeters;
+  const currentBubble = chosenOption ? chosenOption.customerBubble : mission.initialBubble;
+  const currentMood = chosenOption ? chosenOption.sceneMood : "initial";
+
+  const relatedResource = COMMUNITY_RESOURCES.find(
+    (r): r is VerifiedCommunityResource =>
+      r.status === "verified" && r.id === mission.relatedResourceId,
+  );
+
+  const setMissionPatch = (patch: Partial<MissionSavedState>) => {
+    onUpdateCuaderno((prev) => {
+      const currentMissionState = prev.missions[mission.id] || {};
+      const merged: MissionSavedState = { ...currentMissionState, ...patch };
+      const chosenRet = mission.comprehension.retrieval.options.find(
+        (o) => o.id === merged.retrievalId,
+      );
+      if (merged.decisionId && chosenRet?.isCorrect) {
+        merged.solved = true;
+      }
+      return {
+        ...prev,
+        missions: {
+          ...prev.missions,
+          [mission.id]: merged,
+        },
+      };
+    });
+  };
+
+  return (
+    <div className="calle-simulator">
+      {/* Selector de Locales en La Calle Viva */}
+      <div className="calle-shops-tabs" role="tablist" aria-label="Locales de La Calle Viva">
+        {COMMUNITY_MISSIONS.map((item) => {
+          const isSelected = item.id === mission.id;
+          const isSolved = Boolean(cuaderno.missions[item.id]?.solved);
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              id={`tab-${item.id}`}
+              aria-selected={isSelected}
+              aria-controls={`panel-${item.id}`}
+              className={`calle-shop-tab ${isSelected ? "is-active" : ""} ${isSolved ? "is-solved" : ""}`}
+              onClick={() => setActiveMissionId(item.id)}
+            >
+              <span className="calle-shop-num">
+                {item.shopNumber} · {isSolved ? "Criterio resuelto ✓" : item.duration}
+              </span>
+              <strong>{item.shopName}</strong>
+              <small>{item.title}</small>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Tablero Principal del Local */}
+      <article
+        className="calle-board"
+        role="tabpanel"
+        id={`panel-${mission.id}`}
+        aria-labelledby={`tab-${mission.id}`}
+      >
+        <header className="calle-board-header">
+          <div>
+            <p className="taller-mono-kicker">{mission.placeLabel}</p>
+            <h3>{mission.title}</h3>
+            <p className="calle-hook">{mission.hookQuestion}</p>
+          </div>
+          <div className="calle-signals">
+            {mission.curiosity.signals.map((sig) => (
+              <div key={sig.label} className={`calle-signal calle-signal--${sig.tone}`}>
+                <strong>{sig.value}</strong>
+                <span>{sig.label}</span>
+              </div>
+            ))}
+          </div>
+        </header>
+
+        <p className="calle-story-context">{mission.curiosity.context}</p>
+
+        {/* Escenario Vivo (Minami Lane) + Medidores de Recursos (Reigns/Council) */}
+        <div className="calle-stage-grid">
+          <div className="calle-stage-visual">
+            <CalleVivaSceneSvg routeId={mission.routeId} mood={currentMood} />
+            <blockquote className={`calle-speech calle-speech--${currentMood}`} aria-live="polite">
+              <header>
+                <strong>{currentBubble.speaker}</strong>
+                <span> · {currentBubble.role}</span>
+              </header>
+              <p>{currentBubble.quote}</p>
+            </blockquote>
+          </div>
+
+          <aside className="calle-meters-card" aria-label="Indicadores del negocio en la simulación">
+            <div className="calle-meters-head">
+              <span className="taller-mono-kicker">Pulso del local</span>
+              <span className="calle-sim-disclaimer">Simulación pedagógica</span>
+            </div>
+            <dl className="calle-meters-list">
+              {METER_DEFINITIONS.map((m) => (
+                <div key={m.key} className="calle-meter-item">
+                  <dt>
+                    <strong>{m.label}</strong>
+                    <small>{m.hint}</small>
+                  </dt>
+                  <dd>
+                    <MeterSegments
+                      base={mission.initialMeters[m.key]}
+                      current={currentMeters[m.key]}
+                      hasDecision={Boolean(chosenOption)}
+                    />
+                  </dd>
                 </div>
               ))}
-            </div>
-            <div className="aprende-moment-actions">
-              <button
-                type="button"
-                className="aprende-btn-primary"
-                onClick={() => updateProgress({ step: 2 })}
-              >
-                Analizar y decidir qué hacer
-              </button>
-            </div>
-          </div>
-        )}
+            </dl>
+          </aside>
+        </div>
 
-        {progress.step === 2 && (
-          <div className="aprende-moment" data-moment="2">
-            <p className="aprende-moment-kicker">Paso 2 · ¿Qué harías tú?</p>
-            <p className="aprende-moment-text">
-              <strong>{mission.decision.prompt}</strong>
-            </p>
-            <div className="aprende-options-list">
-              {mission.decision.options.map((opt) => {
-                const selected = progress.decisionId === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    className={`aprende-option-card ${selected ? "is-selected" : ""}`}
-                    onClick={() => updateProgress({ decisionId: opt.id, step: 3 })}
-                  >
-                    <strong>{opt.label}</strong>
-                    <span>{opt.summary}</span>
-                  </button>
-                );
-              })}
-            </div>
+        {/* ACTO I · CARTAS DE DECISIÓN */}
+        <div className="calle-act">
+          <div className="calle-act-head">
+            <span className="taller-mono-kicker">Acto I · Toma una decisión</span>
+            <h4>{mission.decision.prompt}</h4>
           </div>
-        )}
 
-        {progress.step === 3 && (
-          <div className="aprende-moment" data-moment="3">
-            <p className="aprende-moment-kicker">Paso 3 · Mira qué sucede</p>
-            {selectedDecision ? (
-              <>
-                <div className="aprende-sim-notice">
-                  Ejemplo hipotético (no es una predicción garantizada): observa cómo podría cambiar el escenario según tu hipótesis.
-                </div>
-                <h4 className="aprende-consequence-title">{selectedDecision.consequenceTitle}</h4>
-                <p className="aprende-moment-text">{selectedDecision.consequenceDetail}</p>
-                <div className="aprende-sim-table">
-                  {selectedDecision.simulatedMetrics.map((row) => (
-                    <div key={row.label} className="aprende-sim-row">
-                      <span>{row.label}</span>
-                      <span>
-                        Antes: <strong>{row.before}</strong> → Después: <strong>{row.after}</strong>
-                      </span>
-                    </div>
-                  ))}
-                </div>
-                <p className="aprende-feedback-box">{selectedDecision.feedback}</p>
-                <div className="aprende-moment-actions">
-                  <button
-                    type="button"
-                    className="aprende-btn-secondary"
-                    onClick={() => updateProgress({ step: 2 })}
-                  >
-                    Probar otra decisión
-                  </button>
-                  <button
-                    type="button"
-                    className="aprende-btn-primary"
-                    onClick={() => updateProgress({ step: 4 })}
-                  >
-                    Entender el concepto
-                  </button>
-                </div>
-              </>
-            ) : (
-              <p className="aprende-moment-text">
-                Elige una decisión en el Momento 2 para ver su simulación.{" "}
+          <div className="calle-cards-deck" role="group" aria-label="Cartas de decisión">
+            {mission.decision.options.map((opt) => {
+              const isSelected = saved.decisionId === opt.id;
+              return (
                 <button
+                  key={opt.id}
                   type="button"
-                  className="aprende-link-btn"
-                  onClick={() => updateProgress({ step: 2 })}
+                  aria-pressed={isSelected}
+                  className={`calle-dilemma-card ${isSelected ? "is-selected" : ""} ${
+                    isSelected && opt.isRecommended ? "is-recommended" : ""
+                  }`}
+                  onClick={() => setMissionPatch({ decisionId: opt.id })}
                 >
-                  Ir a Decisión
+                  <span className="calle-card-ornament">
+                    <span>Carta {opt.roman}</span>
+                    <span>{opt.effortTag}</span>
+                  </span>
+                  <strong className="calle-card-title">{opt.label}</strong>
+                  <span className="calle-card-hyp">{opt.hypothesis}</span>
+                  <span className="calle-card-cta">
+                    {isSelected ? "Carta en juego ✓" : "Probar esta carta →"}
+                  </span>
                 </button>
-              </p>
-            )}
+              );
+            })}
           </div>
-        )}
 
-        {progress.step === 4 && (
-          <div className="aprende-moment" data-moment="4">
-            <p className="aprende-moment-kicker">Momento 4 · Comprensión</p>
-            <h4 className="aprende-consequence-title">{mission.comprehension.conceptName}</h4>
-            <p className="aprende-moment-text">{mission.comprehension.explanation}</p>
-            <div className="aprende-example-box">{mission.comprehension.concreteExample}</div>
-
-            <div className="aprende-retrieval">
-              <p className="aprende-retrieval-prompt">
-                <strong>Comprueba tu criterio:</strong> {mission.comprehension.retrieval.prompt}
+          {chosenOption && (
+            <div
+              className={`calle-consequence-panel ${
+                chosenOption.isRecommended ? "is-recommended" : "is-caution"
+              }`}
+              aria-live="polite"
+            >
+              <div className="calle-consequence-top">
+                <span className="taller-mono-kicker">
+                  Qué ocurre al jugar la Carta {chosenOption.roman} · Ejemplo hipotético (no garantiza resultados)
+                </span>
+                <h5>{chosenOption.consequenceTitle}</h5>
+                <p>{chosenOption.consequenceDetail}</p>
+              </div>
+              <div className="calle-ba-grid">
+                {chosenOption.beforeAfter.map((row) => (
+                  <div key={row.label} className="calle-ba-item">
+                    <span>{row.label}</span>
+                    <p>
+                      Antes: <strong>{row.before}</strong> → Después: <strong>{row.after}</strong>
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <p className="calle-lesson-note">
+                <strong>Criterio CÍDIKS:</strong> {chosenOption.feedback}
               </p>
-              <div className="aprende-options-list">
+            </div>
+          )}
+        </div>
+
+        {/* ACTO II · MESA DE PRUEBA MANIPULABLE */}
+        <HandsOnLab key={mission.id} mission={mission} />
+
+        {/* ACTO III · COMPRENSIÓN Y SELLO DE CRITERIO */}
+        <div className="calle-act calle-act--closing">
+          <div className="calle-concept-grid">
+            <div className="calle-concept-box">
+              <span className="taller-mono-kicker">Raíz del problema</span>
+              <h4>{mission.comprehension.conceptName}</h4>
+              <p>{mission.comprehension.explanation}</p>
+              <p className="calle-concept-example">{mission.comprehension.concreteExample}</p>
+            </div>
+
+            <div className="calle-retrieval-box">
+              <span className="taller-mono-kicker">Acto III · Comprueba tu criterio</span>
+              <p className="calle-retrieval-q">
+                <strong>{mission.comprehension.retrieval.prompt}</strong>
+              </p>
+              <div className="calle-retrieval-opts" role="group" aria-label="Comprobación de criterio">
                 {mission.comprehension.retrieval.options.map((opt) => {
-                  const chosen = progress.retrievalId === opt.id;
+                  const isPicked = saved.retrievalId === opt.id;
                   return (
                     <button
                       key={opt.id}
                       type="button"
-                      className={`aprende-option-card ${chosen ? "is-selected" : ""}`}
-                      onClick={() => updateProgress({ retrievalId: opt.id })}
+                      aria-pressed={isPicked}
+                      className={`calle-retrieval-btn ${isPicked ? "is-picked" : ""} ${
+                        isPicked ? (opt.isCorrect ? "is-right" : "is-review") : ""
+                      }`}
+                      onClick={() => setMissionPatch({ retrievalId: opt.id })}
                     >
-                      <span>{opt.label}</span>
+                      {opt.label}
                     </button>
                   );
                 })}
               </div>
-              {selectedRetrieval && (
+              {chosenRetrieval && (
                 <p
-                  className={`aprende-feedback-box ${
-                    selectedRetrieval.isCorrect ? "is-correct" : "is-review"
+                  className={`calle-retrieval-feedback ${
+                    chosenRetrieval.isCorrect ? "is-right" : "is-review"
                   }`}
+                  aria-live="polite"
                 >
-                  {selectedRetrieval.explanation}
+                  {chosenRetrieval.explanation}
                 </p>
               )}
             </div>
-
-            <div className="aprende-moment-actions">
-              <button
-                type="button"
-                className="aprende-btn-primary"
-                onClick={() => updateProgress({ step: 5 })}
-              >
-                Aplicar a mi negocio
-              </button>
-            </div>
           </div>
-        )}
 
-        {progress.step === 5 && (
-          <div className="aprende-moment" data-moment="5">
-            <p className="aprende-moment-kicker">Momento 5 · Transferencia</p>
-            <p className="aprende-moment-text">{mission.transfer.prompt}</p>
-
-            <PurposefulCalculator type={mission.transfer.calculatorType} />
-
-            <ul className="aprende-checklist">
-              {mission.transfer.checklist.map((item) => {
-                const checked = progress.checkedItems.includes(item);
-                return (
-                  <li key={item}>
-                    <label className="aprende-check-label">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => {
-                          const nextItems = checked
-                            ? progress.checkedItems.filter((i) => i !== item)
-                            : [...progress.checkedItems, item];
-                          updateProgress({
-                            checkedItems: nextItems,
-                            completed: nextItems.length === mission.transfer.checklist.length,
-                          });
-                        }}
-                      />
-                      <span>{item}</span>
-                    </label>
-                  </li>
-                );
-              })}
-            </ul>
-
-            <div className="aprende-transfer-footer">
-              <div>
-                <span className="aprende-mono-label">Habilidad practicada</span>
-                <strong>{mission.skillPracticed}</strong>
-              </div>
-              {relatedCourse && (
+          <footer className="calle-board-footer">
+            <div>
+              <span className="taller-mono-kicker">Habilidad trabajada</span>
+              <strong>{mission.skillPracticed}</strong>
+            </div>
+            <div className="calle-footer-links">
+              <a className="taller-btn taller-btn--outline" href={`#${mission.routeId}`}>
+                Ir a la ruta completa ↓
+              </a>
+              {relatedResource && (
                 <a
-                  href={`#curso-${relatedCourse.id}`}
-                  className="aprende-btn-secondary"
+                  className="taller-btn taller-btn--ghost"
+                  href={`#recurso-${relatedResource.id}`}
                 >
-                  Ver curso: {COMMUNITY_INSTITUTIONS[relatedCourse.institutionId].name}
+                  Ficha oficial: {COMMUNITY_INSTITUTIONS[relatedResource.institutionId].name} ↓
                 </a>
               )}
             </div>
-          </div>
-        )}
-      </div>
-    </article>
+          </footer>
+        </div>
+      </article>
+    </div>
   );
 }
 
-export function getMissionByRoute(routeId: string): CommunityMission | undefined {
-  return COMMUNITY_MISSIONS.find((m) => m.routeId === routeId);
+export function MiCuadernoPanel({
+  cuaderno,
+  onUpdateCuaderno,
+  onResetCuaderno,
+}: {
+  cuaderno: CuadernoState;
+  onUpdateCuaderno: (updater: (prev: CuadernoState) => CuadernoState) => void;
+  onResetCuaderno: () => void;
+}) {
+  const [copyMessage, setCopyMessage] = useState<string>("");
+  const summaryRef = useRef<HTMLPreElement>(null);
+
+  const activeRoute =
+    COMMUNITY_ROUTES.find((r) => r.id === cuaderno.focusRouteId) || COMMUNITY_ROUTES[0];
+  const activeRouteGuides = guidesForRoute(activeRoute);
+
+  const solvedCount = COMMUNITY_MISSIONS.filter((m) => cuaderno.missions[m.id]?.solved).length;
+  const totalSteps = COMMUNITY_ROUTES.reduce((acc, r) => acc + r.activity.steps.length, 0);
+
+  const doneInActiveRoute = activeRoute.activity.steps.filter((_, idx) =>
+    cuaderno.completedSteps.includes(`${activeRoute.id}:${idx}`),
+  ).length;
+
+  const plainTextPlan = [
+    `MI CUADERNO DE TALLER · CÍDIKS COMUNIDAD`,
+    `Giro de mi negocio: ${cuaderno.giro}`,
+    `Ruta prioritaria esta semana: ${activeRoute.title}`,
+    `Actividad de 7 días: ${activeRoute.activity.title} (${activeRoute.activity.duration})`,
+    `Avance en esta actividad: ${doneInActiveRoute} de ${activeRoute.activity.steps.length} pasos`,
+    ``,
+    `Pasos para mi semana:`,
+    ...activeRoute.activity.steps.map((step, idx) => {
+      const done = cuaderno.completedSteps.includes(`${activeRoute.id}:${idx}`);
+      return `${done ? "[✓]" : "[ ]"} ${idx + 1}. ${step}`;
+    }),
+    ``,
+    `Cómo comprobar que aprendí: ${activeRoute.learningCriterion}`,
+    `Guías leídas: ${cuaderno.readGuides.length}/10 · Simulaciones resueltas: ${solvedCount}/3`,
+  ].join("\n");
+
+  const handleCopySummary = async () => {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("unavailable");
+      await navigator.clipboard.writeText(plainTextPlan);
+      setCopyMessage("Plan copiado al portapapeles. Pégalo en tus Notas o en tu propio WhatsApp.");
+    } catch {
+      if (summaryRef.current) {
+        const range = document.createRange();
+        range.selectNodeContents(summaryRef.current);
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+      }
+      setCopyMessage("El texto quedó seleccionado abajo para que lo copies manualmente.");
+    }
+  };
+
+  return (
+    <div className="cuaderno-layout">
+      <aside className="cuaderno-sidebar" aria-label="Perfil de tu cuaderno local">
+        <div className="cuaderno-card">
+          <span className="taller-mono-kicker">Privacidad total</span>
+          <h3>Tu mesa personal</h3>
+          <p className="cuaderno-privacy-note">
+            Lo que marques aquí se guarda solo en este navegador. No abrimos cuentas ni recibimos tus respuestas.
+          </p>
+
+          <div className="cuaderno-block">
+            <p className="cuaderno-label">1. Giro más cercano a tu oficio</p>
+            <div className="cuaderno-chips" role="group" aria-label="Giro de tu negocio">
+              {GIRO_OPTIONS.map((giro) => (
+                <button
+                  key={giro}
+                  type="button"
+                  aria-pressed={cuaderno.giro === giro}
+                  className={`cuaderno-chip ${cuaderno.giro === giro ? "is-selected" : ""}`}
+                  onClick={() => onUpdateCuaderno((prev) => ({ ...prev, giro }))}
+                >
+                  {giro}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="cuaderno-block">
+            <p className="cuaderno-label">2. Ruta en la que te enfocas hoy</p>
+            <div className="cuaderno-route-picks" role="group" aria-label="Ruta enfocada">
+              {COMMUNITY_ROUTES.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  aria-pressed={cuaderno.focusRouteId === r.id}
+                  className={`cuaderno-route-btn ${cuaderno.focusRouteId === r.id ? "is-selected" : ""}`}
+                  onClick={() => onUpdateCuaderno((prev) => ({ ...prev, focusRouteId: r.id }))}
+                >
+                  {r.title}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <dl className="cuaderno-stats">
+            <div>
+              <dt>Locales resueltos</dt>
+              <dd>{solvedCount} / 3</dd>
+            </div>
+            <div>
+              <dt>Guías leídas</dt>
+              <dd>{cuaderno.readGuides.length} / 10</dd>
+            </div>
+            <div>
+              <dt>Pasos de campo</dt>
+              <dd>{cuaderno.completedSteps.length} / {totalSteps}</dd>
+            </div>
+          </dl>
+        </div>
+      </aside>
+
+      <div className="cuaderno-canvas">
+        <div className="cuaderno-card">
+          <div className="cuaderno-canvas-head">
+            <div>
+              <span className="taller-mono-kicker">Bitácora activa · {cuaderno.giro}</span>
+              <h3>{activeRoute.title}: {activeRoute.activity.title}</h3>
+            </div>
+            <span className="taller-tag taller-tag--ocre">
+              {doneInActiveRoute} de {activeRoute.activity.steps.length} pasos listos
+            </span>
+          </div>
+
+          <p className="cuaderno-goal">{activeRoute.learningGoal}</p>
+
+          <div className="cuaderno-steps-list" role="group" aria-label={`Pasos de ${activeRoute.activity.title}`}>
+            {activeRoute.activity.steps.map((step, idx) => {
+              const stepKey = `${activeRoute.id}:${idx}`;
+              const isDone = cuaderno.completedSteps.includes(stepKey);
+              return (
+                <button
+                  key={stepKey}
+                  type="button"
+                  role="checkbox"
+                  aria-checked={isDone}
+                  className={`cuaderno-step-btn ${isDone ? "is-done" : ""}`}
+                  onClick={() =>
+                    onUpdateCuaderno((prev) => ({
+                      ...prev,
+                      completedSteps: prev.completedSteps.includes(stepKey)
+                        ? prev.completedSteps.filter((k) => k !== stepKey)
+                        : [...prev.completedSteps, stepKey],
+                    }))
+                  }
+                >
+                  <span className="cuaderno-check" aria-hidden="true">
+                    {isDone ? "✓" : idx + 1}
+                  </span>
+                  <span>{step}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="cuaderno-guides-mini">
+            <p className="cuaderno-label">Saberes de esta ruta en tu lectura:</p>
+            <div className="cuaderno-guide-pills">
+              {activeRouteGuides.map((g) => {
+                const isRead = cuaderno.readGuides.includes(g.slug);
+                return (
+                  <button
+                    key={g.slug}
+                    type="button"
+                    role="checkbox"
+                    aria-checked={isRead}
+                    className={`cuaderno-chip ${isRead ? "is-selected" : ""}`}
+                    onClick={() =>
+                      onUpdateCuaderno((prev) => ({
+                        ...prev,
+                        readGuides: prev.readGuides.includes(g.slug)
+                          ? prev.readGuides.filter((s) => s !== g.slug)
+                          : [...prev.readGuides, g.slug],
+                      }))
+                    }
+                  >
+                    {isRead ? "✓ " : ""}{g.title}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <details className="cuaderno-export">
+            <summary>Ver texto listo para copiar a tu libreta o celular</summary>
+            <pre ref={summaryRef} className="cuaderno-pre">
+              {plainTextPlan}
+            </pre>
+          </details>
+
+          <div className="cuaderno-actions">
+            <button type="button" className="taller-btn taller-btn--primary" onClick={handleCopySummary}>
+              Copiar mi plan de 7 días
+            </button>
+            <button type="button" className="taller-btn taller-btn--ghost" onClick={onResetCuaderno}>
+              Reiniciar cuaderno
+            </button>
+          </div>
+          {copyMessage && (
+            <p className="cuaderno-copy-status" role="status" aria-live="polite">
+              {copyMessage}
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 }

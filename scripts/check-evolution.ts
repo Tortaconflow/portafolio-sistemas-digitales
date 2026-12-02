@@ -87,16 +87,19 @@ for (const path of pages) {
     );
   }
 }
-// CÍDIKS Comunidad: página estática sin JavaScript, compatible con la CSP de public/.htaccess.
+// CÍDIKS Comunidad: HTML estático completo + hidratación progresiva propia (compatible con script-src 'self' de public/.htaccess).
 const community = readFileSync(`dist${COMMUNITY_PAGE.path}index.html`, "utf8");
 assert.ok(
   community.includes('<meta name="robots" content="index, follow">'),
   "Comunidad indexable como el resto de páginas editoriales",
 );
-assert.deepEqual(
-  community.match(/<script[^>]*>/g),
-  ['<script type="application/ld+json">'],
-  "Comunidad no carga ni ejecuta JavaScript (solo datos JSON-LD)",
+const communityScripts = community.match(/<script[^>]*>/g) ?? [];
+assert.equal(communityScripts.length, 2, "Comunidad solo incluye JSON-LD y su módulo propio");
+assert.equal(communityScripts[0], '<script type="application/ld+json">');
+assert.match(
+  communityScripts[1],
+  /^<script type="module" src="\/assets\/comunidad-[A-Za-z0-9_-]+\.js">$/,
+  "Comunidad solo carga JavaScript propio desde /assets/ (sin scripts en línea ni de terceros)",
 );
 assert.ok(!/<style[\s>]|\sstyle=/.test(community), "Comunidad sin estilos en línea (CSP)");
 assert.ok(!/https?:\/\/(?!reilycastro\.com)[^"'\s<]*\.(?:js|css)/.test(community), "Sin recursos externos");
