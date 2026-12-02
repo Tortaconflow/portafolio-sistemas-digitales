@@ -1,3 +1,9 @@
-// Entrada solo de estilos: el build empaqueta comunidad.css y lo enlaza desde
-// /comunidad/ (ver vite.config.ts). La página no carga JavaScript.
 import "./comunidad.css";
+import { createElement } from "react";
+import { hydrateRoot } from "react-dom/client";
+import { ComunidadPage } from "./ComunidadPage.tsx";
+
+const rootEl = document.getElementById("comunidad-root");
+if (rootEl) {
+  hydrateRoot(rootEl, createElement(ComunidadPage));
+}
