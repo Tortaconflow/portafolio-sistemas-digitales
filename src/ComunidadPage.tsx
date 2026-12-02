@@ -273,32 +273,40 @@ export function ComunidadPage() {
     <>
       <AprendeHeader />
       <main id="main" className="aprende-main">
-        {/* HERO EDITORIAL */}
-        <section className="aprende-hero" aria-labelledby="aprende-hero-title">
-          <div className="container aprende-hero-grid">
-            <div className="aprende-hero-copy">
-              <div className="aprende-trust-row">
-                <span className="aprende-pill aprende-pill--success">Contenido CÍDIKS 100% gratuito</span>
-                <span className="aprende-pill aprende-pill--neutral">Sin registro obligatorio</span>
+        {/* HERO EDITORIAL (solo en portada inicial; compacto en otros espacios) */}
+        {activeSpace === "laboratorios" ? (
+          <section className="aprende-hero" aria-labelledby="aprende-hero-title">
+            <div className="container aprende-hero-grid">
+              <div className="aprende-hero-copy">
+                <div className="aprende-trust-row">
+                  <span className="aprende-pill aprende-pill--success">Contenido CÍDIKS 100% gratuito</span>
+                  <span className="aprende-pill aprende-pill--neutral">Sin registro obligatorio</span>
+                </div>
+                <h1 id="aprende-hero-title">Tu próxima gran idea empieza aquí.</h1>
+                <p className="aprende-hero-deck">
+                  Desarrolla habilidades reales para emprender, transformar tu negocio y construir tu futuro profesional.
+                </p>
+                <div className="aprende-hero-ctas">
+                  <a href="#lab-empezar-cero" className="aprende-btn-primary aprende-btn-lg">
+                    Jugar: Empezar desde cero
+                  </a>
+                  <a href="#cursos-certificaciones" className="aprende-btn-secondary aprende-btn-lg">
+                    Explorar cursos gratuitos
+                  </a>
+                </div>
               </div>
-              <h1 id="aprende-hero-title">Tu próxima gran idea empieza aquí.</h1>
-              <p className="aprende-hero-deck">
-                Desarrolla habilidades reales para emprender, transformar tu negocio y construir tu futuro profesional.
-              </p>
-              <div className="aprende-hero-ctas">
-                <a href="#mision-activa" className="aprende-btn-primary aprende-btn-lg">
-                  Comenzar a aprender
-                </a>
-                <a href="#cursos-certificaciones" className="aprende-btn-secondary aprende-btn-lg">
-                  Explorar cursos gratuitos
-                </a>
+              <div className="aprende-hero-art">
+                <HeroEditorialIllustration />
               </div>
             </div>
-            <div className="aprende-hero-art">
-              <HeroEditorialIllustration />
-            </div>
-          </div>
-        </section>
+          </section>
+        ) : (
+          <section className="container aprende-compact-welcome" aria-label="Bienvenida">
+            <p className="aprende-compact-title">
+              <strong>CÍDIKS Aprende</strong> · Espacio abierto de aprendizaje, identidad e IA
+            </p>
+          </section>
+        )}
 
         {/* CONTINUIDAD DEL APRENDIZAJE */}
         {resumeMission && resumeEntry && (
@@ -307,12 +315,15 @@ export function ComunidadPage() {
               <div>
                 <span className="aprende-mono-label">Continúa donde lo dejaste</span>
                 <strong>{resumeMission.title}</strong>
-                <span> · Momento {resumeEntry[1].step} de 5</span>
+                <span> · Paso {resumeEntry[1].step} de 5</span>
               </div>
               <a
                 href="#mision-activa"
                 className="aprende-btn-primary"
-                onClick={() => setActiveMissionId(resumeMission.id)}
+                onClick={() => {
+                  setActiveSpace("laboratorios");
+                  setActiveMissionId(resumeMission.id);
+                }}
               >
                 Retomar misión
               </a>
@@ -351,6 +362,10 @@ export function ComunidadPage() {
             mySpace={mySpace}
             onUpdateNotes={updateNotes}
             onToggleSave={toggleSaveCard}
+            onImportState={(imported) => {
+              setMySpace(imported);
+              saveMySpace(imported);
+            }}
           />
         )}
 

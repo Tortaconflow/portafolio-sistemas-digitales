@@ -224,17 +224,17 @@ export function ZeroCapitalLab({
   return (
     <article className="aprende-mission-card lab-zero-card" id="lab-empezar-cero">
       <div className="aprende-mission-meta">
-        <span className="aprende-pill aprende-pill--success">Laboratorio prioritario · Capital \$0</span>
+        <span className="aprende-pill aprende-pill--success">Laboratorio prioritario · Capital $0</span>
         <span className="aprende-pill aprende-pill--neutral">3 turnos</span>
       </div>
       <h3>Empezar desde cero</h3>
       <p className="aprende-mission-hook">
-        Experimenta cómo generar tus primeros acuerdos e ingresos empezando con \$0 en efectivo y 10 horas semanales.
+        Experimenta cómo generar tus primeros acuerdos e ingresos empezando con $0 en efectivo y 10 horas semanales.
       </p>
 
       <div className="aprende-metrics-row">
         <div className="aprende-metric-box aprende-metric-box--warm">
-          <strong>\${capital}</strong>
+          <strong>${capital}</strong>
           <span>Capital actual</span>
         </div>
         <div className="aprende-metric-box aprende-metric-box--neutral">
@@ -348,26 +348,34 @@ export function AcademyAISpace() {
         </p>
       </div>
 
-      {/* Unidad 1 funcional */}
+      {/* Unidad 1 pedagógicamente completa */}
       <article className="aprende-mission-card lab-ai-unit" style={{ marginBottom: "24px" }}>
         <div className="aprende-mission-meta">
-          <span className="aprende-pill aprende-pill--lavender">Unidad 1 activa · Pensamiento crítico</span>
+          <span className="aprende-pill aprende-pill--lavender">Unidad 1 completa · Pensamiento crítico</span>
         </div>
-        <h3>Detecta qué debes verificar antes de confiar en una respuesta de IA</h3>
+        <h3>Verificar antes de enviar: criterio frente a respuestas de IA</h3>
         <p className="aprende-moment-text">
-          <strong>Caso CÍDIKS (anonimizado):</strong> Un asistente de IA redactó una propuesta para una PyME afirmando: <em>«Con esta web aumentarás tus ventas un 45% en 30 días, garantizado»</em>. ¿Qué debes corregir antes de enviarla?
+          <strong>Objetivo de aprendizaje:</strong> Identificar afirmaciones sin evidencia en borradores generados por IA y transformarlas en propuestas honestas y verificables.
+        </p>
+        <div className="aprende-example-box">
+          <strong>Ejemplo resuelto (Caso CÍDIKS anonimizado):</strong>
+          <br />
+          <em>Antes (borrador de IA):</em> «Con esta web aumentarás tus ventas un 45% en 30 días, garantizado.»
+          <br />
+          <em>Después (con criterio):</em> «Ordenaremos tu catálogo y botón de pedido para reducir dudas frecuentes y medir cuántas consultas llegan en 30 días.»
+        </div>
+        <p className="aprende-moment-text">
+          <strong>Práctica independiente:</strong> Un asistente sugiere prometer «primer lugar en Google en una semana» para cerrar un cliente. ¿Qué haces?
         </p>
         <div className="aprende-options-list">
           {[
             {
               id: "ok",
-              label: "Eliminar la promesa de «45% garantizado» y sustituirla por un objetivo medible y honesto",
-              feedback: "Correcto. La IA suele sonar convincente inventando cifras. Nunca envíes promesas empíricas sin evidencia real.",
+              label: "Eliminar la promesa y explicar qué sí depende de nosotros (estructura, velocidad y ficha local)",
             },
             {
               id: "bad",
               label: "Dejarla así porque suena profesional y convence al cliente",
-              feedback: "Riesgoso. Prometer resultados garantizados daña la confianza y genera expectativas falsas.",
             },
           ].map((opt) => (
             <button
@@ -383,7 +391,7 @@ export function AcademyAISpace() {
         {aiCheck && (
           <p className={`aprende-feedback-box ${aiCheck === "ok" ? "is-correct" : "is-review"}`}>
             {aiCheck === "ok"
-              ? "Correcto. La IA suele sonar convincente inventando cifras. Nunca envíes promesas empíricas sin evidencia real."
+              ? "Correcto. La IA suele sonar convincente inventando cifras. Nunca envíes promesas empíricas sin evidencia real. Aplicación profesional: usa esta regla al revisar cualquier propuesta o capacitar a tu equipo."
               : "Riesgoso. Prometer resultados garantizados daña la confianza y genera expectativas falsas."}
           </p>
         )}
@@ -412,11 +420,14 @@ export function MySpace({
   mySpace,
   onUpdateNotes,
   onToggleSave,
+  onImportState,
 }: {
   mySpace: MySpaceState;
   onUpdateNotes: (notes: string) => void;
   onToggleSave: (cardId: string) => void;
+  onImportState?: (state: MySpaceState) => void;
 }) {
+  const [importMsg, setImportMsg] = useState<string | null>(null);
   const savedCards = EXPLORE_CARDS.filter((c) => mySpace.savedCardIds.includes(c.id));
 
   const handleExport = () => {
@@ -429,13 +440,39 @@ export function MySpace({
     URL.revokeObjectURL(url);
   };
 
+  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result)) as Partial<MySpaceState>;
+        if (!Array.isArray(parsed.savedCardIds) || typeof parsed.notes !== "string") {
+          setImportMsg("El archivo no tiene el formato válido de Mi espacio.");
+          return;
+        }
+        onImportState?.({
+          savedCardIds: parsed.savedCardIds.filter((x): x is string => typeof x === "string"),
+          notes: parsed.notes,
+          completedLabs: Array.isArray(parsed.completedLabs)
+            ? parsed.completedLabs.filter((x): x is string => typeof x === "string")
+            : [],
+        });
+        setImportMsg("Respaldo restaurado correctamente.");
+      } catch {
+        setImportMsg("No se pudo leer el archivo JSON.");
+      }
+    };
+    reader.readAsText(file);
+  };
+
   return (
     <section className="container aprende-section" aria-labelledby="mi-espacio-heading">
       <div className="aprende-section-head">
         <p className="eyebrow">Mi espacio · Persistencia local</p>
         <h2 id="mi-espacio-heading">Tu colección, notas y evidencias</h2>
         <p className="aprende-section-sub">
-          Todo se guarda en tu dispositivo sin registro obligatorio. Puedes exportar tu respaldo en cualquier momento.
+          Todo se guarda en tu dispositivo sin registro obligatorio. Puedes exportar o restaurar tu respaldo en cualquier momento.
         </p>
       </div>
 
@@ -480,11 +517,16 @@ export function MySpace({
           <p className="lab-notes-hint">
             Simulaciones completadas: <strong>{mySpace.completedLabs.length}</strong>
           </p>
-          <div style={{ marginTop: "12px" }}>
+          <div style={{ marginTop: "12px", display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center" }}>
             <button type="button" className="aprende-btn-secondary" onClick={handleExport}>
               Exportar respaldo (.json)
             </button>
+            <label className="aprende-btn-secondary" style={{ cursor: "pointer" }}>
+              Importar respaldo (.json)
+              <input type="file" accept=".json,application/json" onChange={handleImport} style={{ display: "none" }} />
+            </label>
           </div>
+          {importMsg && <p className="aprende-notes-hint" style={{ marginTop: "8px" }}>{importMsg}</p>}
         </div>
       </div>
     </section>

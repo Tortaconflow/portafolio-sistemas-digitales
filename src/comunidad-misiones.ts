@@ -77,7 +77,7 @@ export const COMMUNITY_MISSIONS: readonly CommunityMission[] = [
       options: [
         {
           id: "pagar-pauta",
-          label: "Invertir \$300 en publicidad para llegar a más personas",
+          label: "Invertir $300 en publicidad para llegar a más personas",
           summary: "Hipótesis: si 86 personas dieron me gusta, quizá con 1,000 alcances sí lleguen compradores.",
           consequenceTitle: "Ejemplo hipotético: más visitas, el mismo cuello de botella",
           consequenceDetail:
@@ -195,7 +195,7 @@ export const COMMUNITY_MISSIONS: readonly CommunityMission[] = [
           consequenceDetail:
             "Simulación editorial: sin haber medido qué pasos sobran, terminas pagando una suscripción que nadie usa porque toma más tiempo llenarla que seguir en WhatsApp.",
           simulatedMetrics: [
-            { label: "Costo mensual", before: "\$0", after: "\$600 MXN" },
+            { label: "Costo mensual", before: "$0", after: "$600 MXN" },
             { label: "Adopción real", before: "N/A", after: "Baja (se abandona en 10 días)" },
             { label: "Tiempo ahorrado", before: "0 h", after: "0 h" },
           ],
@@ -210,7 +210,7 @@ export const COMMUNITY_MISSIONS: readonly CommunityMission[] = [
           consequenceDetail:
             "Simulación editorial: descubres que esa tarea te quita 9 horas al mes. Con 3 respuestas rápidas y una hoja de cálculo simple reduces el tiempo a la mitad.",
           simulatedMetrics: [
-            { label: "Costo mensual", before: "\$0", after: "\$0" },
+            { label: "Costo mensual", before: "$0", after: "$0" },
             { label: "Tiempo mensual en la tarea", before: "9 h", after: "4 h" },
             { label: "Control del proceso", before: "Bajo", after: "Alto" },
           ],
@@ -314,7 +314,7 @@ export const COMMUNITY_MISSIONS: readonly CommunityMission[] = [
             "Simulación editorial: en pocos días tu negocio aparece con ubicación exacta, fotos reales, horario correcto y botón de llamada o WhatsApp.",
           simulatedMetrics: [
             { label: "Coherencia de datos", before: "33%", after: "100%" },
-            { label: "Costo", before: "\$0", after: "\$0" },
+            { label: "Costo", before: "$0", after: "$0" },
           ],
           feedback:
             "¡Bien hecho! Antes de invertir en una web, asegura que tus datos básicos sean idénticos en todos lados.",

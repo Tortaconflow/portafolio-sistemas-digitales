@@ -1231,3 +1231,33 @@
   font-size: 14px;
   color: var(--aprende-muted);
 }
+
+/* Bienvenida compacta en espacios secundarios */
+.aprende-compact-welcome {
+  padding-top: 20px;
+}
+
+.aprende-compact-title {
+  margin: 0;
+  font-size: 15px;
+  color: var(--aprende-muted);
+}
+
+/* Tablero visual estilo Pinterest en Explorar */
+@media (min-width: 720px) {
+  .lab-explore-grid {
+    display: block;
+    column-count: 2;
+    column-gap: 18px;
+  }
+  .lab-explore-card {
+    break-inside: avoid;
+    margin-bottom: 18px;
+  }
+}
+
+@media (min-width: 1080px) {
+  .lab-explore-grid {
+    column-count: 3;
+  }
+}

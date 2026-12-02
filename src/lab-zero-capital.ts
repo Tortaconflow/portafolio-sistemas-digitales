@@ -27,9 +27,9 @@ export const INITIAL_SKILLS: readonly { id: InitialSkillId; label: string; asset
 export const ZERO_CAPITAL_TURNS: readonly ZeroLabTurn[] = [
   {
     turn: 1,
-    title: "Turno 1 · Capital \$0: tu primer intercambio",
+    title: "Turno 1 · Capital $0: tu primer intercambio",
     situation:
-      "Tienes \$0 en efectivo y 10 horas disponibles esta semana. Necesitas validar que tu habilidad resuelve un problema real sin gastar dinero.",
+      "Tienes $0 en efectivo y 10 horas disponibles esta semana. Necesitas validar que tu habilidad resuelve un problema real sin gastar dinero.",
     choices: [
       {
         id: "trueque-justo",
@@ -39,7 +39,7 @@ export const ZERO_CAPITAL_TURNS: readonly ZeroLabTurn[] = [
         deltaTime: -4,
         deltaTrust: 25,
         consequence:
-          "Ejemplo hipotético: el negocio acepta. Obtienes tu primer caso real documentado y una recomendación honesta sin gastar \$1.",
+          "Ejemplo hipotético: el negocio acepta. Obtienes tu primer caso real documentado y una recomendación honesta sin gastar $1.",
         feedback:
           "El trueque justo es una herramienta legítima cuando empiezas desde cero: te da evidencia real y te enseña a cumplir acuerdos.",
       },
@@ -71,7 +71,7 @@ export const ZERO_CAPITAL_TURNS: readonly ZeroLabTurn[] = [
         deltaTime: -3,
         deltaTrust: 30,
         consequence:
-          "Ejemplo hipotético: 2 negocios responden con interés y 1 contrata un servicio acotado de \$350 MXN.",
+          "Ejemplo hipotético: 2 negocios responden con interés y 1 contrata un servicio acotado de $350 MXN.",
         feedback:
           "Demostrar criterio antes de cobrar genera confianza inmediata y te diferencia del spam genérico.",
       },
