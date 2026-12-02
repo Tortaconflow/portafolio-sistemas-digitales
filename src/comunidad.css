@@ -408,68 +408,151 @@
 /* =========================================================
    ESPACIO 01 · SIMULADOR LA CALLE VIVA
    ========================================================= */
-.calle-shops-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 18px;
-}
-
-.calle-shop-tab {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  min-height: 48px;
-  padding: 14px 16px;
-  text-align: left;
-  background: var(--tl-hoja);
-  border: 1.5px solid var(--tl-cantera);
-  border-radius: 12px;
-  cursor: pointer;
+.calle-map {
+  margin-bottom: 1.4rem;
+  overflow: hidden;
   color: var(--tl-texto);
-  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+  background: var(--tl-hoja);
+  border: 1px solid var(--tl-cantera);
+  border-radius: 16px;
 }
 
-.calle-shop-tab:hover {
-  border-color: var(--tl-tinta);
+.calle-map-header,
+.calle-map-caption,
+.calle-map-finish {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.25rem;
+  padding: clamp(0.85rem, 2.5vw, 1.4rem);
 }
 
-.calle-shop-tab.is-active {
-  background: var(--tl-tinta);
-  border-color: var(--tl-tinta);
-  color: var(--tl-hoja);
-  box-shadow: 0 4px 0 rgba(19, 30, 36, 0.18);
-}
-
-.calle-shop-num {
-  font-family: var(--tl-font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--tl-madera);
-}
-
-.calle-shop-tab.is-active .calle-shop-num {
-  color: #F3E3B8;
-}
-
-.calle-shop-tab strong {
+.calle-map-header h3 {
+  margin: 0 0 0.2rem;
   font-family: var(--tl-font-title);
-  font-size: 1.05rem;
-  color: inherit;
+  font-size: clamp(1.25rem, 3vw, 1.8rem);
 }
 
-.calle-shop-tab small {
-  font-size: 0.82rem;
+.calle-map-header p,
+.calle-map-caption p,
+.calle-map-finish p {
+  margin: 0;
   color: var(--tl-nota);
 }
 
-.calle-shop-tab.is-active small {
-  color: #DCE6EE;
+.calle-map-header .calle-map-progress {
+  padding: 0.4rem 0.75rem;
+  color: var(--tl-monte);
+  background: #e3ebda;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.calle-map-scene {
+  position: relative;
+  background: #805435;
+}
+
+.calle-map-scene img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.calle-map-shops {
+  position: absolute;
+  inset: auto 1% 15%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-items: center;
+}
+
+.calle-map-shop {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 0.18rem;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0.12rem;
+  color: #20372b;
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.calle-map-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.calle-map-marker {
+  display: grid;
+  place-items: center;
+  width: clamp(30px, 5vw, 48px);
+  aspect-ratio: 1;
+  background: #fff6e2;
+  border: 2px solid #20372b;
+  border-radius: 50%;
+  box-shadow: 0 2px 5px #21180980;
+  font-weight: 800;
+}
+
+.calle-map-label {
+  padding: 0.16rem clamp(0.3rem, 1vw, 0.7rem);
+  background: #fff6e2;
+  border: 1px solid #20372b;
+  border-radius: 7px;
+  box-shadow: 0 2px 5px #21180970;
+  font-size: clamp(0.8rem, 2vw, 1rem);
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.calle-map-shop.is-solved .calle-map-marker,
+.calle-map-shop.is-active .calle-map-marker,
+.calle-map-shop.is-active .calle-map-label {
+  color: #fff6e2;
+  background: #173a2d;
+  border-color: #fff6e2;
+}
+
+.calle-map-shop:hover .calle-map-label {
+  text-decoration: underline;
+  text-underline-offset: 0.14em;
+}
+
+.calle-map-shop:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px #202e22;
+}
+
+.calle-map-caption strong,
+.calle-map-finish strong {
+  font-family: var(--tl-font-title);
+  font-size: 1.05rem;
+}
+
+.calle-map-finish {
+  margin-top: 1rem;
+  background: #e3ebda;
+  border: 1px solid var(--tl-cantera);
+  border-radius: 10px;
 }
 
 .calle-board {
+  scroll-margin-top: 1rem;
   background: var(--tl-hoja);
   border: 2px solid var(--tl-tinta);
   border-radius: 16px;
@@ -2035,7 +2118,6 @@
   }
 
   .taller-compass,
-  .calle-shops-tabs,
   .calle-cards-deck,
   .calle-ba-grid,
   .calle-inspector-grid {

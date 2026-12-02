@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { COMMUNITY_ROUTES, guidesForRoute, type CommunityRouteId } from "./comunidad.ts";
 import {
   COMMUNITY_MISSIONS,
@@ -326,6 +326,8 @@ function HandsOnLab({ mission }: { mission: CommunityMission }) {
   );
 }
 
+const MAP_SHOP_LABELS = ["Bruma Textil", "La Raíz", "Esquina Viva"];
+
 export function CalleVivaSimulator({
   cuaderno,
   onUpdateCuaderno,
@@ -374,40 +376,103 @@ export function CalleVivaSimulator({
     });
   };
 
+  const completedCount = COMMUNITY_MISSIONS.filter((item) => cuaderno.missions[item.id]?.solved).length;
+  const missionIndex = COMMUNITY_MISSIONS.indexOf(mission);
+  const nextMission = [...COMMUNITY_MISSIONS.slice(missionIndex + 1), ...COMMUNITY_MISSIONS.slice(0, missionIndex)]
+    .find((item) => !cuaderno.missions[item.id]?.solved);
+
+  function selectShop(item: CommunityMission, moveFocus = false) {
+    setActiveMissionId(item.id);
+    if (moveFocus) document.getElementById(`tab-${item.id}`)?.focus();
+  }
+
+  function handleShopKeys(event: KeyboardEvent<HTMLDivElement>) {
+    const last = COMMUNITY_MISSIONS.length - 1;
+    let target: number;
+    switch (event.key) {
+      case "ArrowLeft": target = missionIndex === 0 ? last : missionIndex - 1; break;
+      case "ArrowRight": target = missionIndex === last ? 0 : missionIndex + 1; break;
+      case "Home": target = 0; break;
+      case "End": target = last; break;
+      default: return;
+    }
+    event.preventDefault();
+    selectShop(COMMUNITY_MISSIONS[target], true);
+  }
+
   return (
     <div className="calle-simulator">
-      {/* Selector de Locales en La Calle Viva */}
-      <div className="calle-shops-tabs" role="tablist" aria-label="Locales de La Calle Viva">
-        {COMMUNITY_MISSIONS.map((item) => {
-          const isSelected = item.id === mission.id;
-          const isSolved = Boolean(cuaderno.missions[item.id]?.solved);
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              id={`tab-${item.id}`}
-              aria-selected={isSelected}
-              aria-controls={`panel-${item.id}`}
-              className={`calle-shop-tab ${isSelected ? "is-active" : ""} ${isSolved ? "is-solved" : ""}`}
-              onClick={() => setActiveMissionId(item.id)}
-            >
-              <span className="calle-shop-num">
-                {item.shopNumber} · {isSolved ? "Criterio resuelto ✓" : item.duration}
-              </span>
-              <strong>{item.shopName}</strong>
-              <small>{item.title}</small>
-            </button>
-          );
-        })}
+      <div className="calle-map">
+        <div className="calle-map-header">
+          <div>
+            <h3>Explora el barrio</h3>
+            <p>Elige un local. Juega una carta y acierta la pregunta para resolver su reto.</p>
+          </div>
+          <p className="calle-map-progress" role="status">
+            <strong>{completedCount} de {COMMUNITY_MISSIONS.length}</strong> retos resueltos
+          </p>
+        </div>
+        <div className="calle-map-scene">
+          <img
+            src="/aprende/calle-viva-mapa.webp"
+            srcSet="/aprende/calle-viva-mapa-sm.webp 600w, /aprende/calle-viva-mapa.webp 1200w"
+            sizes="(max-width: 640px) 100vw, (max-width: 1100px) 90vw, 1100px"
+            alt=""
+            width="1200"
+            height="800"
+            loading="lazy"
+            decoding="async"
+          />
+          <div className="calle-map-shops" role="tablist" aria-label="Locales de La Calle Viva" onKeyDown={handleShopKeys}>
+            {COMMUNITY_MISSIONS.map((item, index) => {
+              const isSelected = item.id === mission.id;
+              const isSolved = Boolean(cuaderno.missions[item.id]?.solved);
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  id={`tab-${item.id}`}
+                  aria-selected={isSelected}
+                  aria-controls={`panel-${item.id}`}
+                  tabIndex={isSelected ? 0 : -1}
+                  className={`calle-map-shop${isSelected ? " is-active" : ""}${isSolved ? " is-solved" : ""}`}
+                  onClick={() => selectShop(item)}
+                >
+                  <span className="calle-map-marker" aria-hidden="true">{isSolved ? "✓" : index + 1}</span>
+                  <span className="calle-map-label">{MAP_SHOP_LABELS[index]}</span>
+                  {isSolved && <span className="calle-map-status">, reto resuelto</span>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div className="calle-map-caption">
+          <div>
+            <strong>{mission.shopName}</strong>
+            <p>{mission.title} · {mission.duration}</p>
+          </div>
+          <a className="taller-btn taller-btn--primary" href={`#panel-${mission.id}`}>
+            {saved.solved ? "Revisar el reto" : "Entrar al reto"}
+          </a>
+        </div>
       </div>
 
-      {/* Tablero Principal del Local */}
+      {COMMUNITY_MISSIONS.filter((item) => item.id !== mission.id).map((item) => (
+        <div
+          key={item.id}
+          id={`panel-${item.id}`}
+          role="tabpanel"
+          aria-labelledby={`tab-${item.id}`}
+          hidden
+        />
+      ))}
       <article
         className="calle-board"
         role="tabpanel"
         id={`panel-${mission.id}`}
         aria-labelledby={`tab-${mission.id}`}
+        tabIndex={-1}
       >
         <header className="calle-board-header">
           <div>
@@ -578,6 +643,22 @@ export function CalleVivaSimulator({
               )}
             </div>
           </div>
+
+          {saved.solved && (
+            <div className="calle-map-finish">
+              <div>
+                <strong>{nextMission ? "¡Local resuelto!" : "¡Completaste La Calle Viva!"}</strong>
+                <p>{nextMission ? "El siguiente local tiene otra decisión para practicar." : "Lleva lo aprendido a tu negocio con el plan de siete días."}</p>
+              </div>
+              {nextMission ? (
+                <button type="button" className="taller-btn taller-btn--primary" onClick={() => selectShop(nextMission, true)}>
+                  Visitar {nextMission.shopName}
+                </button>
+              ) : (
+                <a className="taller-btn taller-btn--primary" href="#mi-cuaderno">Abrir mi cuaderno</a>
+              )}
+            </div>
+          )}
 
           <footer className="calle-board-footer">
             <div>

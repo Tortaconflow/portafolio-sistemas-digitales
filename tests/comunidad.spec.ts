@@ -223,6 +223,19 @@ test("recursos: los verificados muestran todos sus datos y abren de forma segura
 test("simulador La Calle Viva, laboratorios táctiles y persistencia local en Mi Cuaderno", async ({ page }) => {
   await page.goto(PATH);
 
+  const shops = page.getByRole("tablist", { name: "Locales de La Calle Viva" });
+  const textile = shops.getByRole("tab", { name: /Bruma Textil/ });
+  const cafe = shops.getByRole("tab", { name: /La Raíz/ });
+  await expect(page.locator(".calle-map-scene img")).toBeVisible();
+  await textile.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(cafe).toBeFocused();
+  await expect(cafe).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Home");
+  await expect(textile).toBeFocused();
+  await page.getByRole("link", { name: "Entrar al reto" }).click();
+  await expect(page.getByRole("tabpanel", { name: /Bruma Textil/ })).toBeFocused();
+
   // 1. Jugar una carta en el Local 01 y comprobar consecuencia + cambio en el globo de diálogo
   const deck = page.getByRole("group", { name: "Cartas de decisión" });
   await deck.getByRole("button", { name: /Carta III/ }).click();
@@ -238,11 +251,15 @@ test("simulador La Calle Viva, laboratorios táctiles y persistencia local en Mi
   // 3. Resolver comprobación de criterio para desbloquear el reto en el pulso local
   await page.getByRole("group", { name: "Comprobación de criterio" }).getByRole("button", { name: /Revisar que precio, qué incluye/ }).click();
   await expect(page.locator(".taller-pulse")).toContainText("1/3 retos");
+  await expect(page.locator(".calle-map-progress")).toContainText("1 de 3 retos resueltos");
+  await expect(textile).toHaveAccessibleName(/reto resuelto/);
+  await page.getByRole("button", { name: /Visitar Cocina y Café/ }).click();
+  await expect(cafe).toBeFocused();
 
   // 4. Cambiar al Local 02 (Laboratorio de tiempo) y Local 03 (Inspector de canales)
-  await page.getByRole("tab", { name: /Cocina y Café «La Raíz»/ }).click();
+  await page.getByRole("tab", { name: /La Raíz/ }).click();
   await expect(page.getByText(/horas al mes dedicadas solo a repetir/)).toBeVisible();
-  await page.getByRole("tab", { name: /Tienda «Esquina Viva»/ }).click();
+  await page.getByRole("tab", { name: /Esquina Viva/ }).click();
   await page.getByRole("group", { name: "Puntos de presencia local" }).getByRole("checkbox").first().click();
   await expect(page.getByText(/33% \(1 de 3 puntos alineados\)/)).toBeVisible();
 
