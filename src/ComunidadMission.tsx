@@ -9,7 +9,7 @@ import {
 import { COMMUNITY_INSTITUTIONS, COMMUNITY_RESOURCES, type VerifiedCommunityResource } from "./comunidad-recursos.ts";
 import { CalleVivaSceneSvg } from "./ComunidadIllustrations.tsx";
 import { CalleVivaTurno } from "./CalleVivaTurno.tsx";
-import { EsquinaVivaDosDias } from "./EsquinaVivaDosDias.tsx";
+import { EsquinaViva } from "./EsquinaViva.tsx";
 import { ESQUINA_FIELD_TASK } from "./esquina-viva.ts";
 
 export interface MissionSavedState {
@@ -461,7 +461,7 @@ export function CalleVivaSimulator({
             <p>{mission.title} · {mission.duration}</p>
           </div>
           <div className="calle-map-actions">
-            <a className="taller-btn taller-btn--primary" href="#dos-dias-en-esquina-viva">Jugar dos días</a>
+            <a className="taller-btn taller-btn--primary" href="#tres-dias-en-esquina-viva">Jugar tres días</a>
             <a className="taller-btn taller-btn--outline" href="#turno-del-barrio">Jugar un turno</a>
             <a className="taller-btn taller-btn--outline" href={`#panel-${mission.id}`}>
               {saved.solved ? "Revisar el reto" : "Entrar al reto"}
@@ -470,7 +470,7 @@ export function CalleVivaSimulator({
         </div>
       </div>
 
-      <EsquinaVivaDosDias
+      <EsquinaViva
         onSaveFieldTask={() =>
           onUpdateCuaderno((prev) => ({
             ...prev,

@@ -2488,7 +2488,7 @@
 }
 
 .esquina-customers h5,
-.esquina-dos-dias h5 {
+.esquina-simulacion h5 {
   margin: 0;
   font-family: var(--tl-font-title);
   font-size: 1.04rem;
@@ -2532,4 +2532,95 @@
 
 .esquina-report td {
   font-weight: 800;
+}
+
+.esquina-visitor-map {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #d9c6a9;
+  border-radius: 10px;
+  background: #866246;
+}
+
+.esquina-visitor-map img {
+  display: block;
+  width: 100%;
+  height: clamp(125px, 24vw, 235px);
+  object-fit: cover;
+  object-position: center 62%;
+}
+
+.esquina-visitor-pins {
+  position: absolute;
+  inset: auto 0.3rem 11%;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+
+.esquina-visitor-pin {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.12rem;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  border: 0;
+  border-radius: 7px;
+  color: #263b30;
+  background: transparent;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.esquina-visitor-token,
+.esquina-visitor-name {
+  border: 1px solid #263b30;
+  background: #fff8e8;
+  box-shadow: 0 2px 4px #321e178a;
+}
+
+.esquina-visitor-token {
+  display: grid;
+  place-items: center;
+  width: clamp(27px, 5vw, 44px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.esquina-visitor-name {
+  max-width: 100%;
+  padding-inline: 0.28rem;
+  border-radius: 5px;
+  font-size: 0.83rem;
+}
+
+.esquina-visitor-pin:is(.is-served, [aria-pressed="true"]) .esquina-visitor-token,
+.esquina-visitor-pin[aria-pressed="true"] .esquina-visitor-name {
+  color: #fff8e8;
+  background: #183b30;
+  border-color: #fff8e8;
+}
+
+.esquina-visitor-pin:focus-visible {
+  outline: 3px solid #fff8e8;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 6px #263b30;
+}
+
+.esquina-map-hint {
+  color: #244e3b;
+  font-size: 0.95rem;
+}
+
+.esquina-customers li {
+  scroll-margin-top: 1rem;
+}
+
+.esquina-customers li.esquina-selected {
+  outline: 2px solid #315943;
+  outline-offset: -2px;
 }
