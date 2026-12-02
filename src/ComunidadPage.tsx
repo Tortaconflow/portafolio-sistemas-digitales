@@ -1,266 +1,337 @@
-import { COMMUNITY_PAGE, COMMUNITY_ROUTES, guidesForRoute } from "./comunidad.ts";
+import { useEffect, useState } from "react";
+import { COMMUNITY_PAGE, COMMUNITY_ROUTES, guidesForRoute, type CommunityRouteId } from "./comunidad.ts";
+import { COMMUNITY_MISSIONS } from "./comunidad-misiones.ts";
 import {
-  ACCOUNT_LABELS,
   COMMUNITY_INSTITUTIONS,
+  COMMUNITY_RESOURCES,
   LANGUAGE_LABELS,
   LEVEL_LABELS,
   formatCheckedOn,
   publicPendingResources,
-  verifiedResourcesForRoute,
   type VerifiedCommunityResource,
 } from "./comunidad-recursos.ts";
+import { HeroEditorialIllustration, RouteIllustration } from "./ComunidadIllustrations.tsx";
+import {
+  ComunidadMission,
+  loadAprendeProgress,
+  type AprendeProgressMap,
+} from "./ComunidadMission.tsx";
 import { SiteFooter, SiteHeader } from "./KnowledgePage.tsx";
 
-/** Recurso externo ya verificado. El enlace sale en otra pestaña, sin referrer ni acceso a esta página. */
-function ResourceCard({ resource }: { resource: VerifiedCommunityResource }) {
+const ROUTE_BENEFITS: Record<CommunityRouteId, { headline: string; benefit: string }> = {
+  "empezar-a-vender": {
+    headline: "Consigue tus primeros clientes",
+    benefit: "Convierte los «me gusta» y mensajes sueltos en pedidos claros con precio, entrega y seguimiento.",
+  },
+  "organizar-mi-negocio": {
+    headline: "Organiza tu negocio",
+    benefit: "Mide cuánto tiempo te quitan las tareas repetitivas antes de gastar en software o automatizaciones.",
+  },
+  "mejorar-mi-presencia-digital": {
+    headline: "Haz visible tu marca",
+    benefit: "Asegura que quien te busque en Google o redes encuentre tu horario, ubicación y contacto al instante.",
+  },
+};
+
+function getCertificateBadge(resource: VerifiedCommunityResource): {
+  label: string;
+  tone: "free-cert" | "paid-cert";
+} {
+  const paid = (resource.free.paidExtras || "").toLowerCase();
+  const cond = resource.free.conditions.toLowerCase();
+  if (paid.includes("certificado") || paid.includes("examen") || paid.includes("cuesta")) {
+    return { label: "Curso gratis · Certificado de pago", tone: "paid-cert" };
+  }
+  if (cond.includes("certificado")) {
+    return { label: "Gratis con certificado", tone: "free-cert" };
+  }
+  return { label: "Acceso gratuito verificado", tone: "free-cert" };
+}
+
+function EditorialCourseCard({ resource }: { resource: VerifiedCommunityResource }) {
   const institution = COMMUNITY_INSTITUTIONS[resource.institutionId].name;
+  const certBadge = getCertificateBadge(resource);
+
   return (
-    <article className="community-resource" data-community-resource={resource.id}>
-      <p className="mono">
-        {institution} · {resource.topic}
-      </p>
-      <h4>{resource.title}</h4>
-      <dl>
+    <article
+      className="aprende-course-card"
+      id={`curso-${resource.id}`}
+      data-community-resource={resource.id}
+    >
+      <div className="aprende-course-top">
+        <span className="aprende-course-inst">{institution}</span>
+        <span className={`aprende-cert-badge aprende-cert-badge--${certBadge.tone}`}>
+          {certBadge.label}
+        </span>
+      </div>
+
+      <h3 className="aprende-course-title">{resource.title}</h3>
+      <p className="aprende-course-skill">{resource.learn}</p>
+
+      <dl className="aprende-course-meta">
         <div>
-          <dt>Qué aprenderás en este recurso</dt>
-          <dd>{resource.learn}</dd>
+          <dt>Duración</dt>
+          <dd>{resource.duration || "A tu ritmo"}</dd>
         </div>
         <div>
-          <dt>Nivel recomendado</dt>
-          <dd>
-            {LEVEL_LABELS[resource.level]}
-            {resource.levelSource === "editorial"
-              ? `. Es una clasificación editorial de CÍDIKS, no un nivel declarado por ${institution}.`
-              : ""}
-          </dd>
-        </div>
-        {resource.duration && (
-          <div>
-            <dt>Duración</dt>
-            <dd>{resource.duration}</dd>
-          </div>
-        )}
-        <div>
-          <dt>Idioma disponible</dt>
-          <dd>{resource.languages.map((language) => LANGUAGE_LABELS[language]).join(", ")}</dd>
+          <dt>Idioma</dt>
+          <dd>{resource.languages.map((l) => LANGUAGE_LABELS[l]).join(", ")}</dd>
         </div>
         <div>
-          <dt>Gratuidad</dt>
-          <dd>
-            {resource.free.conditions}
-            {resource.free.paidExtras ? ` ${resource.free.paidExtras}` : ""}
-          </dd>
+          <dt>Nivel</dt>
+          <dd>{LEVEL_LABELS[resource.level]}</dd>
         </div>
         <div>
-          <dt>Cuenta</dt>
-          <dd>{ACCOUNT_LABELS[resource.free.account]}</dd>
+          <dt>Costo</dt>
+          <dd>{resource.free.conditions}</dd>
         </div>
-        <div>
-          <dt>Actividad después del curso</dt>
-          <dd>{resource.activity}</dd>
-        </div>
-        <div>
-          <dt>Verificación</dt>
-          <dd>
-            Revisado el{" "}
+      </dl>
+
+      {resource.free.paidExtras && (
+        <p className="aprende-course-cert-note">
+          <strong>Certificado:</strong> {resource.free.paidExtras}
+        </p>
+      )}
+
+      <div className="aprende-course-actions">
+        <a
+          className="aprende-btn-primary"
+          href={resource.url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Ir al sitio oficial <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <details className="aprende-course-details">
+        <summary>Ver actividad práctica y verificación</summary>
+        <div className="aprende-course-details-body">
+          <p>
+            <strong>Actividad después del curso:</strong> {resource.activity}
+          </p>
+          <p>
+            <strong>Verificación:</strong> Revisado el{" "}
             <time dateTime={resource.verification.checkedOn}>
               {formatCheckedOn(resource.verification.checkedOn)}
             </time>
             . {resource.verification.method}
-          </dd>
+          </p>
         </div>
-      </dl>
-      <a className="inline-link" href={resource.url} target="_blank" rel="noopener noreferrer">
-        Abrir en {institution} (pestaña nueva) <span aria-hidden="true">↗</span>
-      </a>
+      </details>
     </article>
   );
 }
 
-/**
- * /comunidad/: HTML estático generado en el build. No necesita JavaScript,
- * cuentas ni datos del visitante; todo es enlace y texto.
- */
 export function ComunidadPage() {
+  const [activeMissionId, setActiveMissionId] = useState(COMMUNITY_MISSIONS[0].id);
+  const [expandedRouteId, setExpandedRouteId] = useState<CommunityRouteId | null>(null);
+  const [progressMap, setProgressMap] = useState<AprendeProgressMap>({});
+
+  useEffect(() => {
+    setProgressMap(loadAprendeProgress());
+  }, []);
+
+  const activeMission =
+    COMMUNITY_MISSIONS.find((m) => m.id === activeMissionId) || COMMUNITY_MISSIONS[0];
+
+  const resumeEntry = Object.entries(progressMap).find(
+    ([, p]) => p && !p.completed && p.step >= 1,
+  );
+  const resumeMission = resumeEntry
+    ? COMMUNITY_MISSIONS.find((m) => m.id === resumeEntry[0])
+    : undefined;
+
+  const pendingResources = publicPendingResources();
+
   return (
     <>
       <SiteHeader />
-      <main id="main" className="container editorial-main community">
-        <nav aria-label="Ruta de navegación" className="editorial-breadcrumb">
-          <a href="/">Inicio</a>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{COMMUNITY_PAGE.name}</span>
-        </nav>
-        <header className="editorial-index-heading">
-          <p className="eyebrow">{COMMUNITY_PAGE.name}</p>
-          <h1>Aprende a mejorar tu negocio, un paso a la vez.</h1>
-          <p className="editorial-deck">
-            Tres rutas gratuitas para emprendedores. Cada una reúne guías que ya
-            puedes leer, una actividad que haces tú y una forma de comprobar lo
-            que aprendiste. En esta página no necesitas registrarte ni dejar tus datos.
-          </p>
-        </header>
-        <nav className="editorial-categories" aria-label="Rutas de aprendizaje">
-          {COMMUNITY_ROUTES.map((route, index) => (
-            <a key={route.id} href={`#${route.id}`}>
-              {index + 1}. {route.title}
-            </a>
-          ))}
-        </nav>
-        <section className="community-how" aria-labelledby="como-funciona">
-          <h2 id="como-funciona">Cómo usar cada ruta</h2>
-          <ol>
-            <li>
-              <strong>Lee</strong> las guías en el orden sugerido. Cada una
-              dura unos minutos.
-            </li>
-            <li>
-              <strong>Haz</strong> la actividad con tu propio negocio. Solo
-              necesitas papel o una hoja de cálculo.
-            </li>
-            <li>
-              <strong>Comprueba</strong> lo aprendido con el criterio de la
-              ruta, de preferencia con otra persona.
-            </li>
-          </ol>
-        </section>
-        {COMMUNITY_ROUTES.map((route, index) => {
-          const titleId = `${route.id}-titulo`;
-          const resources = verifiedResourcesForRoute(route.id);
-          return (
-            <section
-              key={route.id}
-              id={route.id}
-              className="community-route"
-              aria-labelledby={titleId}
-              data-community-route={route.id}
-            >
-              <p className="eyebrow">
-                Ruta {index + 1} de {COMMUNITY_ROUTES.length}
+      <main id="main" className="aprende-main">
+        {/* HERO EDITORIAL */}
+        <section className="aprende-hero" aria-labelledby="aprende-hero-title">
+          <div className="container aprende-hero-grid">
+            <div className="aprende-hero-copy">
+              <div className="aprende-trust-row">
+                <span className="aprende-pill aprende-pill--success">100% Gratuito</span>
+                <span className="aprende-pill aprende-pill--neutral">Sin registro obligatorio</span>
+              </div>
+              <h1 id="aprende-hero-title">Tu próxima gran idea empieza aquí.</h1>
+              <p className="aprende-hero-deck">
+                Desarrolla habilidades reales para emprender, transformar tu negocio y construir tu futuro profesional.
               </p>
-              <h2 id={titleId}>{route.title}</h2>
-              <dl className="community-facts">
-                <div>
-                  <dt>Para quién es</dt>
-                  <dd>{route.audience}</dd>
-                </div>
-                <div>
-                  <dt>Qué aprenderás</dt>
-                  <dd>{route.learningGoal}</dd>
-                </div>
-              </dl>
-              <h3>1. Lee estas guías</h3>
-              <ol className="community-guides">
-                {guidesForRoute(route).map((guide, guideIndex) => (
-                  <li key={guide.slug}>
-                    <a href={`/conocimiento/${guide.slug}/`}>
-                      <span className="mono">
-                        Guía {guideIndex + 1} · {guide.category} · {guide.readTime}
-                      </span>
-                      <h4>{guide.title}</h4>
-                      <p>{guide.tagline}</p>
-                      <span className="inline-link">
-                        Leer guía <span aria-hidden="true">↗</span>
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ol>
-              <div className="community-activity">
-                <h3>2. Haz esta actividad: {route.activity.title}</h3>
-                <p className="mono community-time">
-                  Tiempo estimado: {route.activity.duration}
-                </p>
-                <ol>
-                  {route.activity.steps.map((step) => (
-                    <li key={step}>{step}</li>
-                  ))}
-                </ol>
-                <p>
-                  <strong>Lo que conservas:</strong> {route.activity.evidence}
-                </p>
+              <div className="aprende-hero-ctas">
+                <a href="#mision-activa" className="aprende-btn-primary aprende-btn-lg">
+                  Comenzar a aprender
+                </a>
+                <a href="#cursos-certificaciones" className="aprende-btn-secondary aprende-btn-lg">
+                  Explorar cursos gratuitos
+                </a>
               </div>
-              <div className="community-check">
-                <h3>3. Comprueba que aprendiste</h3>
-                <p>{route.learningCriterion}</p>
+            </div>
+            <div className="aprende-hero-art">
+              <HeroEditorialIllustration />
+            </div>
+          </div>
+        </section>
+
+        {/* CONTINUIDAD DEL APRENDIZAJE */}
+        {resumeMission && resumeEntry && (
+          <section className="container aprende-resume-wrap" aria-label="Continuar aprendizaje">
+            <div className="aprende-resume-banner">
+              <div>
+                <span className="aprende-mono-label">Continúa donde lo dejaste</span>
+                <strong>{resumeMission.title}</strong>
+                <span> · Momento {resumeEntry[1].step} de 5</span>
               </div>
-              {resources.length > 0 && (
-                <section className="community-resources" aria-labelledby={`${route.id}-recursos`}>
-                  <h3 id={`${route.id}-recursos`}>Para profundizar: cursos gratuitos de otras instituciones</h3>
-                  <p>
-                    Son recursos de terceros que ya revisamos. Su contenido y condiciones los
-                    define cada institución y pueden cambiar. Algunos piden una cuenta o iniciar
-                    sesión en su plataforma; lo indicamos en cada uno.
-                  </p>
-                  <ul className="community-resource-list">
-                    {resources.map((resource) => (
-                      <li key={resource.id}>
-                        <ResourceCard resource={resource} />
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-            </section>
-          );
-        })}
-        {publicPendingResources().length > 0 && (
-          <section className="community-pending" aria-labelledby="recursos-pendientes">
-            <h2 id="recursos-pendientes">Recursos en verificación</h2>
-            <p>
-              Son cursos de otras instituciones que estamos revisando. Mientras falten datos por
-              confirmar, no los recomendamos ni los enlazamos.
-            </p>
-            <dl className="community-facts">
-              {publicPendingResources().map((resource) => (
-                <div key={resource.id}>
-                  <dt>{COMMUNITY_INSTITUTIONS[resource.institutionId].name}</dt>
-                  <dd>
-                    Ruta prevista:{" "}
-                    {COMMUNITY_ROUTES.find((route) => route.id === resource.routeId)?.title}. Tema:{" "}
-                    {resource.topic}. En revisión: todavía no lo recomendamos.
-                  </dd>
-                </div>
-              ))}
-            </dl>
+              <a
+                href="#mision-activa"
+                className="aprende-btn-primary"
+                onClick={() => setActiveMissionId(resumeMission.id)}
+              >
+                Retomar misión
+              </a>
+            </div>
           </section>
         )}
-        <section className="community-next" aria-labelledby="despues">
-          <h2 id="despues">Después de una ruta</h2>
-          <p>
-            Puedes repetir la actividad con otro producto o servicio, o seguir
-            con otra ruta. Si prefieres que alguien revise tu caso contigo, la
-            conversación es opcional y no necesitas haber terminado nada.
-          </p>
-          <p>
-            <a className="button" href="/#contacto">
-              Cuéntame qué quieres resolver <span aria-hidden="true">↗</span>
-            </a>
-          </p>
-          <ul className="community-links">
-            <li>
-              <a className="inline-link" href="/conocimiento/">
-                Ver todas las guías
-              </a>
-            </li>
-            <li>
-              <a className="inline-link" href="/asesor-ia/">
-                Preparar un brief con el Asesor CÍDIKS
-              </a>
-            </li>
-          </ul>
+
+        {/* MISIÓN DESTACADA E INTERACTIVA (5 MOMENTOS) */}
+        <section id="mision-activa" className="container aprende-section" aria-labelledby="misiones-heading">
+          <div className="aprende-section-head">
+            <p className="eyebrow">Aprender haciendo</p>
+            <h2 id="misiones-heading">Misiones prácticas de negocio</h2>
+            <p className="aprende-section-sub">
+              Observa una situación real, toma una decisión, compara consecuencias y aplica lo aprendido a tu proyecto.
+            </p>
+          </div>
+
+          <div className="aprende-mission-tabs" role="tablist" aria-label="Elegir misión">
+            {COMMUNITY_MISSIONS.map((m) => {
+              const isSelected = m.id === activeMission.id;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  className={`aprende-tab-btn ${isSelected ? "is-active" : ""}`}
+                  onClick={() => setActiveMissionId(m.id)}
+                >
+                  {m.title}
+                </button>
+              );
+            })}
+          </div>
+
+          <ComunidadMission
+            mission={activeMission}
+            onProgressChange={(map) => setProgressMap({ ...map })}
+          />
         </section>
-        <section className="community-scope" aria-labelledby="alcance">
-          <h2 id="alcance">Alcance de esta página</h2>
-          <p>
-            Las rutas, actividades y criterios son una propuesta editorial de
-            CÍDIKS. No son resultados de clientes, una certificación ni una
-            garantía de ventas. Cuando una guía se apoya en fuentes externas,
-            las enlaza al final. Los cursos de otras instituciones son de
-            terceros: su contenido, disponibilidad, idioma y condiciones pueden
-            cambiar, así que revisa la fecha de verificación y confirma las
-            condiciones en su página oficial.
-          </p>
+
+        {/* RUTAS POR OBJETIVOS */}
+        <section id="rutas-aprendizaje" className="container aprende-section" aria-labelledby="rutas-heading">
+          <div className="aprende-section-head">
+            <p className="eyebrow">Rutas por objetivo</p>
+            <h2 id="rutas-heading">Elige qué quieres lograr hoy</h2>
+            <p className="aprende-section-sub">
+              Cada ruta reúne guías breves, una actividad práctica y un criterio claro para comprobar tu avance.
+            </p>
+          </div>
+
+          <div className="aprende-routes-grid">
+            {COMMUNITY_ROUTES.map((route) => {
+              const info = ROUTE_BENEFITS[route.id];
+              const isExpanded = expandedRouteId === route.id;
+              const guides = guidesForRoute(route);
+
+              return (
+                <article key={route.id} id={route.id} className="aprende-route-card">
+                  <div className="aprende-route-top">
+                    <RouteIllustration routeId={route.id} />
+                    <div>
+                      <span className="aprende-mono-label">{route.title}</span>
+                      <h3>{info.headline}</h3>
+                    </div>
+                  </div>
+                  <p className="aprende-route-benefit">{info.benefit}</p>
+
+                  <div className="aprende-route-actions">
+                    <button
+                      type="button"
+                      className="aprende-btn-secondary"
+                      aria-expanded={isExpanded}
+                      onClick={() => setExpandedRouteId(isExpanded ? null : route.id)}
+                    >
+                      {isExpanded ? "Ocultar temario" : "Ver habilidades y guías"}
+                    </button>
+                  </div>
+
+                  {isExpanded && (
+                    <div className="aprende-route-drawer">
+                      <p className="aprende-route-goal">
+                        <strong>Qué lograrás:</strong> {route.learningGoal}
+                      </p>
+                      <p className="aprende-mono-label">Guías recomendadas ({guides.length})</p>
+                      <ul className="aprende-guide-list">
+                        {guides.map((g) => (
+                          <li key={g.slug}>
+                            <a href={`/conocimiento/${g.slug}/`}>
+                              <strong>{g.title}</strong>
+                              <span>{g.readTime}</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="aprende-route-activity">
+                        <strong>Actividad: {route.activity.title}</strong> ({route.activity.duration})
+                        <p>{route.learningCriterion}</p>
+                      </div>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* CURSOS GRATUITOS Y CERTIFICACIONES */}
+        <section
+          id="cursos-certificaciones"
+          className="container aprende-section"
+          aria-labelledby="cursos-heading"
+        >
+          <div className="aprende-section-head">
+            <p className="eyebrow">Oportunidades verificadas</p>
+            <h2 id="cursos-heading">Cursos gratuitos y certificaciones</h2>
+            <p className="aprende-section-sub">
+              Recursos externos verificados por CÍDIKS. Distinguimos claramente entre acceso gratuito y costo de certificado.
+            </p>
+          </div>
+
+          <div className="aprende-courses-grid">
+            {COMMUNITY_RESOURCES.filter(
+              (r): r is VerifiedCommunityResource => r.status === "verified",
+            ).map((resource) => (
+              <EditorialCourseCard key={resource.id} resource={resource} />
+            ))}
+          </div>
+
+          {pendingResources.length > 0 && (
+            <details className="aprende-pending-box">
+              <summary>
+                Recursos en revisión editorial ({pendingResources.length} pendientes de verificación)
+              </summary>
+              <ul className="aprende-pending-list">
+                {pendingResources.map((item) => (
+                  <li key={item.id}>
+                    <strong>{COMMUNITY_INSTITUTIONS[item.institutionId].name}</strong> · {item.topic}{" "}
+                    <span className="aprende-pill aprende-pill--lavender">Pendiente de verificación</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </section>
       </main>
       <SiteFooter />
