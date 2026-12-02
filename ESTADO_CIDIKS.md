@@ -6,7 +6,11 @@ Actualizar al cerrar cada tarea importante. Sin secretos ni datos personales. Pl
 
 **Fase 1 (MVP `/comunidad/`) aceptada por el propietario hasta el commit local `cb09ae8`. Fase 1b, prepublicación y piloto, en curso.** Por ahora no se implementan funcionalidades ni se buscan más cursos. Prioridad: respaldo seguro del trabajo y piloto educativo. Nada publicado.
 
-## Última tarea: CÍDIKS Aprende v1 (rama `claude/focused-dijkstra-ntm4pb`, sin merge ni despliegue)
+## Última tarea: CÍDIKS Aprende 2.0, laboratorio (rama experimental `claude/aprende-2-laboratorio`, sin merge ni despliegue)
+
+Versión B de la misión «Descubre qué necesita alguien para comprarte» en `/comunidad/laboratorio/likes-no-son-ventas/`, con un sistema de bloques reutilizable (`src/laboratorio/`): escena, decisión con consecuencias, recorrido de compra con predicción, comparador, reto con constructor y habilidad por niveles. La versión A sigue como control. B no se indexa ni se enlaza desde el sitio. Las guías ganan resumen, índice y enlace a su misión; los cursos, etiquetas de certificado más claras y requisito de inscripción visible. Pruebas: 91 de 91 unitarias y 140 de 140 en Playwright. Informe, capturas A/B y protocolo con universitarios: [`docs/aprende-v2/README.md`](docs/aprende-v2/README.md). Pendiente: probar en un iPhone real, revisar los textos de B y hacer las sesiones con personas.
+
+## Tarea anterior: CÍDIKS Aprende v1 (rama `claude/focused-dijkstra-ntm4pb`, sin merge ni despliegue)
 
 `/comunidad/` dejó de ser una página única de 16 270 px en móvil y ahora es una experiencia por intención: inicio de Aprende, tres páginas de ruta, diez misiones interactivas (una por guía: pregunta → idea → decisión con retroalimentación → aplicación → profundizar), un catálogo de cursos con el estado del certificado explícito (los cuatro quedan «por verificar»), avance local sin cuentas y modo sin conexión con alcance `/comunidad/`. Todo el contenido funciona sin JavaScript. Informe completo, fuentes, capturas y propuesta de validación: [`docs/aprende-v1/README.md`](docs/aprende-v1/README.md). Pruebas: build, `check:*`, 81 de 81 unitarias y 118 de 118 en Playwright. Pendiente: revisión humana de las misiones, verificación oficial de los certificados y piloto con personas.
 

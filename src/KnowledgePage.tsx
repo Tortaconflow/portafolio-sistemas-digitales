@@ -62,7 +62,30 @@ export function SiteFooter() {
     </footer>
   );
 }
-export function KnowledgePage({ article }: { article?: EducationArticle }) {
+/** Primera oración de un texto, para el resumen visual de la guía. */
+function firstSentence(text: string): string {
+  const match = text.match(/^.+?[.!?](?=\s|$)/);
+  return (match ? match[0] : text).trim();
+}
+
+/** Conexión de una guía con su misión práctica (la calcula el build; no importa datos de Comunidad). */
+export interface GuidePractice {
+  missionHref: string;
+  missionLabel: string;
+  minutes: number;
+  labHref?: string;
+}
+
+const GUIDE_SECTIONS = [
+  ["de-que-se-trata", "De qué se trata"],
+  ["por-que-importa", "Por qué importa"],
+  ["ejemplo", "Un ejemplo"],
+  ["que-revisar", "Qué revisar hoy"],
+  ["errores", "Errores comunes"],
+  ["recurso", "Un recurso"],
+] as const;
+
+export function KnowledgePage({ article, practice }: { article?: EducationArticle; practice?: GuidePractice }) {
   const categories = [...new Set(EDUCATION_ARTICLES.map((a) => a.category))];
   const related = EDUCATION_ARTICLES.filter((a) => a.id !== article?.id).slice(
     0,
@@ -99,20 +122,62 @@ export function KnowledgePage({ article }: { article?: EducationArticle }) {
               <p className="editorial-deck">{article.tagline}</p>
               <p className="small muted">Por Reily Castro · CÍDIKS</p>
             </header>
+            <aside className="guide-summary" aria-labelledby="guide-summary-title">
+              <h2 id="guide-summary-title">En 30 segundos</h2>
+              <dl>
+                <div>
+                  <dt>La idea</dt>
+                  <dd>{firstSentence(article.concept)}</dd>
+                </div>
+                <div>
+                  <dt>Por qué importa</dt>
+                  <dd>{firstSentence(article.whyItMatters)}</dd>
+                </div>
+                <div>
+                  <dt>Tu primer paso</dt>
+                  <dd>{firstSentence(article.suggestedStep)}</dd>
+                </div>
+              </dl>
+              {practice && (
+                <p className="guide-practice">
+                  <a href={practice.labHref ?? practice.missionHref} data-guide-practice>
+                    Practícalo antes de leer: {practice.missionLabel} ({practice.minutes} min)
+                  </a>
+                </p>
+              )}
+            </aside>
+            <nav className="guide-toc" aria-label="En esta guía">
+              <p>En esta guía</p>
+              <ol>
+                {GUIDE_SECTIONS.map(([id, label]) => (
+                  <li key={id}>
+                    <a href={`#${id}`}>{label}</a>
+                  </li>
+                ))}
+                {article.mobileGuide && (
+                  <li>
+                    <a href="#mobile-guide-title">Desde tu celular</a>
+                  </li>
+                )}
+                <li>
+                  <a href="#fuentes">Fuentes</a>
+                </li>
+              </ol>
+            </nav>
             <div className="editorial-body">
-              <section>
+              <section id="de-que-se-trata">
                 <h2>De qué se trata</h2>
                 <p>{article.concept}</p>
               </section>
-              <section>
+              <section id="por-que-importa">
                 <h2>Por qué importa</h2>
                 <p>{article.whyItMatters}</p>
               </section>
-              <section className="editorial-example">
+              <section id="ejemplo" className="editorial-example">
                 <h2>Un ejemplo para entenderlo</h2>
                 <p>{article.practicalExample}</p>
               </section>
-              <section>
+              <section id="que-revisar">
                 <h2>Qué puedes revisar hoy</h2>
                 <ul className="checklist">
                   {article.whatToCheck.map((item) => (
@@ -120,7 +185,7 @@ export function KnowledgePage({ article }: { article?: EducationArticle }) {
                   ))}
                 </ul>
               </section>
-              <section>
+              <section id="errores">
                 <h2>Errores que conviene evitar</h2>
                 <ul>
                   {article.frequentMistakes.map((item) => (
@@ -128,7 +193,7 @@ export function KnowledgePage({ article }: { article?: EducationArticle }) {
                   ))}
                 </ul>
               </section>
-              <section>
+              <section id="recurso">
                 <h2>Un recurso para empezar</h2>
                 <h3>{article.toolOrResource.name}</h3>
                 <p>{article.toolOrResource.description}</p>
@@ -195,7 +260,7 @@ export function KnowledgePage({ article }: { article?: EducationArticle }) {
                   Revisar este tema con Reily <span aria-hidden="true">↗</span>
                 </a>
               </section>
-              <section className="editorial-sources">
+              <section id="fuentes" className="editorial-sources">
                 <h2>Fuentes y alcance</h2>
                 {article.sources.length ? (
                   <>

@@ -13,6 +13,8 @@ interface MissionRecord {
   title?: string;
   skill?: string;
   question?: string;
+  /** Nivel de la habilidad (laboratorio): explorada, practicada o aplicada (autodeclarada). */
+  level?: "explorada" | "practicada" | "aplicada";
 }
 interface SavedCourse {
   id: string;
@@ -175,6 +177,12 @@ function renderProgress(): void {
           a.href = missionHref(id);
           a.textContent = m.skill || m.title || id;
           li.append(a);
+          if (m.level) {
+            const tag = document.createElement("span");
+            tag.className = "ap-level";
+            tag.textContent = m.level === "aplicada" ? "Aplicada" : m.level === "practicada" ? "Practicada" : "Explorada";
+            li.append(tag);
+          }
           return li;
         })
       : [Object.assign(document.createElement("li"), { textContent: "Todavía ninguna misión terminada." })]),

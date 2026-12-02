@@ -54,22 +54,22 @@ export interface ResourceCertificate {
 
 export const CERTIFICATE_LABELS: Record<CertificateStatus, { short: string; long: string; rank: number }> = {
   "certificado-gratuito": {
-    short: "Curso y certificado gratis",
+    short: "Certificado gratuito confirmado",
     long: "El curso y su certificado son gratuitos, según la página oficial.",
     rank: 0,
   },
   "certificado-de-pago": {
-    short: "Curso gratis, certificado de pago",
+    short: "Certificado de pago",
     long: "El curso es gratuito, pero el certificado o su examen tienen costo.",
     rank: 1,
   },
   "sin-certificado": {
-    short: "Curso gratis, sin certificado",
+    short: "Sin certificado",
     long: "El curso es gratuito y no otorga certificado.",
     rank: 2,
   },
   "por-verificar": {
-    short: "Certificado por verificar",
+    short: "Certificado pendiente de verificar",
     long: "Todavía no confirmamos en la página oficial si otorga certificado ni cuánto cuesta. Revísalo ahí antes de inscribirte.",
     rank: 3,
   },

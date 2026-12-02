@@ -17,6 +17,10 @@ import {
   missionPath,
   routePath,
 } from "./src/comunidad-misiones.ts";
+import { LabIndexPage, LabMissionPage } from "./src/laboratorio/LabMission.tsx";
+import { LAB_INDEX_PATH, labMissionIssues, labPath } from "./src/laboratorio/bloques.ts";
+import { LAB_MISSIONS } from "./src/laboratorio/mision-likes.ts";
+import { verifiedResources } from "./src/comunidad-recursos.ts";
 import {
   COMMUNITY_PAGE,
   COMMUNITY_ROUTES,
@@ -194,6 +198,17 @@ export default defineConfig({
           })),
         ];
         const lastmod = "2026-10-04";
+        // Cada guía invita a practicar en su misión. Mientras dura el experimento A/B, enlaza a la
+        // versión pública (A); la versión del laboratorio (B) no se enlaza desde el sitio.
+        const practiceFor = (slug?: string) => {
+          const mission = COMMUNITY_MISSIONS.find((m) => m.guideSlug === slug);
+          if (!mission) return undefined;
+          return {
+            missionHref: missionPath(mission),
+            missionLabel: `misión ${missionNumber(mission)}, «${mission.title}»`,
+            minutes: mission.minutes,
+          };
+        };
         for (const page of pages) {
           const title = page.article
             ? `${page.article.title} | CÍDIKS`
@@ -293,7 +308,7 @@ export default defineConfig({
           this.emitFile({
             type: "asset",
             fileName: page.path.slice(1) + "index.html",
-            source: `<!doctype html><html lang="es-MX"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#244C3B"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><meta name="robots" content="${ready ? "index, follow" : "noindex, nofollow"}"><link rel="canonical" href="${escapeHtml(url)}"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="48x48" href="/brand/favicon/favicon-48.png"><link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon/favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="/brand/favicon/apple-touch-icon.png"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:url" content="${escapeHtml(url)}"><meta property="og:type" content="${page.article ? "article" : "website"}"><meta property="og:locale" content="es_MX"><meta property="og:image" content="${escapeHtml(domain + content.seo.image)}"><meta name="twitter:card" content="summary_large_image">${cssFiles.map((css) => `<link rel="stylesheet" href="/${css.fileName}">`).join("")}<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-LEJB4DR0KC"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-LEJB4DR0KC');</script><script type="module" src="/${editorialScript.fileName}"></script></head><body class="knowledge-page">${renderToStaticMarkup(createElement(KnowledgePage, { article: page.article }))}</body></html>`,
+            source: `<!doctype html><html lang="es-MX"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#244C3B"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><meta name="robots" content="${ready ? "index, follow" : "noindex, nofollow"}"><link rel="canonical" href="${escapeHtml(url)}"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="48x48" href="/brand/favicon/favicon-48.png"><link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon/favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="/brand/favicon/apple-touch-icon.png"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:url" content="${escapeHtml(url)}"><meta property="og:type" content="${page.article ? "article" : "website"}"><meta property="og:locale" content="es_MX"><meta property="og:image" content="${escapeHtml(domain + content.seo.image)}"><meta name="twitter:card" content="summary_large_image">${cssFiles.map((css) => `<link rel="stylesheet" href="/${css.fileName}">`).join("")}<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-LEJB4DR0KC"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-LEJB4DR0KC');</script><script type="module" src="/${editorialScript.fileName}"></script></head><body class="knowledge-page">${renderToStaticMarkup(createElement(KnowledgePage, { article: page.article, practice: practiceFor(page.article?.slug) }))}</body></html>`,
           });
         }
         const advisorUrl = domain + content.advisor.path;
@@ -314,6 +329,13 @@ export default defineConfig({
           ...communityRouteIssues(),
           ...communityResourceIssues(),
           ...communityMissionIssues(),
+          ...LAB_MISSIONS.flatMap((mission) =>
+            labMissionIssues(mission, {
+              missions: COMMUNITY_MISSIONS.map((m) => m.id),
+              guides: EDUCATION_ARTICLES.map((a) => a.slug),
+              courses: verifiedResources().map((r) => r.id),
+            }),
+          ),
         ];
         if (communityIssues.length)
           throw new Error(`Comunidad: ${communityIssues.join("; ")}`);
@@ -326,6 +348,8 @@ export default defineConfig({
           description: string;
           node: ReturnType<typeof createElement>;
           schema: Record<string, unknown>;
+          /** Versión B del laboratorio: no se indexa ni entra al sitemap mientras dura el experimento. */
+          experimental?: boolean;
         }[] = [
           {
             path: COMMUNITY_PAGE.path,
@@ -397,6 +421,30 @@ export default defineConfig({
               inLanguage: "es-MX",
             },
           },
+          {
+            path: LAB_INDEX_PATH,
+            title: "Laboratorio de aprendizaje (experimental) | CÍDIKS Comunidad",
+            description: "Versión experimental de las misiones de CÍDIKS Aprende, en prueba con personas reales.",
+            node: createElement(LabIndexPage, { missions: LAB_MISSIONS }),
+            schema: { "@type": "WebPage", name: "Laboratorio de aprendizaje", url: domain + LAB_INDEX_PATH, inLanguage: "es-MX" },
+            experimental: true,
+          },
+          ...LAB_MISSIONS.map((mission) => ({
+            path: labPath(mission),
+            title: `${mission.title} · Laboratorio | CÍDIKS Comunidad`,
+            description: "Misión experimental: escena, decisión con consecuencias, recorrido de compra, comparación y reto práctico.",
+            node: createElement(LabMissionPage, { mission }),
+            schema: {
+              "@type": "LearningResource",
+              name: mission.title,
+              url: domain + labPath(mission),
+              inLanguage: "es-MX",
+              isAccessibleForFree: true,
+              learningResourceType: "Interactive simulation",
+              timeRequired: `PT${mission.minutes}M`,
+            },
+            experimental: true,
+          })),
         ];
         for (const page of communityPages) {
           const url = domain + page.path;
@@ -411,7 +459,7 @@ export default defineConfig({
           this.emitFile({
             type: "asset",
             fileName: page.path.slice(1) + "index.html",
-            source: `<!doctype html><html lang="es-MX"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#244C3B"><title>${escapeHtml(page.title)}</title><meta name="description" content="${escapeHtml(page.description)}"><meta name="robots" content="${ready ? "index, follow" : "noindex, nofollow"}"><link rel="canonical" href="${escapeHtml(url)}"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="48x48" href="/brand/favicon/favicon-48.png"><link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon/favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="/brand/favicon/apple-touch-icon.png"><meta property="og:title" content="${escapeHtml(page.title)}"><meta property="og:description" content="${escapeHtml(page.description)}"><meta property="og:url" content="${escapeHtml(url)}"><meta property="og:type" content="website"><meta property="og:locale" content="es_MX"><meta property="og:image" content="${escapeHtml(domain + content.seo.image)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escapeHtml(page.title)}"><meta name="twitter:description" content="${escapeHtml(page.description)}"><meta name="twitter:image" content="${escapeHtml(domain + content.seo.image)}">${[...cssFiles, ...communityStyles].map((css) => `<link rel="stylesheet" href="/${css.fileName}">`).join("")}<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script><script type="module" src="/${communityScript.fileName}"></script></head><body class="knowledge-page community-page">${renderToStaticMarkup(page.node)}</body></html>`,
+            source: `<!doctype html><html lang="es-MX"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#244C3B"><title>${escapeHtml(page.title)}</title><meta name="description" content="${escapeHtml(page.description)}"><meta name="robots" content="${ready && !page.experimental ? "index, follow" : "noindex, nofollow"}"><link rel="canonical" href="${escapeHtml(url)}"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="48x48" href="/brand/favicon/favicon-48.png"><link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon/favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="/brand/favicon/apple-touch-icon.png"><meta property="og:title" content="${escapeHtml(page.title)}"><meta property="og:description" content="${escapeHtml(page.description)}"><meta property="og:url" content="${escapeHtml(url)}"><meta property="og:type" content="website"><meta property="og:locale" content="es_MX"><meta property="og:image" content="${escapeHtml(domain + content.seo.image)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escapeHtml(page.title)}"><meta name="twitter:description" content="${escapeHtml(page.description)}"><meta name="twitter:image" content="${escapeHtml(domain + content.seo.image)}">${[...cssFiles, ...communityStyles].map((css) => `<link rel="stylesheet" href="/${css.fileName}">`).join("")}<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script><script type="module" src="/${communityScript.fileName}"></script></head><body class="knowledge-page community-page">${renderToStaticMarkup(page.node)}</body></html>`,
           });
         }
         this.emitFile({
@@ -423,7 +471,7 @@ export default defineConfig({
           this.emitFile({
             type: "asset",
             fileName: "sitemap.xml",
-            source: `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/", ...pages.map((page) => page.path), content.advisor.path, ...communityPages.map((page) => page.path)].map((path) => `<url><loc>${escapeHtml(domain + path)}</loc><lastmod>${path === content.advisor.path ? "2026-10-10" : path.startsWith(COMMUNITY_PAGE.path) ? COMMUNITY_PAGE.lastmod : lastmod}</lastmod></url>`).join("")}</urlset>`,
+            source: `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/", ...pages.map((page) => page.path), content.advisor.path, ...communityPages.filter((page) => !page.experimental).map((page) => page.path)].map((path) => `<url><loc>${escapeHtml(domain + path)}</loc><lastmod>${path === content.advisor.path ? "2026-10-10" : path.startsWith(COMMUNITY_PAGE.path) ? COMMUNITY_PAGE.lastmod : lastmod}</lastmod></url>`).join("")}</urlset>`,
           });
       },
     },

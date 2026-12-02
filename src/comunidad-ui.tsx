@@ -124,12 +124,15 @@ export function CourseCard({
         {resource.skill}
       </p>
       <ul className="ap-chips" aria-label="Datos del curso">
-        <li className="ap-chip ap-chip--free">Curso gratis</li>
+        <li className="ap-chip ap-chip--free">Curso gratuito</li>
         {resource.duration && <li className="ap-chip">{resource.duration}</li>}
         <li className="ap-chip">Nivel {LEVEL_LABELS[resource.level].toLowerCase()}</li>
         <li className="ap-chip">{resource.languages.map((l) => LANGUAGE_LABELS[l]).join(", ")}</li>
       </ul>
       <CertificateBadge resource={resource} />
+      <p className="ap-course-account">
+        <strong>Requisito de inscripción:</strong> {ACCOUNT_LABELS[resource.free.account]}
+      </p>
       {!compact && (
         <details className="ap-course-more">
           <summary>Más detalles</summary>
@@ -148,10 +151,6 @@ export function CourseCard({
                 {resource.free.conditions}
                 {resource.free.paidExtras ? ` ${resource.free.paidExtras}` : ""}
               </dd>
-            </div>
-            <div>
-              <dt>Cuenta</dt>
-              <dd>{ACCOUNT_LABELS[resource.free.account]}</dd>
             </div>
             <div>
               <dt>Nivel</dt>
@@ -185,7 +184,7 @@ export function CourseCard({
           </dl>
         </details>
       )}
-      {compact && <p className="ap-course-account">{ACCOUNT_LABELS[resource.free.account]}</p>}
+
       <div className="ap-course-actions">
         <a className="ap-button ap-button--quiet" href={resource.url} target="_blank" rel="noopener noreferrer">
           Abrir en {institution}

@@ -217,13 +217,14 @@ test("catálogo: lo necesario para decidir, certificado explícito y CÍDIKS com
     await expect(card.getByRole("heading", { level: 3, name: r.title })).toBeVisible();
     await expect(card.getByText(COMMUNITY_INSTITUTIONS[r.institutionId].name, { exact: true })).toBeVisible();
     await expect(card.getByText(r.skill)).toBeVisible();
-    await expect(card.getByText("Curso gratis", { exact: true })).toBeVisible();
+    await expect(card.getByText("Curso gratuito", { exact: true })).toBeVisible();
     await expect(card.getByText(CERTIFICATE_LABELS[r.certificate.status].short)).toBeVisible();
     if (r.duration) await expect(card.getByText(r.duration, { exact: true })).toBeVisible();
-    // Lo demás, bajo demanda.
-    await expect(card.getByText(ACCOUNT_LABELS[r.free.account])).toBeHidden();
-    await card.getByText("Más detalles").click();
+    // El requisito de inscripción está siempre a la vista; lo demás, bajo demanda.
     await expect(card.getByText(ACCOUNT_LABELS[r.free.account])).toBeVisible();
+    await expect(card.getByText(r.learn)).toBeHidden();
+    await card.getByText("Más detalles").click();
+    await expect(card.getByText(r.learn)).toBeVisible();
     await expect(card.getByText(/clasificación editorial de CÍDIKS/)).toHaveCount(r.levelSource === "editorial" ? 1 : 0);
     await expect(card.locator("time")).toHaveAttribute("datetime", r.verification.checkedOn);
     await expect(card.getByText(formatCheckedOn(r.verification.checkedOn))).toBeVisible();
