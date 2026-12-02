@@ -318,3 +318,49 @@ test("turnos del barrio: decisiones, fichas, dos dificultades y mejor marca loca
   await expect(game.getByText("Mejor marca: 7 puntos")).toBeVisible();
   await expect(game.getByText("Mejor marca: 0 puntos")).toBeVisible();
 });
+
+test("Esquina Viva: el horario del día 1 cambia el día 2 y deja una prueba en Mi Cuaderno", async ({ page }) => {
+  await page.goto(PATH);
+  await page.getByRole("link", { name: "Jugar dos días", exact: true }).click();
+  const game = page.getByRole("region", { name: "Dos días en Esquina Viva" });
+  await expect(game).toBeFocused();
+  await game.getByRole("button", { name: "Empezar los dos días" }).click();
+  await expect(game.getByRole("heading", { name: "Día 1 de 2" })).toBeFocused();
+  await game.getByRole("button", { name: /Responder a Sofía/ }).click();
+  await expect(game.getByRole("button", { name: /Confirmar a Sofía y corregir/ })).toBeDisabled();
+  await game.getByRole("button", { name: /Responder a Luis/ }).click();
+  await game.getByRole("button", { name: /Cerrar día 1/ }).click();
+  await expect(game.getByRole("heading", { name: "Día 2 de 2" })).toBeFocused();
+  await game.getByRole("button", { name: /Responder a Elena/ }).click();
+  await game.getByRole("button", { name: /Responder a Alicia/ }).click();
+  await expect(game.getByRole("button", { name: /Responder a Mateo/ })).toBeDisabled();
+  await game.getByRole("button", { name: /Cerrar día 2/ }).click();
+
+  const cells = (title: string, row: string) =>
+    game.getByRole("table", { name: new RegExp(title, "i") }).getByRole("row", { name: new RegExp(row) }).getByRole("cell");
+  await expect(cells("Esta partida", "Sin atender")).toHaveText(["0", "2"]);
+  await game.getByRole("button", { name: "Repetir con los mismos clientes" }).click();
+  await game.getByRole("button", { name: /Confirmar a Sofía y corregir/ }).click();
+  await expect(game.getByRole("button", { name: /Responder a Luis/ })).toBeDisabled();
+  await game.getByRole("button", { name: /Cerrar día 1/ }).click();
+  await expect(game.getByText("Encontró el horario publicado · 0 fichas")).toHaveCount(2);
+  await game.getByRole("button", { name: /Responder a Mateo/ }).click();
+  await game.getByRole("button", { name: /Responder a Renata/ }).click();
+  await game.getByRole("button", { name: /Cerrar día 2/ }).click();
+  await expect(cells("Partida anterior", "Sin atender")).toHaveText(["0", "2"]);
+  await expect(cells("Esta partida", "Sin atender")).toHaveText(["1", "0"]);
+  await expect(cells("Esta partida", "Resueltas por el horario")).toHaveText(["0", "2"]);
+
+  await game.getByRole("link", { name: "Guardar la prueba en Mi Cuaderno" }).click();
+  const notebook = page.locator("#mi-cuaderno");
+  const task = notebook.getByRole("checkbox", { name: /Compara el horario de tu negocio en dos canales/ });
+  await expect(page).toHaveURL(/#mi-cuaderno$/);
+  await expect(notebook.getByRole("heading", { name: /Búscate como cliente nuevo/ })).toBeVisible();
+  await expect(task).not.toBeChecked();
+  await task.click();
+  await page.reload();
+  await expect(task).toBeChecked();
+  await notebook.getByText("Ver texto listo para copiar").click();
+  await expect(notebook.locator("pre")).toContainText("Prueba de Esquina Viva: [✓]");
+  await expect(page.locator(".taller-pulse")).toContainText("0/15 pasos");
+});

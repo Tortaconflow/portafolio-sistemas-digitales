@@ -9,6 +9,8 @@ import {
 import { COMMUNITY_INSTITUTIONS, COMMUNITY_RESOURCES, type VerifiedCommunityResource } from "./comunidad-recursos.ts";
 import { CalleVivaSceneSvg } from "./ComunidadIllustrations.tsx";
 import { CalleVivaTurno } from "./CalleVivaTurno.tsx";
+import { EsquinaVivaDosDias } from "./EsquinaVivaDosDias.tsx";
+import { ESQUINA_FIELD_TASK } from "./esquina-viva.ts";
 
 export interface MissionSavedState {
   decisionId?: string;
@@ -22,6 +24,7 @@ export interface CuadernoState {
   readGuides: string[];
   completedSteps: string[];
   missions: Record<string, MissionSavedState>;
+  esquinaFieldTask?: "pending" | "done";
 }
 
 export const GIRO_OPTIONS = [
@@ -64,6 +67,10 @@ export function loadCuadernoState(): CuadernoState {
       completedSteps: Array.isArray(parsed.completedSteps)
         ? parsed.completedSteps.filter((x): x is string => typeof x === "string")
         : [],
+      esquinaFieldTask:
+        parsed.esquinaFieldTask === "pending" || parsed.esquinaFieldTask === "done"
+          ? parsed.esquinaFieldTask
+          : undefined,
       missions:
         parsed.missions && typeof parsed.missions === "object"
           ? (parsed.missions as Record<string, MissionSavedState>)
@@ -454,7 +461,8 @@ export function CalleVivaSimulator({
             <p>{mission.title} · {mission.duration}</p>
           </div>
           <div className="calle-map-actions">
-            <a className="taller-btn taller-btn--primary" href="#turno-del-barrio">Jugar un turno</a>
+            <a className="taller-btn taller-btn--primary" href="#dos-dias-en-esquina-viva">Jugar dos días</a>
+            <a className="taller-btn taller-btn--outline" href="#turno-del-barrio">Jugar un turno</a>
             <a className="taller-btn taller-btn--outline" href={`#panel-${mission.id}`}>
               {saved.solved ? "Revisar el reto" : "Entrar al reto"}
             </a>
@@ -462,6 +470,15 @@ export function CalleVivaSimulator({
         </div>
       </div>
 
+      <EsquinaVivaDosDias
+        onSaveFieldTask={() =>
+          onUpdateCuaderno((prev) => ({
+            ...prev,
+            focusRouteId: "mejorar-mi-presencia-digital",
+            esquinaFieldTask: prev.esquinaFieldTask ?? "pending",
+          }))
+        }
+      />
       <CalleVivaTurno />
 
       {COMMUNITY_MISSIONS.filter((item) => item.id !== mission.id).map((item) => (
@@ -706,6 +723,7 @@ export function MiCuadernoPanel({
   const activeRoute =
     COMMUNITY_ROUTES.find((r) => r.id === cuaderno.focusRouteId) || COMMUNITY_ROUTES[0];
   const activeRouteGuides = guidesForRoute(activeRoute);
+  const fieldTask = activeRoute.id === "mejorar-mi-presencia-digital" ? cuaderno.esquinaFieldTask : undefined;
 
   const solvedCount = COMMUNITY_MISSIONS.filter((m) => cuaderno.missions[m.id]?.solved).length;
   const totalSteps = COMMUNITY_ROUTES.reduce((acc, r) => acc + r.activity.steps.length, 0);
@@ -728,6 +746,7 @@ export function MiCuadernoPanel({
     }),
     ``,
     `Cómo comprobar que aprendí: ${activeRoute.learningCriterion}`,
+    ...(fieldTask ? ["", `Prueba de Esquina Viva: ${fieldTask === "done" ? "[✓]" : "[ ]"} ${ESQUINA_FIELD_TASK}`] : []),
     `Guías leídas: ${cuaderno.readGuides.length}/10 · Simulaciones resueltas: ${solvedCount}/3`,
   ].join("\n");
 
@@ -851,6 +870,25 @@ export function MiCuadernoPanel({
               );
             })}
           </div>
+
+          {fieldTask && (
+            <div className="cuaderno-block">
+              <p className="cuaderno-label">Prueba de Esquina Viva</p>
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={fieldTask === "done"}
+                className={`cuaderno-step-btn${fieldTask === "done" ? " is-done" : ""}`}
+                onClick={() => onUpdateCuaderno((prev) => ({
+                  ...prev,
+                  esquinaFieldTask: prev.esquinaFieldTask === "done" ? "pending" : "done",
+                }))}
+              >
+                <span className="cuaderno-check" aria-hidden="true">{fieldTask === "done" ? "✓" : "○"}</span>
+                <span>{ESQUINA_FIELD_TASK}</span>
+              </button>
+            </div>
+          )}
 
           <div className="cuaderno-guides-mini">
             <p className="cuaderno-label">Saberes de esta ruta en tu lectura:</p>

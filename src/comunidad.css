@@ -2416,3 +2416,120 @@
 .calle-turno-log li + li {
   margin-top: 0.4rem;
 }
+
+.esquina-header {
+  flex-wrap: nowrap;
+}
+
+.esquina-header img {
+  width: clamp(52px, 20%, 112px);
+  height: auto;
+  aspect-ratio: 7 / 5;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.esquina-day-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.esquina-hours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.esquina-hours div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.5rem;
+  padding: 0.38rem 0.65rem;
+  color: #23392e;
+  background: #e6ebda;
+  border-radius: 7px;
+}
+
+.esquina-hours dd {
+  font-weight: 800;
+}
+
+.esquina-improvement {
+  max-width: 35rem;
+  background: #f8ecd9;
+}
+
+.esquina-customers,
+.esquina-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.65rem;
+}
+
+.esquina-customers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.esquina-customers li,
+.esquina-report {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.4rem;
+  padding: 0.78rem;
+  background: #fff9ed;
+  border: 1px solid #d9c6a9;
+  border-radius: 8px;
+}
+
+.esquina-customers h5,
+.esquina-dos-dias h5 {
+  margin: 0;
+  font-family: var(--tl-font-title);
+  font-size: 1.04rem;
+}
+
+.esquina-customers li.esquina-answered {
+  background: #e6ebda;
+  border-color: #aab99d;
+}
+
+.esquina-outcome,
+.esquina-feedback {
+  color: #244e3b;
+  font-weight: 700;
+}
+
+.esquina-feedback {
+  min-height: 1lh;
+}
+
+.esquina-report table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.esquina-report :is(th, td) {
+  padding: 0.33rem 0.2rem;
+  text-align: start;
+  border-bottom: 1px solid #d9c6a9;
+}
+
+.esquina-report tbody th {
+  font-weight: 500;
+}
+
+.esquina-report :is(td, thead th:not(:first-child)) {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.esquina-report td {
+  font-weight: 800;
+}
