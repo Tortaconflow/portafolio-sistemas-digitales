@@ -6,6 +6,11 @@ import {
   FOUNDER_GROWTH_LAB,
   type SimulationScenario,
 } from "./lab-simulator.ts";
+import {
+  INITIAL_SKILLS,
+  ZERO_CAPITAL_TURNS,
+  type InitialSkillId,
+} from "./lab-zero-capital.ts";
 
 const MY_SPACE_KEY = "cidiks_mi_espacio_v1";
 
@@ -191,6 +196,121 @@ export function SimulationRunner({
   );
 }
 
+export function ZeroCapitalLab({
+  onComplete,
+}: {
+  onComplete: (id: string) => void;
+}) {
+  const [skill, setSkill] = useState<InitialSkillId | null>(null);
+  const [turnIndex, setTurnIndex] = useState(0);
+  const [capital, setCapital] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(10);
+  const [trust, setTrust] = useState(20);
+  const [lastFeedback, setLastFeedback] = useState<string | null>(null);
+  const [finished, setFinished] = useState(false);
+
+  const resetLab = () => {
+    setSkill(null);
+    setTurnIndex(0);
+    setCapital(0);
+    setTimeLeft(10);
+    setTrust(20);
+    setLastFeedback(null);
+    setFinished(false);
+  };
+
+  const currentTurn = ZERO_CAPITAL_TURNS[turnIndex];
+
+  return (
+    <article className="aprende-mission-card lab-zero-card" id="lab-empezar-cero">
+      <div className="aprende-mission-meta">
+        <span className="aprende-pill aprende-pill--success">Laboratorio prioritario · Capital \$0</span>
+        <span className="aprende-pill aprende-pill--neutral">3 turnos</span>
+      </div>
+      <h3>Empezar desde cero</h3>
+      <p className="aprende-mission-hook">
+        Experimenta cómo generar tus primeros acuerdos e ingresos empezando con \$0 en efectivo y 10 horas semanales.
+      </p>
+
+      <div className="aprende-metrics-row">
+        <div className="aprende-metric-box aprende-metric-box--warm">
+          <strong>\${capital}</strong>
+          <span>Capital actual</span>
+        </div>
+        <div className="aprende-metric-box aprende-metric-box--neutral">
+          <strong>{timeLeft} h</strong>
+          <span>Tiempo disponible</span>
+        </div>
+        <div className="aprende-metric-box aprende-metric-box--neutral">
+          <strong>{trust}/100</strong>
+          <span>Confianza</span>
+        </div>
+      </div>
+
+      {!skill ? (
+        <div>
+          <p className="aprende-mono-label">Paso inicial · Elige tu habilidad base</p>
+          <div className="aprende-options-list">
+            {INITIAL_SKILLS.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                className="aprende-option-card"
+                onClick={() => setSkill(s.id)}
+              >
+                <strong>{s.label}</strong>
+                <span>{s.asset}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : !finished && currentTurn ? (
+        <div>
+          <p className="aprende-moment-kicker">{currentTurn.title}</p>
+          <p className="aprende-moment-text">{currentTurn.situation}</p>
+          {lastFeedback && (
+            <p className="aprende-feedback-box">{lastFeedback}</p>
+          )}
+          <div className="aprende-options-list">
+            {currentTurn.choices.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                className="aprende-option-card"
+                onClick={() => {
+                  setCapital((prev) => Math.max(0, prev + c.deltaCapital));
+                  setTimeLeft((prev) => Math.max(0, prev + c.deltaTime));
+                  setTrust((prev) => Math.min(100, Math.max(0, prev + c.deltaTrust)));
+                  setLastFeedback(`${c.consequence} — ${c.feedback}`);
+                  if (turnIndex + 1 >= ZERO_CAPITAL_TURNS.length) {
+                    setFinished(true);
+                    onComplete("empezar-desde-cero");
+                  } else {
+                    setTurnIndex((prev) => prev + 1);
+                  }
+                }}
+              >
+                <strong>{c.label}</strong>
+                <span>{c.rationale}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div>
+          <div className="aprende-sim-notice">
+            Simulación completada (ejemplo hipotético, no garantiza ingresos reales).
+          </div>
+          {lastFeedback && <p className="aprende-feedback-box is-correct">{lastFeedback}</p>}
+          <button type="button" className="aprende-btn-primary" onClick={resetLab}>
+            Volver a intentar con otra estrategia
+          </button>
+        </div>
+      )}
+    </article>
+  );
+}
+
 export function FounderAndBrandingLabs({
   mySpace,
   onCompleteLab,
@@ -200,6 +320,7 @@ export function FounderAndBrandingLabs({
 }) {
   return (
     <div className="lab-scenarios-stack">
+      <ZeroCapitalLab onComplete={onCompleteLab} />
       <SimulationRunner
         scenario={FOUNDER_GROWTH_LAB}
         isCompleted={mySpace.completedLabs.includes(FOUNDER_GROWTH_LAB.id)}
@@ -215,6 +336,8 @@ export function FounderAndBrandingLabs({
 }
 
 export function AcademyAISpace() {
+  const [aiCheck, setAiCheck] = useState<string | null>(null);
+
   return (
     <section className="container aprende-section" aria-labelledby="ia-criterio-heading">
       <div className="aprende-section-head">
@@ -224,6 +347,48 @@ export function AcademyAISpace() {
           Ruta progresiva más allá de los prompts: fundamentos, pensamiento crítico, agentes/MCP, branding, ética y formación de capacitadores con casos de CÍDIKS.
         </p>
       </div>
+
+      {/* Unidad 1 funcional */}
+      <article className="aprende-mission-card lab-ai-unit" style={{ marginBottom: "24px" }}>
+        <div className="aprende-mission-meta">
+          <span className="aprende-pill aprende-pill--lavender">Unidad 1 activa · Pensamiento crítico</span>
+        </div>
+        <h3>Detecta qué debes verificar antes de confiar en una respuesta de IA</h3>
+        <p className="aprende-moment-text">
+          <strong>Caso CÍDIKS (anonimizado):</strong> Un asistente de IA redactó una propuesta para una PyME afirmando: <em>«Con esta web aumentarás tus ventas un 45% en 30 días, garantizado»</em>. ¿Qué debes corregir antes de enviarla?
+        </p>
+        <div className="aprende-options-list">
+          {[
+            {
+              id: "ok",
+              label: "Eliminar la promesa de «45% garantizado» y sustituirla por un objetivo medible y honesto",
+              feedback: "Correcto. La IA suele sonar convincente inventando cifras. Nunca envíes promesas empíricas sin evidencia real.",
+            },
+            {
+              id: "bad",
+              label: "Dejarla así porque suena profesional y convence al cliente",
+              feedback: "Riesgoso. Prometer resultados garantizados daña la confianza y genera expectativas falsas.",
+            },
+          ].map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              className={`aprende-option-card ${aiCheck === opt.id ? "is-selected" : ""}`}
+              onClick={() => setAiCheck(opt.id)}
+            >
+              <strong>{opt.label}</strong>
+            </button>
+          ))}
+        </div>
+        {aiCheck && (
+          <p className={`aprende-feedback-box ${aiCheck === "ok" ? "is-correct" : "is-review"}`}>
+            {aiCheck === "ok"
+              ? "Correcto. La IA suele sonar convincente inventando cifras. Nunca envíes promesas empíricas sin evidencia real."
+              : "Riesgoso. Prometer resultados garantizados daña la confianza y genera expectativas falsas."}
+          </p>
+        )}
+      </article>
+
       <div className="lab-ai-grid">
         {AI_CURRICULUM_MODULES.map((mod) => (
           <article key={mod.step} className="lab-ai-card">
@@ -254,13 +419,23 @@ export function MySpace({
 }) {
   const savedCards = EXPLORE_CARDS.filter((c) => mySpace.savedCardIds.includes(c.id));
 
+  const handleExport = () => {
+    const blob = new Blob([JSON.stringify(mySpace, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "cidiks-mi-espacio.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <section className="container aprende-section" aria-labelledby="mi-espacio-heading">
       <div className="aprende-section-head">
         <p className="eyebrow">Mi espacio · Persistencia local</p>
         <h2 id="mi-espacio-heading">Tu colección, notas y evidencias</h2>
         <p className="aprende-section-sub">
-          Todo se guarda en tu dispositivo sin registro obligatorio. Úsalo como cuaderno de trabajo para tu proyecto.
+          Todo se guarda en tu dispositivo sin registro obligatorio. Puedes exportar tu respaldo en cualquier momento.
         </p>
       </div>
 
@@ -305,6 +480,11 @@ export function MySpace({
           <p className="lab-notes-hint">
             Simulaciones completadas: <strong>{mySpace.completedLabs.length}</strong>
           </p>
+          <div style={{ marginTop: "12px" }}>
+            <button type="button" className="aprende-btn-secondary" onClick={handleExport}>
+              Exportar respaldo (.json)
+            </button>
+          </div>
         </div>
       </div>
     </section>
