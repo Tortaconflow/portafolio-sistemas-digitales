@@ -1007,3 +1007,227 @@
     transition: none;
   }
 }
+
+/* Navegación por 4 espacios (Explorar, Laboratorios, Academia, Mi espacio) */
+.lab-space-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 28px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--aprende-border);
+}
+
+.lab-space-btn {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 1.5px solid var(--aprende-border);
+  background: #FFFFFF;
+  color: var(--aprende-ink);
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.lab-space-btn.is-active {
+  background: var(--aprende-green);
+  color: #FFFFFF;
+  border-color: var(--aprende-green);
+}
+
+/* Explorar: tablero editorial */
+.lab-mode-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.lab-explore-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 18px;
+}
+
+.lab-explore-card {
+  padding: 20px;
+  border-radius: 18px;
+  border: 1.5px solid var(--aprende-border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lab-explore-card--sage { background: #F1F6EF; }
+.lab-explore-card--yellow { background: #FAF4E1; }
+.lab-explore-card--lavender { background: #F4F0FA; }
+.lab-explore-card--terracotta { background: #FAF0EA; }
+
+.lab-explore-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.lab-explore-card h3 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.25;
+  color: var(--aprende-green);
+}
+
+.lab-explore-insight {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--aprende-muted);
+}
+
+.lab-explore-action {
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.8);
+  font-size: 14px;
+  line-height: 1.5;
+  margin-top: auto;
+}
+
+/* Laboratorios de simulación */
+.lab-scenarios-stack {
+  display: grid;
+  gap: 24px;
+}
+
+.lab-sim-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--aprende-cream);
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+
+.lab-sim-meta-grid p,
+.lab-sim-meta-grid ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.lab-sim-result {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--aprende-border);
+}
+
+/* Academia IA con Criterio */
+.lab-ai-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 18px;
+}
+
+.lab-ai-card {
+  background: #FFFFFF;
+  border: 1.5px solid var(--aprende-border);
+  border-radius: 18px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lab-ai-card h3 {
+  margin: 0;
+  font-size: 19px;
+  color: var(--aprende-green);
+}
+
+.lab-ai-card p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.lab-ai-case {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--aprende-cream);
+  font-size: 14px;
+}
+
+.lab-ai-outcome {
+  color: var(--aprende-green);
+  font-size: 14px;
+  margin-top: auto;
+}
+
+/* Mi espacio */
+.lab-myspace-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 20px;
+}
+
+.lab-myspace-block {
+  background: #FFFFFF;
+  border: 1.5px solid var(--aprende-border);
+  border-radius: 18px;
+  padding: 20px;
+}
+
+.lab-myspace-block h3 {
+  margin: 0 0 12px;
+  font-size: 20px;
+  color: var(--aprende-green);
+}
+
+.lab-saved-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.lab-saved-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--aprende-cream);
+}
+
+.lab-saved-list li strong {
+  display: block;
+  font-size: 15px;
+}
+
+.lab-saved-list li span {
+  font-size: 13px;
+  color: var(--aprende-muted);
+}
+
+.lab-notes-area {
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--aprende-border);
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  resize: vertical;
+  background: var(--aprende-cream);
+}
+
+.lab-notes-hint {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--aprende-muted);
+}

@@ -16,6 +16,15 @@ import {
   loadAprendeProgress,
   type AprendeProgressMap,
 } from "./ComunidadMission.tsx";
+import {
+  AcademyAISpace,
+  ExploreSpace,
+  FounderAndBrandingLabs,
+  MySpace,
+  loadMySpace,
+  saveMySpace,
+  type MySpaceState,
+} from "./LabSpaces.tsx";
 import { SiteFooter } from "./KnowledgePage.tsx";
 import { content as siteContent } from "./content.ts";
 
@@ -202,13 +211,51 @@ function EditorialCourseCard({ resource }: { resource: VerifiedCommunityResource
 }
 
 export function ComunidadPage() {
+  const [activeSpace, setActiveSpace] = useState<"explorar" | "laboratorios" | "academia" | "mi-espacio">("laboratorios");
   const [activeMissionId, setActiveMissionId] = useState(COMMUNITY_MISSIONS[0].id);
   const [expandedRouteId, setExpandedRouteId] = useState<CommunityRouteId | null>(null);
   const [progressMap, setProgressMap] = useState<AprendeProgressMap>({});
+  const [mySpace, setMySpace] = useState<MySpaceState>({
+    savedCardIds: [],
+    notes: "",
+    completedLabs: [],
+  });
 
   useEffect(() => {
     setProgressMap(loadAprendeProgress());
+    setMySpace(loadMySpace());
   }, []);
+
+  const toggleSaveCard = (cardId: string) => {
+    setMySpace((prev) => {
+      const exists = prev.savedCardIds.includes(cardId);
+      const next: MySpaceState = {
+        ...prev,
+        savedCardIds: exists
+          ? prev.savedCardIds.filter((id) => id !== cardId)
+          : [...prev.savedCardIds, cardId],
+      };
+      saveMySpace(next);
+      return next;
+    });
+  };
+
+  const updateNotes = (notes: string) => {
+    setMySpace((prev) => {
+      const next = { ...prev, notes };
+      saveMySpace(next);
+      return next;
+    });
+  };
+
+  const completeLab = (labId: string) => {
+    setMySpace((prev) => {
+      if (prev.completedLabs.includes(labId)) return prev;
+      const next = { ...prev, completedLabs: [...prev.completedLabs, labId] };
+      saveMySpace(next);
+      return next;
+    });
+  };
 
   const activeMission =
     COMMUNITY_MISSIONS.find((m) => m.id === activeMissionId) || COMMUNITY_MISSIONS[0];
@@ -270,6 +317,48 @@ export function ComunidadPage() {
                 Retomar misión
               </a>
             </div>
+          </section>
+        )}
+
+        {/* NAVEGACIÓN POR 4 ESPACIOS */}
+        <nav className="container lab-space-nav" aria-label="Espacios de CÍDIKS Aprende">
+          {(
+            [
+              { id: "explorar", label: "Explorar" },
+              { id: "laboratorios", label: "Laboratorios" },
+              { id: "academia", label: "Academia" },
+              { id: "mi-espacio", label: `Mi espacio (${mySpace.savedCardIds.length})` },
+            ] as const
+          ).map((sp) => (
+            <button
+              key={sp.id}
+              type="button"
+              className={`lab-space-btn ${activeSpace === sp.id ? "is-active" : ""}`}
+              aria-current={activeSpace === sp.id ? "page" : undefined}
+              onClick={() => setActiveSpace(sp.id)}
+            >
+              {sp.label}
+            </button>
+          ))}
+        </nav>
+
+        {activeSpace === "explorar" && (
+          <ExploreSpace mySpace={mySpace} onToggleSave={toggleSaveCard} />
+        )}
+
+        {activeSpace === "mi-espacio" && (
+          <MySpace
+            mySpace={mySpace}
+            onUpdateNotes={updateNotes}
+            onToggleSave={toggleSaveCard}
+          />
+        )}
+
+        {activeSpace === "academia" && <AcademyAISpace />}
+
+        {activeSpace === "laboratorios" && (
+          <section className="container aprende-section" aria-label="Laboratorios de crecimiento y branding">
+            <FounderAndBrandingLabs mySpace={mySpace} onCompleteLab={completeLab} />
           </section>
         )}
 
