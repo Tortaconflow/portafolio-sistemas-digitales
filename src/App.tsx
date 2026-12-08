@@ -15,6 +15,7 @@ import {
 } from "react";
 
 // Lazy load below-the-fold modules to minimize initial hero bundle
+const EngineeringLab = lazy(() => import("./EngineeringLab"));
 const ParaisoCaseStudy = lazy(() =>
   import("./ParaisoCaseStudy").then((m) => ({ default: m.ParaisoCaseStudy })),
 );
@@ -47,8 +48,9 @@ import {
 } from "./content";
 
 const Arrow = () => <span aria-hidden="true">↗</span>;
-type View = "inicio" | "proyectos" | "servicios" | "perfil" | "diagnostico";
+type View = "ingenieria" | "inicio" | "proyectos" | "servicios" | "perfil" | "diagnostico";
 function viewForHash(hash: string): View {
+  if (hash === "#ingenieria") return "ingenieria";
   if (["#casos", "#paraiso-laguna", "#altitud"].includes(hash))
     return "proyectos";
   if (["#servicios", "#proceso", "#precios"].includes(hash)) return "servicios";
@@ -442,6 +444,7 @@ export function App() {
       | "sobre-mi"
       | "contacto"
       | "diagnostico" {
+      if (hash === "#ingenieria") return "proyectos";
       if (hash === "#contacto") return "contacto";
       if (hash === "#sobre-mi") return "sobre-mi";
       if (["#casos", "#paraiso-laguna", "#altitud"].includes(hash))
@@ -527,6 +530,7 @@ export function App() {
   useEffect(() => {
     const titles: Record<string, string> = {
       "#casos": "Proyectos y evidencia",
+      "#ingenieria": "Ingeniería aplicada",
       "#paraiso-laguna": "Paraíso Laguna · Caso de estudio",
       "#altitud": "ALTITUD · Caso conceptual",
       "#servicios": "Soluciones digitales",
@@ -634,6 +638,9 @@ export function App() {
       </header>
       <main id="main">
         {view === "inicio" && <RaizHome />}
+        {view === "ingenieria" && <div id="ingenieria">
+          <Suspense fallback={<p role="status">Cargando casos de ingeniería…</p>}><EngineeringLab /></Suspense>
+        </div>}
         {view === "diagnostico" && (
           <>
             <section
@@ -850,6 +857,7 @@ export function App() {
               body={c.cases.body}
               level={1}
             />
+            <p><a className="raiz-text-link" href="#ingenieria">Explorar seis casos de ingeniería aplicada ↗</a></p>
             <article className="featured-project-card surface-glass surface-glass--medium">
               <div className="featured-project-visuals">
                 <img

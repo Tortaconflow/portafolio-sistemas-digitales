@@ -259,6 +259,7 @@ export function RaizHome() {
       </section>
 
       <ProjectRoll />
+      <div className="raiz-wrap"><a className="raiz-text-link" href="#ingenieria">Explorar seis casos de ingeniería aplicada <Arrow /></a></div>
 
       <section id="aprende" className="raiz-wrap raiz-section raiz-learn" aria-labelledby="raiz-learn">
         <div>
