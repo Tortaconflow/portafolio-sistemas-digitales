@@ -174,6 +174,7 @@ export const content = {
       open: "Ver proyecto",
       images: {
         "paraiso-laguna": { width: 1200, height: 750 },
+        "954-tattoo": { width: 1200, height: 750 },
         gubidxa: { width: 960, height: 1280 },
         "consejo-cien-miradas": { width: 1200, height: 630 },
         altitud: { width: 900, height: 1125, src: "/projects/altitud/altitud-001-campaign-900.webp" },
@@ -346,7 +347,7 @@ export const content = {
   cases: {
     label: "PROYECTOS DOCUMENTADOS",
     title: "Qué construí y para qué sirve.",
-    body: "Una web para consultar tours, una calculadora de pagos de terrenos, un catálogo para enviar pedidos por WhatsApp y una herramienta para explorar dilemas sobre IA. ALTITUD es una propuesta conceptual de moda desde Oaxaca.",
+    body: "Una web para 954 Tattoo, una web para consultar tours, una calculadora de pagos de terrenos, un catálogo para enviar pedidos por WhatsApp y una herramienta para explorar dilemas sobre IA. ALTITUD es una propuesta conceptual de moda desde Oaxaca.",
     footnote:
       "ALTITUD es un proyecto conceptual, no un cliente comercial. Sin métricas comerciales ni testimonios atribuidos.",
   },
@@ -465,6 +466,27 @@ export const content = {
           category: "Laguna",
         },
       ],
+    },
+    {
+      id: "954-tattoo",
+      title: "954 Tattoo",
+      sector: "Arte y tatuaje",
+      heroBrief: "Tatuaje · Desarrollo web",
+      summary: "Sitio web de 954 Tattoo, terminado y entregado por Reily Castro.",
+      tagline: "Desarrollo web · Proyecto terminado y entregado.",
+      status: "Proyecto terminado y entregado",
+      problem: "Contar con una presencia digital propia para 954 Tattoo.",
+      solution: "Desarrollo y entrega del sitio web bajo el dominio 954tattoo.com.",
+      components: [
+        "Desarrollo del sitio web",
+        "Entrega del proyecto",
+        "Enlace al dominio público",
+      ],
+      image: "/projects/954-tattoo.svg",
+      imageAlt: "Portada tipográfica de 954 Tattoo; no es una captura del sitio.",
+      url: "https://954tattoo.com/",
+      tone: "laguna",
+      evidenceApproved: true,
     },
     {
       id: "gubidxa",
