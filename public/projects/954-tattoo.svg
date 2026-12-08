@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-labelledby="title desc">
+  <title id="title">954 Tattoo — proyecto entregado</title>
+  <desc id="desc">Portada tipográfica del portafolio CÍDIKS; no es una captura del sitio ni su identidad oficial.</desc>
+  <rect width="1200" height="750" fill="#141a19"/>
+  <path d="M72 72H1128V678H72Z" fill="none" stroke="#82958c" stroke-width="2"/>
+  <path d="M72 152H1128M72 594H1128" stroke="#82958c" stroke-width="2"/>
+  <g font-family="Arial, sans-serif" fill="#edf0e8">
+    <text x="112" y="122" font-size="22" letter-spacing="5">CÍDIKS / PORTAFOLIO DIGITAL</text>
+    <text x="112" y="327" font-size="136" font-weight="700" letter-spacing="-5">954 TATTOO</text>
+    <text x="118" y="402" font-size="36" letter-spacing="3">SITIO WEB ENTREGADO</text>
+    <text x="118" y="477" font-size="30" fill="#b8c9bf">954tattoo.com</text>
+    <text x="112" y="638" font-size="20" fill="#b8c9bf">FICHA TIPOGRÁFICA · NO ES CAPTURA DEL SITIO</text>
+  </g>
+  <circle cx="1082" cy="111" r="8" fill="#b8c9bf"/>
+</svg>
