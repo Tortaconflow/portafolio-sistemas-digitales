@@ -183,7 +183,7 @@ assert.ok(html.includes(content.raiz.origen.sourceUrl), "Origen enlaza la fuente
 for (const path of ["/", content.advisor.path, ...pages]) {
   const nav =
     readFileSync(`dist${path}index.html`, "utf8").match(
-      /<nav aria-label="Principal">(.*?)<\/nav>/s,
+      /<nav\b[^>]*\baria-label="Principal"[^>]*>(.*?)<\/nav>/s,
     )?.[1] ?? "";
   assert.equal((nav.match(/<a /g) || []).length, 5, `Encabezado con 5 enlaces: ${path}`);
   assert.ok(nav.includes(`href="${COMMUNITY_PAGE.path}"`), `Comunidad en el encabezado: ${path}`);

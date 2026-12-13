@@ -1,5 +1,24 @@
 # ESTADO · CÍDIKS Comunidad
 
+## Estado vigente · 13 de diciembre de 2026
+
+El fundador eligió conservar **los cuatro espacios integrados** y recuperar la personalidad azul de **Cidi / Organic Aero**. La captura del 8 de diciembre ya se identificó: «Las grandes ideas empiezan jugando», Cidi turquesa, lago, cielo y pabellón de vidrio. Se reconstruyó un nuevo fondo desde esa referencia y se integró como arte detrás de HTML accesible. La rama de continuación sigue siendo `feat/aprende-laboratorio-integrado`, [PR #20](https://github.com/Tortaconflow/portafolio-sistemas-digitales/pull/20). Conserva La Calle Viva, el Cuaderno de Taller, notas, trabajos propios, recuperación de cinco formatos históricos y la primera unidad jugable de IA.
+
+- [Guía de integración y pedagogía](docs/aprende/INTEGRACION-Y-PEDAGOGIA.md): comportamiento, fuentes, criterios y siguientes unidades.
+- [Identidad Aero recuperada](docs/aprende/IDENTIDAD-AERO.md): captura fuente, reconstrucción, paleta, límites y procedencia para las siguientes sesiones.
+- [Manifiesto de recuperación](docs/aprende/RECUPERACION.json): commits completos, hero original y tres ramas `recuperado/aprende-20261213-*` para conservar los árboles anteriores.
+- [Guion de la primera unidad](docs/aprende/UNIDAD-1-IA.md): fuente pedagógica completa. Su implementación está en `src/AprendeIALab.tsx`; el piloto educativo continúa pendiente.
+- Vista privada de revisión: compilación para el propietario, cuyo acceso se conserva en su registro privado. El PR y el CI identifican el código; no implican por sí solos una publicación en el dominio principal.
+- [Empezar desde cero: historia jugable](docs/aprende/EMPEZAR-DESDE-CERO.md): escenas dependientes del recorrido, tiempo usado y reservado, intercambio separado del efectivo, entregas y compromisos, acuerdo propio y comparación de intentos. La partida anterior conserva sus reglas y sus notas.
+
+La verificación automatizada vigente se consulta en el PR y sus Actions, por commit. El guardado es local al origen: para cambiar de dominio o dispositivo se exporta e importa un respaldo desde Mi espacio. No borrar las claves históricas ni sustituir las ramas originales. La referencia visual de Cidi sí se recuperó y el nuevo hero está reconstruido; el ZIP Astra y los archivos fuente del prototipo anterior siguen sin recuperarse. El hero editorial y la plaza anteriores permanecen en el repositorio.
+
+**Continuar desde aquí:** comprobar la rama y el último SHA del PR; revisar sus pruebas y probar la historia de Empezar desde cero con un piloto voluntario. Observar si la persona explica qué está acordado, qué necesidad cubrió y qué sigue pendiente. Completar botones o producir un ingreso simulado no demuestra aprendizaje ni certifica dominio.
+
+## Registro histórico del MVP y de su prepublicación
+
+Lo que sigue conserva el estado y las instrucciones de aquellas entregas. Sus referencias a «solo local», «sin JavaScript», «nada publicado», ramas y conteos de pruebas describen ese momento; no sustituyen el estado de integración anterior.
+
 Actualizar al cerrar cada tarea importante. Sin secretos ni datos personales. Plan completo en `PLAN_CIDIKS.md` (prepublicación en la sección 7 y piloto en la 8).
 
 ## Fase actual

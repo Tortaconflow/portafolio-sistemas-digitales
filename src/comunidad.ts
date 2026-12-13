@@ -35,12 +35,12 @@ export interface CommunityRoute {
 
 /** Metadatos de la página estática /comunidad/; los usa el build (vite.config.ts). */
 export const COMMUNITY_PAGE = {
-  name: "CÍDIKS Comunidad",
+  name: "CÍDIKS Aprende · Laboratorio abierto",
   path: "/comunidad/",
-  title: "Rutas gratuitas para emprendedores | CÍDIKS Comunidad",
+  title: "CÍDIKS Aprende | Laboratorios e IA con criterio",
   description:
-    "Rutas gratuitas para emprendedores: empezar a vender, organizar tu negocio y mejorar tu presencia digital, con guías, una actividad y cómo comprobar lo aprendido.",
-  lastmod: "2026-11-23",
+    "Explora ideas, juega decisiones y conserva tus trabajos. Laboratorios, IA con criterio, rutas y cursos gratuitos para aprender a tu ritmo, sin registro.",
+  lastmod: "2026-12-13",
 } as const;
 
 export const COMMUNITY_ROUTES: readonly CommunityRoute[] = [
