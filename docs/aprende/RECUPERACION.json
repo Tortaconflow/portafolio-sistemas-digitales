@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "decisionDate": "2026-12-13",
+  "repository": "Tortaconflow/portafolio-sistemas-digitales",
+  "selectedDesign": "Hero editorial + Explorar / Laboratorios / Academia IA / Mi espacio",
+  "baseCommit": "75fe7ed0f7e62158ca269e357e06a1cef22012fe",
+  "recoveredRefs": [
+    {
+      "branch": "recuperado/aprende-20261213-laboratorio-df9db20",
+      "commit": "df9db203f2ecfd3e8656b2a11a1b522f4f8606d1"
+    },
+    {
+      "branch": "recuperado/aprende-20261213-editorial-f984a29",
+      "commit": "f984a291594918add94942467aa1b9fdb92eaa34"
+    },
+    {
+      "branch": "recuperado/aprende-20261213-piloto-b12c383",
+      "commit": "b12c3833796ba0d5c986d5c1195f7d97ff52732b"
+    }
+  ],
+  "hero": {
+    "path": "public/aprende/hero-editorial.jpg",
+    "blob": "e83287793f7fdb60210cdf4d9a85fe67dfe9286e",
+    "bytes": 107369
+  },
+  "retainedFromCurrent": [
+    "La Calle Viva y sus tres misiones",
+    "Cuaderno de Taller y prácticas persistentes",
+    "3 rutas, 10 guías y catálogo de recursos",
+    "Portada general RAÍZ y resto del sitio"
+  ],
+  "recoveredAndAdapted": [
+    "Hero editorial original",
+    "Tablero Explorar de siete ideas",
+    "Laboratorios Fundador y Branding",
+    "Empezar desde cero",
+    "Comunalidad"
+  ],
+  "newImplementation": [
+    "Unidad 1 IA con criterio en seis momentos",
+    "Estado integrado y recuperación de cinco claves históricas",
+    "Respaldo JSON con vista previa y combinación",
+    "Historial de reintentos y trabajos propios"
+  ],
+  "unresolved": [
+    "Kit CIDI/Organic Aero: referencia documentada sin archivos fuente recuperados"
+  ],
+  "preservation": {
+    "legacyKeysReadOnly": true,
+    "mainUnchanged": true,
+    "sourceRefsPreserved": true,
+    "originalSnapshotFilesRemoved": false,
+    "note": "La integración adapta componentes; los árboles completos originales permanecen accesibles por commit y ramas recuperado/. El guardado del alumno es local al origen y requiere exportación para cambiar de dominio/dispositivo."
+  }
+}

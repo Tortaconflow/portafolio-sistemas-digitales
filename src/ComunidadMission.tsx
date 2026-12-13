@@ -683,7 +683,7 @@ export function MiCuadernoPanel({
     <div className="cuaderno-layout">
       <aside className="cuaderno-sidebar" aria-label="Perfil de tu cuaderno local">
         <div className="cuaderno-card">
-          <span className="taller-mono-kicker">Privacidad total</span>
+          <span className="taller-mono-kicker">Guardado en este navegador</span>
           <h3>Tu mesa personal</h3>
           <p className="cuaderno-privacy-note">
             Lo que marques aquí se guarda solo en este navegador. No abrimos cuentas ni recibimos tus respuestas.

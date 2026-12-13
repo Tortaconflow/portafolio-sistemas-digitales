@@ -1,4 +1,6 @@
 import "./comunidad.css";
+import "./aprende-integrado.css";
+import "./aprende-ia.css";
 import { createElement } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { ComunidadPage } from "./ComunidadPage.tsx";

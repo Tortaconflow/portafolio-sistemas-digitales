@@ -1,628 +1,176 @@
-import { useEffect, useState } from "react";
-import { COMMUNITY_ROUTES, guidesForRoute, type CommunityRouteId } from "./comunidad.ts";
-import { COMMUNITY_MISSIONS } from "./comunidad-misiones.ts";
-import {
-  ACCOUNT_LABELS,
-  COMMUNITY_INSTITUTIONS,
-  COMMUNITY_RESOURCES,
-  LANGUAGE_LABELS,
-  LEVEL_LABELS,
-  formatCheckedOn,
-  publicPendingResources,
-  verifiedResourcesForRoute,
-  type VerifiedCommunityResource,
-} from "./comunidad-recursos.ts";
-import {
-  HeroTallerIllustration,
-  RouteEditorialArt,
-  TallerStoneBand,
-} from "./ComunidadIllustrations.tsx";
-import {
-  CalleVivaSimulator,
-  DEFAULT_CUADERNO_STATE,
-  MiCuadernoPanel,
-  loadCuadernoState,
-  saveCuadernoState,
-  type CuadernoState,
-} from "./ComunidadMission.tsx";
+import { useEffect, useRef, useState } from "react";
 import { SiteFooter, SiteHeader } from "./KnowledgePage.tsx";
+import { CalleVivaSimulator, DEFAULT_CUADERNO_STATE, type CuadernoState } from "./ComunidadMission.tsx";
+import { COMMUNITY_MISSIONS } from "./comunidad-misiones.ts";
+import { COMMUNITY_ROUTES } from "./comunidad.ts";
+import { TallerStoneBand } from "./ComunidadIllustrations.tsx";
+import { AI_CURRICULUM_MODULES, BRANDING_LAB, FOUNDER_GROWTH_LAB } from "./lab-simulator.ts";
+import { AprendeExplore, AprendeStrategy, AprendeZeroLab } from "./AprendePlayground.tsx";
+import { AprendeNotebook, downloadAprendeText } from "./AprendeNotebook.tsx";
+import { AprendeResources } from "./AprendeResources.tsx";
+import { AprendeIALab } from "./AprendeIALab.tsx";
+import { normalizeIAState } from "./aprende-ia.ts";
+import { normalizeStrategyState, normalizeZeroState } from "./aprende-games.ts";
+import { APRENDE_STORAGE_KEY, createAprendeState, isAprendeState, loadAprendeState, mergeAprendeStates, previewAprendeImport, saveAprendeState, type AprendeState } from "./aprende-storage.ts";
 
-const ROUTE_META: Record<
-  CommunityRouteId,
-  {
-    roman: string;
-    shortTag: string;
-    toneClass: "grana" | "monte" | "anil";
-    compassSummary: string;
-  }
-> = {
-  "empezar-a-vender": {
-    roman: "Ruta I",
-    shortTag: "Ventas y claridad",
-    toneClass: "grana",
-    compassSummary: "Que quien te descubra entienda precio, entrega y cómo pedirte sin perderse en el chat.",
-  },
-  "organizar-mi-negocio": {
-    roman: "Ruta II",
-    shortTag: "Operación y tiempo",
-    toneClass: "monte",
-    compassSummary: "Mide qué tarea te quita horas cada semana, ordénala en papel y protege tus cuentas.",
-  },
-  "mejorar-mi-presencia-digital": {
-    roman: "Ruta III",
-    shortTag: "Presencia local",
-    toneClass: "anil",
-    compassSummary: "Haz coincidir tus datos en todos tus canales y decide con razón si hoy necesitas web.",
-  },
-};
-
-function VerifiedResourceCard({ resource }: { resource: VerifiedCommunityResource }) {
-  const institution = COMMUNITY_INSTITUTIONS[resource.institutionId];
-  const needsLogin =
-    resource.free.account !== "no" && resource.free.account !== "no-para-leer";
-
-  return (
-    <article
-      className="taller-resource-card"
-      id={`recurso-${resource.id}`}
-      data-community-resource={resource.id}
-    >
-      <header className="taller-resource-head">
-        <div className="taller-resource-badges">
-          <span className="taller-mono-kicker">{institution.name}</span>
-          <span className="taller-tag taller-tag--monte">Verificado por CÍDIKS</span>
-          <span className="taller-tag taller-tag--neutral">Acceso gratuito</span>
-          <span className={`taller-tag ${needsLogin ? "taller-tag--ocre" : "taller-tag--monte"}`}>
-            {needsLogin ? "Pide iniciar sesión" : "Lectura sin cuenta"}
-          </span>
-        </div>
-        <h4>{resource.title}</h4>
-      </header>
-
-      <dl className="taller-resource-dl">
-        <div className="taller-resource-full">
-          <dt>Qué aprenderás en este recurso</dt>
-          <dd>{resource.learn}</dd>
-        </div>
-        <div>
-          <dt>Nivel recomendado</dt>
-          <dd>
-            {LEVEL_LABELS[resource.level]}
-            {resource.levelSource === "editorial"
-              ? " · clasificación editorial de CÍDIKS (la institución no declara nivel)"
-              : ""}
-          </dd>
-        </div>
-        {resource.duration && (
-          <div>
-            <dt>Duración</dt>
-            <dd>{resource.duration}</dd>
-          </div>
-        )}
-        <div>
-          <dt>Idioma disponible</dt>
-          <dd>{resource.languages.map((lang) => LANGUAGE_LABELS[lang]).join(", ")}</dd>
-        </div>
-        <div>
-          <dt>Gratuidad</dt>
-          <dd>
-            {resource.free.conditions}
-            {resource.free.paidExtras ? ` ${resource.free.paidExtras}` : ""}
-          </dd>
-        </div>
-        <div className="taller-resource-full">
-          <dt>Cuenta</dt>
-          <dd>{ACCOUNT_LABELS[resource.free.account]}</dd>
-        </div>
-        <div className="taller-resource-full">
-          <dt>Actividad después del curso</dt>
-          <dd>{resource.activity}</dd>
-        </div>
-        <div className="taller-resource-full taller-resource-audit">
-          <dt>Verificación</dt>
-          <dd>
-            Revisado el{" "}
-            <time dateTime={resource.verification.checkedOn}>
-              {formatCheckedOn(resource.verification.checkedOn)}
-            </time>
-            . {resource.verification.method}
-          </dd>
-        </div>
-      </dl>
-
-      <div className="taller-resource-actions">
-        <a
-          className="taller-btn taller-btn--primary"
-          href={resource.url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Abrir en {institution.name} (pestaña nueva) <span aria-hidden="true">↗</span>
-        </a>
-      </div>
-    </article>
-  );
+type Space = "explorar" | "laboratorios" | "academia" | "mi-espacio";
+type Lab = "calle" | "cero" | "fundador" | "branding" | null;
+type Location = { space: Space; lab: Lab; resources: boolean };
+const SPACES: { id: Space; label: string; detail: string }[] = [
+  { id: "explorar", label: "Explorar", detail: "Encuentra una idea" },
+  { id: "laboratorios", label: "Laboratorios", detail: "Aprende jugando" },
+  { id: "academia", label: "Academia IA", detail: "Construye criterio" },
+  { id: "mi-espacio", label: "Mi espacio", detail: "Conserva lo tuyo" },
+];
+function readLocation(hash: string): Location {
+  const id = hash.replace(/^#/, "");
+  if (["mi-espacio", "mi-cuaderno"].includes(id)) return { space: "mi-espacio", lab: null, resources: false };
+  if (id === "calle-viva") return { space: "laboratorios", lab: "calle", resources: false };
+  if (id === "lab-empezar-cero") return { space: "laboratorios", lab: "cero", resources: false };
+  if (id === "lab-fundador") return { space: "laboratorios", lab: "fundador", resources: false };
+  if (id === "lab-branding") return { space: "laboratorios", lab: "branding", resources: false };
+  if (["rutas-aprendizaje", "cursos-verificados"].includes(id) || id.startsWith("recurso-") || COMMUNITY_ROUTES.some((route) => route.id === id)) return { space: "academia", lab: null, resources: true };
+  if (id === "academia" || id.startsWith("ia-")) return { space: "academia", lab: null, resources: false };
+  return { space: id === "laboratorios" ? "laboratorios" : "explorar", lab: null, resources: false };
 }
+function newId(prefix: string) { return `${prefix}-${typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`}`; }
 
 export function ComunidadPage() {
-  const [cuaderno, setCuaderno] = useState<CuadernoState>(DEFAULT_CUADERNO_STATE);
-  const [routeFilter, setRouteFilter] = useState<"all" | CommunityRouteId>("all");
+  const [state, setState] = useState<AprendeState>(createAprendeState);
+  const stateRef = useRef(state);
+  // Bytes already incorporated by this tab, not a cross-tab lock.
+  const knownRawRef = useRef<string | null | undefined>(undefined);
+  const [ready, setReady] = useState(false);
+  const [location, setLocation] = useState<Location>({ space: "explorar", lab: null, resources: false });
+  const [warning, setWarning] = useState("");
+  const [saved, setSaved] = useState(false);
+  const [recoveryWarnings, setRecoveryWarnings] = useState<string[]>([]);
+
+  const persist = (proposed: AprendeState, keepInMemoryOnFailure = true): ReturnType<typeof saveAprendeState> => {
+    let next = proposed;
+    let observedRaw: string | null | undefined;
+    let incorporated = false;
+    let result: ReturnType<typeof saveAprendeState>;
+    try {
+      observedRaw = window.localStorage.getItem(APRENDE_STORAGE_KEY);
+      if (observedRaw !== null && observedRaw !== knownRawRef.current) {
+        let incoming: unknown;
+        try { incoming = JSON.parse(observedRaw); } catch { incoming = undefined; }
+        if (isAprendeState(incoming)) {
+          // Preserve another tab's work before replacing its value. Own keystrokes
+          // see the same raw bytes and do not create an archive on each edit.
+          next = mergeAprendeStates(next, incoming);
+        } else if (!next.legacySnapshots.some((item) => item.key === APRENDE_STORAGE_KEY && item.raw === observedRaw)) {
+          throw new Error("Hay un cuaderno distinto que esta versión no puede combinar. Tu sesión sigue abierta; descarga un respaldo antes de cerrar.");
+        }
+      }
+      incorporated = true;
+      result = saveAprendeState(next);
+    } catch (error) {
+      result = { ok: false, error: error instanceof Error ? error.message : "No se pudo comprobar el guardado del navegador. Conserva un respaldo de esta sesión." };
+    }
+    if (result.ok || keepInMemoryOnFailure) {
+      stateRef.current = next; setState(next);
+      if (incorporated) knownRawRef.current = result.ok ? JSON.stringify(next) : observedRaw;
+    }
+    setSaved(result.ok); setWarning(result.ok ? "" : result.error);
+    return result;
+  };
 
   useEffect(() => {
-    setCuaderno(loadCuadernoState());
+    const loaded = loadAprendeState();
+    setRecoveryWarnings(loaded.warnings);
+    persist(loaded.state);
+    setReady(true);
+    const updateLocation = () => setLocation(readLocation(window.location.hash));
+    updateLocation(); window.addEventListener("hashchange", updateLocation);
+    const receiveStorage = (event: StorageEvent) => {
+      if (event.key !== APRENDE_STORAGE_KEY && event.key !== null) return;
+      try {
+        // Read the latest value: several queued events can already be stale.
+        const raw = window.localStorage.getItem(APRENDE_STORAGE_KEY);
+        if (raw === knownRawRef.current) return;
+        if (raw === null) {
+          knownRawRef.current = null;
+          setSaved(false); setWarning("Se borró la copia guardada en otra pestaña. Tu trabajo sigue en esta sesión; descarga un respaldo antes de cerrar.");
+          return;
+        }
+        const incoming: unknown = JSON.parse(raw);
+        if (!isAprendeState(incoming)) throw new Error("Incompatible notebook");
+        const merged = mergeAprendeStates(stateRef.current, incoming);
+        stateRef.current = merged; setState(merged);
+        knownRawRef.current = raw;
+        setSaved(false); setWarning("Hay cambios de otra pestaña. Se reunieron con tu sesión; guarda un respaldo o continúa para conservar la combinación.");
+      } catch { setSaved(false); setWarning("Llegó una versión de otra pestaña que no se pudo combinar. Tu sesión sigue abierta; descarga un respaldo."); }
+    };
+    window.addEventListener("storage", receiveStorage);
+    return () => { window.removeEventListener("hashchange", updateLocation); window.removeEventListener("storage", receiveStorage); };
   }, []);
 
-  const updateCuaderno = (updater: (prev: CuadernoState) => CuadernoState) => {
-    setCuaderno((prev) => {
-      const next = updater(prev);
-      saveCuadernoState(next);
-      return next;
+  useEffect(() => {
+    if (!ready || !window.location.hash) return;
+    const frame = window.requestAnimationFrame(() => {
+      const target = document.getElementById(window.location.hash.slice(1));
+      target?.scrollIntoView({ block: "start" });
     });
+    return () => window.cancelAnimationFrame(frame);
+  }, [ready, location]);
+
+  const update = (updater: (prev: AprendeState) => AprendeState): boolean => {
+    const next = updater(stateRef.current);
+    return persist(next).ok;
   };
-
-  const resetCuaderno = () => {
-    setCuaderno(DEFAULT_CUADERNO_STATE);
-    saveCuadernoState(DEFAULT_CUADERNO_STATE);
+  const navigate = (hash: string) => {
+    setLocation(readLocation(hash));
+    if (window.location.hash !== hash) window.location.hash = hash;
+    else window.requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" }));
   };
-
-  const solvedMissions = COMMUNITY_MISSIONS.filter((m) => cuaderno.missions[m.id]?.solved).length;
-  const verifiedAll = COMMUNITY_RESOURCES.filter(
-    (r): r is VerifiedCommunityResource => r.status === "verified",
-  );
-  const publicPending = publicPendingResources();
-
-  let guideRunningNumber = 0;
-
-  return (
-    <div className="taller-shell">
-      <SiteHeader currentPath="/comunidad/" />
-
-      {/* Barra Viva de Estaciones */}
-      <div className="taller-station-wrap">
-        <div className="container taller-station-inner">
-          <nav className="taller-station-nav" aria-label="Espacios del taller">
-            <a href="#calle-viva">01 · La Calle Viva</a>
-            <a href="#rutas-aprendizaje">02 · Las 3 Rutas</a>
-            <a href="#cursos-verificados">03 · Biblioteca Verificada</a>
-            <a href="#mi-cuaderno">04 · Mi Cuaderno</a>
-          </nav>
-          <p className="taller-pulse" aria-live="polite">
-            <span>Tu avance local:</span>{" "}
-            <strong>{solvedMissions}/3</strong> retos ·{" "}
-            <strong>{cuaderno.readGuides.length}/10</strong> guías ·{" "}
-            <strong>{cuaderno.completedSteps.length}/15</strong> pasos
-          </p>
-        </div>
-      </div>
-
-      <main id="main" className="taller-main">
-        {/* PORTADA EDITORIAL */}
-        <section className="taller-hero" aria-labelledby="taller-hero-title">
-          <div className="container taller-hero-grid">
-            <div className="taller-hero-copy">
-              <p className="taller-mono-kicker">
-                CÍDIKS COMUNIDAD · PLAZA Y BIBLIOTECA ABIERTA · OAXACA Y TABASCO
-              </p>
-              <h1 id="taller-hero-title">
-                Aprende a mejorar tu negocio desde la raíz.
-              </h1>
-              <p className="taller-hero-deck">
-                Un espacio gratuito en español claro para personas que sostienen un oficio, tienda o servicio. Pon a prueba decisiones reales en nuestro simulador de calle, sigue tres rutas prácticas y guarda tu avance en este dispositivo sin crear cuenta.
-              </p>
-
-              <div className="taller-hero-actions">
-                <a className="taller-btn taller-btn--primary" href="#calle-viva">
-                  Jugar en La Calle Viva <span aria-hidden="true">↓</span>
-                </a>
-                <a className="taller-btn taller-btn--outline" href="#rutas-aprendizaje">
-                  Explorar las 3 rutas <span aria-hidden="true">↓</span>
-                </a>
-              </div>
-
-              <ul className="taller-principles" aria-label="Compromisos de CÍDIKS Comunidad">
-                <li>
-                  <strong>Sin muros ni cuentas</strong>
-                  <span>Aquí no dejas correo ni contraseña para leer o practicar.</span>
-                </li>
-                <li>
-                  <strong>Evidencia en 7 días</strong>
-                  <span>Cada ruta cierra con una prueba real que otra persona puede observar.</span>
-                </li>
-                <li>
-                  <strong>Curaduría honesta</strong>
-                  <span>Declaramos con fecha qué cursos externos son gratis y cuáles piden sesión.</span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="taller-hero-visual">
-              <HeroTallerIllustration />
-            </div>
-          </div>
-
-          {/* Brújula directa a las tres rutas (también navegación semántica de rutas) */}
-          <div className="container">
-            <nav className="taller-compass" aria-label="Rutas de aprendizaje">
-              {COMMUNITY_ROUTES.map((route) => {
-                const meta = ROUTE_META[route.id];
-                const routeCourses = verifiedResourcesForRoute(route.id).length;
-                return (
-                  <a
-                    key={route.id}
-                    href={`#${route.id}`}
-                    className={`taller-compass-card taller-compass-card--${meta.toneClass}`}
-                    onClick={() => {
-                      setRouteFilter("all");
-                      updateCuaderno((prev) => ({ ...prev, focusRouteId: route.id }));
-                    }}
-                  >
-                    <span className="taller-mono-kicker">
-                      {meta.roman} · {meta.shortTag}
-                    </span>
-                    <strong>{route.title}</strong>
-                    <p>{meta.compassSummary}</p>
-                    <span className="taller-compass-meta">
-                      {route.guideSlugs.length} guías propias · 1 experimento · {routeCourses}{" "}
-                      {routeCourses === 1 ? "curso verificado" : "cursos verificados"} →
-                    </span>
-                  </a>
-                );
-              })}
-            </nav>
-          </div>
-        </section>
-
-        {/* ESPACIO 01 · LA CALLE VIVA (SIMULADOR PEDAGÓGICO) */}
-        <section
-          id="calle-viva"
-          className="taller-section taller-section--tinted"
-          aria-labelledby="calle-viva-heading"
-        >
-          <div className="container">
-            <div className="taller-section-head">
-              <div>
-                <p className="taller-mono-kicker">Espacio 01 · Aprender decidiendo</p>
-                <h2 id="calle-viva-heading">La Calle Viva: pon a prueba tu criterio</h2>
-              </div>
-              <p className="taller-section-lead">
-                Entra a tres negocios vecinos, juega una carta de decisión, observa cómo reaccionan los clientes y manipula el problema con tus propias manos antes de aplicarlo a tu local.
-              </p>
-            </div>
-
-            <CalleVivaSimulator cuaderno={cuaderno} onUpdateCuaderno={updateCuaderno} />
-          </div>
-        </section>
-
-        {/* ESPACIO 02 · LAS TRES RUTAS DE OFICIO Y LAS DIEZ CARTAS DE SABER */}
-        <section
-          id="rutas-aprendizaje"
-          className="taller-section"
-          aria-labelledby="rutas-heading"
-        >
-          <div className="container">
-            <div className="taller-section-head">
-              <div>
-                <p className="taller-mono-kicker">Espacio 02 · Mapa paso a paso</p>
-                <h2 id="rutas-heading">Tres rutas completas para tu negocio</h2>
-              </div>
-              <p className="taller-section-lead">
-                Cada estación reúne lecturas breves de CÍDIKS, un experimento de una semana en libreta o celular, una señal observable de aprendizaje y cursos oficiales verificados.
-              </p>
-            </div>
-
-            {/* Filtro tipo galería curada */}
-            <div className="taller-filter-bar" role="group" aria-label="Filtrar estaciones de aprendizaje">
-              <button
-                type="button"
-                aria-pressed={routeFilter === "all"}
-                className={`taller-filter-chip ${routeFilter === "all" ? "is-active" : ""}`}
-                onClick={() => setRouteFilter("all")}
-              >
-                Todas las rutas (3)
-              </button>
-              {COMMUNITY_ROUTES.map((r) => (
-                <button
-                  key={r.id}
-                  type="button"
-                  aria-pressed={routeFilter === r.id}
-                  className={`taller-filter-chip ${routeFilter === r.id ? "is-active" : ""}`}
-                  onClick={() => setRouteFilter(r.id)}
-                >
-                  {r.title}
-                </button>
-              ))}
-            </div>
-
-            <div className="taller-routes-stack">
-              {COMMUNITY_ROUTES.map((route) => {
-                const meta = ROUTE_META[route.id];
-                const guides = guidesForRoute(route);
-                const routeResources = verifiedResourcesForRoute(route.id);
-                const isDimmed = routeFilter !== "all" && routeFilter !== route.id;
-
-                return (
-                  <section
-                    key={route.id}
-                    id={route.id}
-                    data-community-route={route.id}
-                    hidden={isDimmed}
-                    className={`taller-route-station taller-route-station--${meta.toneClass}`}
-                    aria-labelledby={`heading-${route.id}`}
-                  >
-                    <header className="taller-station-hero">
-                      <div className="taller-station-copy">
-                        <span className="taller-mono-kicker">
-                          {meta.roman} · {meta.shortTag}
-                        </span>
-                        <h2 id={`heading-${route.id}`}>{route.title}</h2>
-
-                        <dl className="community-facts">
-                          <div>
-                            <dt>Para quién es</dt>
-                            <dd>{route.audience}</dd>
-                          </div>
-                          <div>
-                            <dt>Qué aprenderás</dt>
-                            <dd>{route.learningGoal}</dd>
-                          </div>
-                        </dl>
-                      </div>
-
-                      <RouteEditorialArt routeId={route.id} />
-                    </header>
-
-                    {/* 1. Guías propias (Cartas de Saber) */}
-                    <div className="taller-step-block">
-                      <div className="taller-step-title-row">
-                        <h3>1. Lee estas guías</h3>
-                        <span className="taller-mono-kicker">
-                          {guides.length} lecturas en orden sugerido · Sin registro
-                        </span>
-                      </div>
-
-                      <div className="taller-guides-grid">
-                        {guides.map((article) => {
-                          guideRunningNumber += 1;
-                          const numLabel = String(guideRunningNumber).padStart(2, "0");
-                          const isRead = cuaderno.readGuides.includes(article.slug);
-
-                          return (
-                            <article
-                              key={article.slug}
-                              className={`taller-saber-card ${isRead ? "is-read" : ""}`}
-                            >
-                              <div className="taller-saber-top">
-                                <span className="taller-mono-kicker">
-                                  Saber {numLabel} · {article.category} · {article.readTime}
-                                </span>
-                                <button
-                                  type="button"
-                                  role="checkbox"
-                                  aria-checked={isRead}
-                                  aria-label={`Marcar como leída: ${article.title}`}
-                                  className={`taller-mark-btn ${isRead ? "is-marked" : ""}`}
-                                  onClick={() =>
-                                    updateCuaderno((prev) => ({
-                                      ...prev,
-                                      readGuides: prev.readGuides.includes(article.slug)
-                                        ? prev.readGuides.filter((s) => s !== article.slug)
-                                        : [...prev.readGuides, article.slug],
-                                    }))
-                                  }
-                                >
-                                  {isRead ? "Leída ✓" : "Guardar lectura"}
-                                </button>
-                              </div>
-
-                              <a
-                                className="taller-saber-link"
-                                href={`/conocimiento/${article.slug}/`}
-                              >
-                                <h4>{article.title}</h4>
-                                <p>{article.tagline}</p>
-                                <span className="taller-saber-foot">
-                                  <span>Leer guía completa ↗</span>
-                                  {article.mobileGuide && (
-                                    <em className="taller-mobile-badge">Incluye pasos en celular</em>
-                                  )}
-                                </span>
-                              </a>
-                            </article>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    {/* 2. Actividad de campo + 3. Criterio observable */}
-                    <div className="taller-practice-split">
-                      <div className="community-activity">
-                        <div className="taller-activity-head">
-                          <h3>2. Haz esta actividad: {route.activity.title}</h3>
-                          <span className="taller-tag taller-tag--monte">
-                            Tiempo estimado: {route.activity.duration}
-                          </span>
-                        </div>
-
-                        <ol className="taller-activity-list">
-                          {route.activity.steps.map((step, idx) => {
-                            const stepKey = `${route.id}:${idx}`;
-                            const done = cuaderno.completedSteps.includes(stepKey);
-                            return (
-                              <li key={step} className={done ? "is-done" : ""}>
-                                <div className="taller-activity-row">
-                                  <span>{step}</span>
-                                  <button
-                                    type="button"
-                                    role="checkbox"
-                                    aria-checked={done}
-                                    aria-label={`Paso ${idx + 1} de ${route.activity.title}: ${
-                                      done ? "completado" : "marcar como hecho"
-                                    }`}
-                                    className={`taller-step-toggle ${done ? "is-done" : ""}`}
-                                    onClick={() =>
-                                      updateCuaderno((prev) => ({
-                                        ...prev,
-                                        focusRouteId: route.id,
-                                        completedSteps: prev.completedSteps.includes(stepKey)
-                                          ? prev.completedSteps.filter((k) => k !== stepKey)
-                                          : [...prev.completedSteps, stepKey],
-                                      }))
-                                    }
-                                  >
-                                    {done ? "Hecho ✓" : "Marcar"}
-                                  </button>
-                                </div>
-                              </li>
-                            );
-                          })}
-                        </ol>
-
-                        <p className="taller-evidence-box">
-                          <strong>Evidencia que conservas:</strong> {route.activity.evidence}
-                        </p>
-                      </div>
-
-                      <div className="taller-criterion-card">
-                        <span className="taller-mono-kicker">Validación en comunidad</span>
-                        <h3>3. Comprueba que aprendiste</h3>
-                        <p className="taller-criterion-text">{route.learningCriterion}</p>
-                        <div className="taller-reciprocity-tip">
-                          <strong>Prueba entre pares:</strong> pide a alguien vecino, familiar o de otro oficio que revise tu evidencia sin que tú le expliques antes. Si se entiende por sí sola, el criterio ya es tuyo.
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* 4. Recursos oficiales verificados de esta ruta */}
-                    {routeResources.length > 0 && (
-                      <div className="taller-step-block taller-route-library">
-                        <div className="taller-step-title-row">
-                          <h3>
-                            4. {routeResources.length === 1
-                              ? "Curso externo gratuito verificado"
-                              : "Cursos externos gratuitos verificados"}
-                          </h3>
-                          <span className="taller-mono-kicker">
-                            Enlace directo sin parámetros de rastreo
-                          </span>
-                        </div>
-                        <div className="taller-resources-grid">
-                          {routeResources.map((res) => (
-                            <VerifiedResourceCard key={res.id} resource={res} />
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </section>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* ESPACIO 03 · MESA DE BIBLIOTECA Y REGLAS DE VERIFICACIÓN */}
-        <section
-          id="cursos-verificados"
-          className="taller-section taller-section--tinted"
-          aria-labelledby="biblioteca-heading"
-        >
-          <div className="container">
-            <div className="taller-library-charter">
-              <div className="taller-charter-copy">
-                <p className="taller-mono-kicker">Espacio 03 · Mesa de biblioteca curada</p>
-                <h2 id="biblioteca-heading">Cómo verificamos los cursos externos</h2>
-                <p>
-                  En internet abundan listas de «cursos gratis» que esconden cobros al final o enlaces con rastreadores comerciales. En CÍDIKS revisamos la ficha pública oficial de cada institución, anotamos la fecha exacta y te advertimos antes de salir si te pedirán cuenta.
-                </p>
-              </div>
-
-              <div className="taller-charter-index" role="navigation" aria-label="Índice rápido de cursos verificados">
-                {verifiedAll.map((res) => {
-                  const inst = COMMUNITY_INSTITUTIONS[res.institutionId].name;
-                  return (
-                    <a
-                      key={res.id}
-                      href={`#recurso-${res.id}`}
-                      className="taller-index-card"
-                      onClick={() => setRouteFilter("all")}
-                    >
-                      <span className="taller-mono-kicker">{inst}</span>
-                      <strong>{res.title}</strong>
-                      <small>
-                        {res.duration ? `${res.duration} · ` : ""}
-                        {ACCOUNT_LABELS[res.free.account]}
-                      </small>
-                    </a>
-                  );
-                })}
-              </div>
-            </div>
-
-            {publicPending.length > 0 && (
-              <section className="community-pending" aria-label="Recursos en verificación">
-                <h3>Recursos en revisión editorial</h3>
-                <p>
-                  Estas instituciones siguen en revisión. Mientras no se confirme un curso vigente en español y sus condiciones exactas, no se enlazan ni recomiendan.
-                </p>
-                <ul>
-                  {publicPending.map((item) => (
-                    <li key={item.id}>
-                      <strong>{COMMUNITY_INSTITUTIONS[item.institutionId].name}</strong> · {item.topic}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-          </div>
-        </section>
-
-        {/* ESPACIO 04 · MI CUADERNO DE TALLER Y SIGUIENTE PASO */}
-        <section
-          id="mi-cuaderno"
-          className="taller-section"
-          aria-labelledby="cuaderno-heading"
-        >
-          <div className="container">
-            <div className="taller-section-head">
-              <div>
-                <p className="taller-mono-kicker">Espacio 04 · Apropiación personal</p>
-                <h2 id="cuaderno-heading">Mi Cuaderno de Taller</h2>
-              </div>
-              <p className="taller-section-lead">
-                Elige tu giro, revisa tus pasos marcados de la semana y llévate tu plan en texto limpio a tus notas o a tu libreta física.
-              </p>
-            </div>
-
-            <MiCuadernoPanel
-              cuaderno={cuaderno}
-              onUpdateCuaderno={updateCuaderno}
-              onResetCuaderno={resetCuaderno}
-            />
-
-            {/* Cierre comunitario y puente respetuoso al resto del ecosistema */}
-            <div className="taller-closing-bridge">
-              <div>
-                <p className="taller-mono-kicker">El tequio del saber · Autonomía y apoyo</p>
-                <h3>Haz primero lo que está en tus manos; pide ayuda solo cuando tu negocio la necesite</h3>
-                <p>
-                  Si una guía o ruta de aquí le sirve a otro comercio de tu calle o mercado, compártesela libremente. Y si después de ordenar tu base quieres estructurar un proyecto mayor, tienes dos caminos claros:
-                </p>
-              </div>
-              <div className="taller-closing-actions">
-                <a className="taller-btn taller-btn--outline" href="/conocimiento/">
-                  Abrir las 10 guías en la Sala de Lectura ↗
-                </a>
-                <a className="taller-btn taller-btn--primary" href="/asesor-ia/">
-                  Preparar diagnóstico gratuito de mi negocio ↗
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <TallerStoneBand />
-      </main>
-
-      <SiteFooter />
-    </div>
-  );
+  const setActivity = (id: string, value: unknown) => update((prev) => ({ ...prev, activities: { ...prev.activities, [id]: value } }));
+  const saveEvidence = (activityId: string, title: string, text: string): boolean => update((prev) => ({ ...prev, evidence: [...prev.evidence, { id: newId("trabajo"), activityId, title, text, createdAt: new Date().toISOString() }] }));
+  const updateCuaderno = (updater: (prev: CuadernoState) => CuadernoState) => { update((prev) => ({ ...prev, cuaderno: updater(prev.cuaderno) })); };
+  const resetCuaderno = () => update((prev) => ({ ...prev, activityArchives: [...prev.activityArchives, { id: newId("cuaderno"), activityId: "calle-viva", data: prev.cuaderno, source: "Reinicio solicitado; versión anterior conservada", archivedAt: new Date().toISOString() }], cuaderno: { ...DEFAULT_CUADERNO_STATE, missions: {}, readGuides: [], completedSteps: [] } }));
+  const acceptImport = (text: string) => {
+    const candidate = previewAprendeImport(text, stateRef.current);
+    if (!candidate.ok) return { ok: false, error: candidate.error };
+    return persist(candidate.state, false);
+  };
+  const solved = COMMUNITY_MISSIONS.filter((mission) => state.cuaderno.missions[mission.id]?.solved).length;
+  const isHidden = (space: Space) => ready && location.space !== space;
+  const labs = [
+    { hash: "#lab-empezar-cero", kind: "3 turnos · Recursos limitados", title: "Empezar desde cero", description: "Prueba un intercambio, presenta tu oferta y protege tu tiempo.", tone: "sage" },
+    { hash: "#calle-viva", kind: "3 negocios · Decisiones y práctica", title: "La Calle Viva", description: "Entra a un taller, una cocina o una tienda. Observa qué cambia con tus decisiones.", tone: "yellow" },
+    { hash: "#lab-fundador", kind: "Estrategia · Caso ficticio", title: "El laboratorio del fundador", description: "Haz crecer CÍDIKS entre proyectos, tiempo y educación abierta.", tone: "lavender" },
+    { hash: "#lab-branding", kind: "Identidad · Caso ficticio", title: "Una marca que se entiende", description: "Conecta lo que prometes, lo que muestras y la evidencia que tienes.", tone: "terracotta" },
+  ];
+  return <div className="taller-shell aprende-app" data-ready={ready} onClick={(event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const anchor = (event.target as Element).closest?.("a[href^='#']");
+    const href = anchor?.getAttribute("href");
+    if (href && href !== "#main" && href !== "#") { event.preventDefault(); navigate(href); }
+  }}>
+    <SiteHeader currentPath="/comunidad/" />
+    <main id="main" className="aprende-main">
+      <section className="aprende-hero" hidden={isHidden("explorar")} aria-labelledby="aprende-title">
+        <div className="container aprende-hero-grid"><div className="aprende-hero-copy"><p className="aprende-kicker">CÍDIKS · Laboratorio abierto</p><h1 id="aprende-title">Tu próxima gran idea empieza aquí.</h1><p>Juega con una idea, prueba una decisión y construye algo que puedas usar. A tu ritmo, desde donde estás.</p><div className="aprende-actions"><a className="aprende-btn" href="#lab-empezar-cero">Jugar mi primer reto</a><a className="aprende-btn aprende-btn--secondary" href="#academia">Aprender IA con criterio</a></div><p className="aprende-hero-note">Gratis · Sin registro · No necesitas tener un negocio</p></div><div className="aprende-hero-image"><img src="/aprende/hero-editorial.jpg" width="960" height="717" alt="Ilustración editorial de una joven que explora ideas en su espacio de trabajo." fetchPriority="high" /><span className="aprende-hero-caption">Una idea se vuelve tuya cuando la pones a prueba.</span></div></div>
+      </section>
+      {ready && location.space !== "explorar" && <div className="container aprende-compact-intro"><p className="aprende-kicker">CÍDIKS · Laboratorio abierto</p><h1>{SPACES.find((s) => s.id === location.space)?.label}</h1></div>}
+      <div className="aprende-space-bar"><div className="container"><nav aria-label="Espacios de aprendizaje" className="aprende-space-nav">{SPACES.map((item) => <a key={item.id} href={`#${item.id}`} aria-current={location.space === item.id ? "page" : undefined}><strong>{item.label}</strong><span>{item.detail}</span></a>)}</nav><p className="taller-pulse"><span>{state.evidence.length} trabajos propios</span><span>{solved}/3 retos · {state.cuaderno.readGuides.length}/10 guías · {state.cuaderno.completedSteps.length}/15 pasos</span><span>{ready ? saved ? "Guardado en este navegador" : "Sesión sin guardar" : "Preparando tu espacio…"}</span></p></div></div>
+      <div className="container aprende-notices">{warning && <p className="aprende-warning" role="status">{warning} <a href="#mi-espacio">Abrir respaldos</a></p>}{recoveryWarnings.length > 0 && <details><summary>Información sobre el progreso recuperado</summary>{recoveryWarnings.map((text, i) => <p key={i}>{text}</p>)}</details>}<noscript><p>Las guías y los cursos se pueden consultar aquí. Activa JavaScript para jugar, escribir y guardar tu práctica.</p></noscript></div>
+      <div id="explorar" className="container aprende-space" hidden={isHidden("explorar")}><AprendeExplore saved={state.savedCardIds} onToggleSave={(id) => update((prev) => ({ ...prev, savedCardIds: prev.savedCardIds.includes(id) ? prev.savedCardIds.filter((item) => item !== id) : [...prev.savedCardIds, id] }))} onOpen={navigate} /></div>
+      <section id="laboratorios" className="container aprende-space" hidden={isHidden("laboratorios")} aria-labelledby="laboratorios-heading"><div className="aprende-section-heading"><div><p className="aprende-kicker">Laboratorios</p><h2 id="laboratorios-heading">Aquí se aprende probando</h2></div><p>Elige un reto. Observa las consecuencias y vuelve a intentarlo con otra estrategia.</p></div>
+        <div className="aprende-lab-catalog" hidden={ready && location.lab !== null}>{labs.map((lab) => <a href={lab.hash} className={`aprende-lab-card aprende-idea--${lab.tone}`} key={lab.hash}><span className="aprende-kicker">{lab.kind}</span><h3>{lab.title}</h3><p>{lab.description}</p><span className="aprende-lab-cta">Entrar al laboratorio</span></a>)}</div>
+        {ready && location.lab && <a href="#laboratorios" className="aprende-back-link">Elegir otro laboratorio</a>}
+        <div id="lab-empezar-cero" hidden={ready && location.lab !== "cero"}><AprendeZeroLab state={normalizeZeroState(state.activities["empezar-cero"])} onChange={(next) => setActivity("empezar-cero", next)} onSave={(title, text) => saveEvidence("empezar-cero", title, text)} /></div>
+        <div id="calle-viva" hidden={ready && location.lab !== "calle"}><h2>La Calle Viva: pon a prueba tu criterio</h2><p className="aprende-case-label">Tres casos ficticios con consecuencias ilustrativas. Conservamos las prácticas que ya hiciste.</p><CalleVivaSimulator cuaderno={state.cuaderno} onUpdateCuaderno={updateCuaderno} /></div>
+        <div id="lab-fundador" hidden={ready && location.lab !== "fundador"}><AprendeStrategy scenario={FOUNDER_GROWTH_LAB} state={normalizeStrategyState(state.activities["fundador"], FOUNDER_GROWTH_LAB.decisions.map((d) => d.id))} onChange={(next) => setActivity("fundador", next)} onSave={(title, text) => saveEvidence("fundador", title, text)} /></div>
+        <div id="lab-branding" hidden={ready && location.lab !== "branding"}><AprendeStrategy scenario={BRANDING_LAB} state={normalizeStrategyState(state.activities["branding"], BRANDING_LAB.decisions.map((d) => d.id))} onChange={(next) => setActivity("branding", next)} onSave={(title, text) => saveEvidence("branding", title, text)} /></div>
+      </section>
+      <section id="academia" className="container aprende-space" hidden={isHidden("academia")} aria-labelledby="academia-heading"><div className="aprende-section-heading"><div><p className="aprende-kicker">Academia IA</p><h2 id="academia-heading">Usar IA también es aprender a decidir.</h2></div><p>Empieza por verificar una respuesta. Después aplica el criterio a un caso distinto.</p></div><nav className="aprende-subnav" aria-label="Dentro de Academia"><a href="#academia" aria-current={!location.resources ? "page" : undefined}>IA con criterio</a><a href="#rutas-aprendizaje" aria-current={location.resources ? "page" : undefined}>Rutas y cursos gratuitos</a></nav>
+        <div hidden={ready && location.resources}><AprendeIALab state={normalizeIAState(state.activities["ia-criterio-v1"])} onChange={(next) => setActivity("ia-criterio-v1", next)} onSaveEvidence={(title, text) => saveEvidence("ia-criterio-v1", title, text)} onDownloadEvidence={(title, text) => downloadAprendeText("cidiks-ficha-ia.txt", `${title}\n\n${text}`)} /><details className="aprende-curriculum"><summary>Cómo seguirá esta especialización</summary><p>La primera práctica está disponible. Los siguientes niveles son el mapa de desarrollo; todavía no son cursos completos ni una acreditación.</p><ol>{AI_CURRICULUM_MODULES.map((module) => <li key={module.step}><strong>{module.title}</strong><p>{module.focus}</p></li>)}</ol></details></div>
+        <div hidden={ready && !location.resources}><AprendeResources cuaderno={state.cuaderno} updateCuaderno={updateCuaderno} /></div>
+      </section>
+      <div id="mi-espacio" className="container aprende-space" hidden={isHidden("mi-espacio")}><AprendeNotebook state={state} onUpdate={update} onSaveEvidence={(title, text) => saveEvidence("trabajo-libre", title, text)} onImport={acceptImport} onNavigate={navigate} onUpdateCuaderno={updateCuaderno} onResetCuaderno={resetCuaderno} /></div>
+      <section className="container aprende-community-close"><p className="aprende-kicker">Conocimiento que circula</p><h2>Lo que aprendes puede ayudar a alguien más.</h2><p>Comparte una idea, ofrece un intercambio justo o explica lo que descubriste. Participar no te obliga a comprar ni a entregar tus datos.</p><a href="/conocimiento/">Visitar la Sala de Lectura</a></section><TallerStoneBand />
+    </main><SiteFooter />
+  </div>;
 }

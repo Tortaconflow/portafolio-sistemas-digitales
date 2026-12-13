@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { COMMUNITY_PAGE, COMMUNITY_ROUTES } from "../src/comunidad.ts";
+import { COMMUNITY_MISSIONS } from "../src/comunidad-misiones.ts";
 import { EDUCATION_ARTICLES } from "../src/education.ts";
 import { ACCOUNT_LABELS, COMMUNITY_INSTITUTIONS, COMMUNITY_RESOURCES, formatCheckedOn, pendingResources, publicPendingResources } from "../src/comunidad-recursos.ts";
 
@@ -15,7 +16,7 @@ test("HTML sin JavaScript: metadatos, tres rutas completas y acceso directo a la
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://reilycastro.com${PATH}`);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", COMMUNITY_PAGE.description);
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Aprende a mejorar tu negocio");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Tu próxima gran idea empieza aquí");
   for (const route of COMMUNITY_ROUTES) {
     const section = page.locator(`[data-community-route="${route.id}"]`);
     await expect(section.getByRole("heading", { level: 2, name: route.title })).toBeVisible();
@@ -37,7 +38,7 @@ test("HTML sin JavaScript: metadatos, tres rutas completas y acceso directo a la
 });
 
 test("las rutas muestran exactamente las diez guías existentes, sin copiarlas", async ({ page }) => {
-  await page.goto(PATH);
+  await page.goto(`${PATH}#rutas-aprendizaje`);
   const links = page.locator('main a[href^="/conocimiento/"]').filter({ has: page.locator("h4") });
   await expect(links).toHaveCount(EDUCATION_ARTICLES.length);
   for (const route of COMMUNITY_ROUTES)
@@ -51,7 +52,7 @@ test("las rutas muestran exactamente las diez guías existentes, sin copiarlas",
 });
 
 test("los enlaces internos y las anclas funcionan", async ({ page, request }) => {
-  await page.goto(PATH);
+  await page.goto(`${PATH}#rutas-aprendizaje`);
   const hrefs = await page.locator("a[href]").evaluateAll((anchors) =>
     [...new Set(anchors.map((a) => a.getAttribute("href")!))],
   );
@@ -59,13 +60,17 @@ test("los enlaces internos y las anclas funcionan", async ({ page, request }) =>
   expect(paths.length).toBeGreaterThan(10);
   for (const path of new Set(paths)) expect((await request.get(path)).status(), path).toBe(200);
   for (const route of COMMUNITY_ROUTES) {
-    await page.getByRole("navigation", { name: "Rutas de aprendizaje" }).getByRole("link", { name: new RegExp(route.title) }).click();
+    // Cada laboratorio conserva un enlace real hacia su ruta en Academia.
+    const mission = COMMUNITY_MISSIONS.find((item) => item.routeId === route.id)!;
+    await page.goto(`${PATH}#calle-viva`);
+    await page.getByRole("tab", { name: mission.shopName }).click();
+    await page.getByRole("tabpanel").locator(`a[href="#${route.id}"]`).click();
     await expect(page).toHaveURL(new RegExp(`#${route.id}$`));
     await expect(page.locator(`#${route.id}`)).toBeInViewport();
   }
 });
 
-test("sin solicitudes de terceros, sin errores y sin recoger datos", async ({ page, baseURL }) => {
+test("sin solicitudes de terceros, sin errores y sin formularios de contacto", async ({ page, baseURL }) => {
   const external: string[] = [];
   const problems: string[] = [];
   page.on("request", (r) => {
@@ -76,7 +81,8 @@ test("sin solicitudes de terceros, sin errores y sin recoger datos", async ({ pa
   await page.goto(PATH, { waitUntil: "networkidle" });
   expect(external).toEqual([]);
   expect(problems).toEqual([]);
-  await expect(page.locator("form, input, textarea, select")).toHaveCount(0);
+  // Las respuestas educativas se escriben en el navegador; no se piden datos de contacto.
+  await expect(page.locator('form[action^="http"], input[type="email"], input[type="tel"]')).toHaveCount(0);
   const nonJsonLdScripts = page.locator("script:not([type='application/ld+json'])");
   await expect(nonJsonLdScripts).toHaveCount(1);
   await expect(nonJsonLdScripts).toHaveAttribute("src", /^\/assets\/comunidad-[A-Za-z0-9_-]+\.js$/);
@@ -119,6 +125,7 @@ test("accesible (WCAG 2.1 A/AA), sin desbordes y con objetivos táctiles de 44 p
   await page.setViewportSize({ width: 390, height: 844 });
   const small = await page.locator("main a, footer a").evaluateAll((anchors) =>
     anchors
+      .filter((a) => a.getClientRects().length > 0)
       .map((a) => ({ text: a.textContent!.trim().slice(0, 40), height: a.getBoundingClientRect().height }))
       .filter((a) => a.height < 43.5),
   );
@@ -126,7 +133,7 @@ test("accesible (WCAG 2.1 A/AA), sin desbordes y con objetivos táctiles de 44 p
 });
 
 test("el foco por teclado es visible en las guías y los enlaces", async ({ page }) => {
-  await page.goto(PATH);
+  await page.goto(`${PATH}#rutas-aprendizaje`);
   await page.keyboard.press("Tab");
   const link = page.locator(`a[href="/conocimiento/${COMMUNITY_ROUTES[0].guideSlugs[0]}/"]`);
   await link.focus();
@@ -156,7 +163,7 @@ test("la home (sin y con JavaScript) y el índice de Conocimiento enlazan a Comu
   await expect(homeLink).toBeVisible();
   await homeLink.click();
   await expect(page).toHaveURL(new RegExp(`${PATH}$`));
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Aprende a mejorar tu negocio");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Tu próxima gran idea empieza aquí");
   // Índice de Conocimiento, al que lleva el enlace "Conocimiento" de cualquier encabezado.
   await page.goto("/conocimiento/");
   await page.getByRole("main").getByRole("link", { name: COMMUNITY_LINK }).click();
@@ -186,7 +193,7 @@ test("las zonas modificadas siguen accesibles (WCAG 2.1 A/AA) y sin desbordes", 
 
 // --- Biblioteca de recursos externos (tarea 4) ---
 test("recursos: los verificados muestran todos sus datos y abren de forma segura; los pendientes van aparte, sin enlace", async ({ page }) => {
-  await page.goto(PATH);
+  await page.goto(`${PATH}#rutas-aprendizaje`);
   const verified = COMMUNITY_RESOURCES.filter((r) => r.status === "verified");
   const publicPending = publicPendingResources();
   const hidden = pendingResources().filter((r) => !r.publicEntry);
@@ -221,7 +228,7 @@ test("recursos: los verificados muestran todos sus datos y abren de forma segura
 });
 
 test("la práctica de los tres locales sobrevive a cambiar de misión y recargar, incluso vacía", async ({ page }) => {
-  await page.goto(PATH);
+  await page.goto(`${PATH}#calle-viva`);
   const offerTab = page.getByRole("tab", { name: /Taller «Bruma Textil»/ });
   const timeTab = page.getByRole("tab", { name: /Cocina y Café «La Raíz»/ });
   const channelsTab = page.getByRole("tab", { name: /Tienda «Esquina Viva»/ });
@@ -273,7 +280,7 @@ test("la práctica de los tres locales sobrevive a cambiar de misión y recargar
 });
 
 test("simulador La Calle Viva, laboratorios táctiles y persistencia local en Mi Cuaderno", async ({ page }) => {
-  await page.goto(PATH);
+  await page.goto(`${PATH}#calle-viva`);
 
   // 1. Jugar una carta en el Local 01 y comprobar consecuencia + cambio en el globo de diálogo
   const deck = page.getByRole("group", { name: "Cartas de decisión" });
@@ -299,6 +306,7 @@ test("simulador La Calle Viva, laboratorios táctiles y persistencia local en Mi
   await expect(page.getByText(/33% \(1 de 3 puntos alineados\)/)).toBeVisible();
 
   // 5. Marcar un paso en Mi Cuaderno, recargar y comprobar persistencia local y reinicio
+  await page.goto(`${PATH}#mi-cuaderno`);
   const cuaderno = page.locator("#mi-cuaderno");
   await cuaderno.getByRole("button", { name: "Comida o café" }).click();
   const firstStep = cuaderno.getByRole("checkbox").first();
