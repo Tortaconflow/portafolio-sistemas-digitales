@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { SiteFooter, SiteHeader } from "./KnowledgePage.tsx";
+import { SiteFooter } from "./KnowledgePage.tsx";
+import { AprendeAeroHero, AprendeHeader, AprendeIcon, AprendeRaizSignature } from "./AprendeAeroHero.tsx";
 import { CalleVivaSimulator, DEFAULT_CUADERNO_STATE, type CuadernoState } from "./ComunidadMission.tsx";
 import { COMMUNITY_MISSIONS } from "./comunidad-misiones.ts";
 import { COMMUNITY_ROUTES } from "./comunidad.ts";
@@ -148,13 +149,11 @@ export function ComunidadPage() {
     const href = anchor?.getAttribute("href");
     if (href && href !== "#main" && href !== "#") { event.preventDefault(); navigate(href); }
   }}>
-    <SiteHeader currentPath="/comunidad/" />
+    <AprendeHeader />
     <main id="main" className="aprende-main">
-      <section className="aprende-hero" hidden={isHidden("explorar")} aria-labelledby="aprende-title">
-        <div className="container aprende-hero-grid"><div className="aprende-hero-copy"><p className="aprende-kicker">CÍDIKS · Laboratorio abierto</p><h1 id="aprende-title">Tu próxima gran idea empieza aquí.</h1><p>Juega con una idea, prueba una decisión y construye algo que puedas usar. A tu ritmo, desde donde estás.</p><div className="aprende-actions"><a className="aprende-btn" href="#lab-empezar-cero">Jugar mi primer reto</a><a className="aprende-btn aprende-btn--secondary" href="#academia">Aprender IA con criterio</a></div><p className="aprende-hero-note">Gratis · Sin registro · No necesitas tener un negocio</p></div><div className="aprende-hero-image"><img src="/aprende/hero-editorial.jpg" width="960" height="717" alt="Ilustración editorial de una joven que explora ideas en su espacio de trabajo." fetchPriority="high" /><span className="aprende-hero-caption">Una idea se vuelve tuya cuando la pones a prueba.</span></div></div>
-      </section>
+      <AprendeAeroHero hidden={isHidden("explorar")} />
       {ready && location.space !== "explorar" && <div className="container aprende-compact-intro"><p className="aprende-kicker">CÍDIKS · Laboratorio abierto</p><h1>{SPACES.find((s) => s.id === location.space)?.label}</h1></div>}
-      <div className="aprende-space-bar"><div className="container"><nav aria-label="Espacios de aprendizaje" className="aprende-space-nav">{SPACES.map((item) => <a key={item.id} href={`#${item.id}`} aria-current={location.space === item.id ? "page" : undefined}><strong>{item.label}</strong><span>{item.detail}</span></a>)}</nav><p className="taller-pulse"><span>{state.evidence.length} {state.evidence.length === 1 ? "trabajo propio" : "trabajos propios"}</span><span>{solved}/3 en La Calle Viva · {state.cuaderno.readGuides.length}/10 guías · {state.cuaderno.completedSteps.length}/15 pasos</span><span>{ready ? saved ? "Guardado en este navegador" : "Sesión sin guardar" : "Preparando tu espacio…"}</span></p></div></div>
+      <div className="aprende-space-bar"><div className="container"><nav aria-label="Espacios de aprendizaje" className="aprende-space-nav">{SPACES.map((item) => <a key={item.id} href={`#${item.id}`} aria-current={location.space === item.id ? "page" : undefined}><AprendeIcon kind={item.id === "explorar" ? "compass" : item.id === "laboratorios" ? "play" : item.id === "academia" ? "spark" : "notebook"} /><span className="aprende-space-name"><strong>{item.label}</strong><span>{item.detail}</span></span></a>)}</nav><p className="taller-pulse"><span>{state.evidence.length} {state.evidence.length === 1 ? "trabajo propio" : "trabajos propios"}</span><span>{solved}/3 en La Calle Viva · {state.cuaderno.readGuides.length}/10 guías · {state.cuaderno.completedSteps.length}/15 pasos</span><span>{ready ? saved ? "Guardado en este navegador" : "Sesión sin guardar" : "Preparando tu espacio…"}</span></p></div></div>
       <div className="container aprende-notices">{warning && <p className="aprende-warning" role="status">{warning} <a href="#mi-espacio">Abrir respaldos</a></p>}{recoveryWarnings.length > 0 && <details><summary>Información sobre el progreso recuperado</summary>{recoveryWarnings.map((text, i) => <p key={i}>{text}</p>)}</details>}<noscript><p>Las guías y los cursos se pueden consultar aquí. Activa JavaScript para jugar, escribir y guardar tu práctica.</p></noscript></div>
       <div id="explorar" className="container aprende-space" hidden={isHidden("explorar")}><AprendeExplore saved={state.savedCardIds} onToggleSave={(id) => update((prev) => ({ ...prev, savedCardIds: prev.savedCardIds.includes(id) ? prev.savedCardIds.filter((item) => item !== id) : [...prev.savedCardIds, id] }))} onOpen={navigate} /></div>
       <section id="laboratorios" className="container aprende-space" hidden={isHidden("laboratorios")} aria-labelledby="laboratorios-heading"><div className="aprende-section-heading"><div><p className="aprende-kicker">Laboratorios</p><h2 id="laboratorios-heading">Aquí se aprende probando</h2></div><p>Elige un reto. Observa las consecuencias y vuelve a intentarlo con otra estrategia.</p></div>
@@ -170,7 +169,7 @@ export function ComunidadPage() {
         <div hidden={ready && !location.resources}><AprendeResources cuaderno={state.cuaderno} updateCuaderno={updateCuaderno} /></div>
       </section>
       <div id="mi-espacio" className="container aprende-space" hidden={isHidden("mi-espacio")}><AprendeNotebook state={state} onUpdate={update} onSaveEvidence={(title, text) => saveEvidence("trabajo-libre", title, text)} onImport={acceptImport} onNavigate={navigate} onUpdateCuaderno={updateCuaderno} onResetCuaderno={resetCuaderno} /></div>
-      <section className="container aprende-community-close"><p className="aprende-kicker">Conocimiento que circula</p><h2>Lo que aprendes puede ayudar a alguien más.</h2><p>Comparte una idea, ofrece un intercambio justo o explica lo que descubriste. Participar no te obliga a comprar ni a entregar tus datos.</p><a href="/conocimiento/">Visitar la Sala de Lectura</a></section><TallerStoneBand />
+      <section className="container aprende-community-close"><div><p className="aprende-kicker">Conocimiento que circula</p><h2>Lo que aprendes puede ayudar a alguien más.</h2><p>Comparte una idea, ofrece un intercambio justo o explica lo que descubriste. Participar no te obliga a comprar ni a entregar tus datos.</p><a href="/conocimiento/">Visitar la Sala de Lectura <span aria-hidden="true">↗</span></a></div><AprendeRaizSignature /></section><TallerStoneBand />
     </main><SiteFooter />
   </div>;
 }

@@ -1,6 +1,6 @@
 # CÍDIKS Aprende · Integración, continuidad y pedagogía
 
-**Decisión de producto registrada el 13 de diciembre de 2026.** El fundador eligió la segunda opción presentada: el hero editorial y los cuatro espacios **Explorar, Laboratorios, Academia IA y Mi espacio**. Pidió reunir lo ya construido, conservarlo y evolucionar desde esa experiencia hacia un aprendizaje práctico y jugable.
+**Decisión de producto registrada el 13 de diciembre de 2026.** El fundador eligió inicialmente la segunda opción presentada: el hero editorial y los cuatro espacios **Explorar, Laboratorios, Academia IA y Mi espacio**. Pidió reunir lo ya construido, conservarlo y evolucionar desde esa experiencia hacia un aprendizaje práctico y jugable. Ese mismo día se recuperó la captura original de Cidi y Organic Aero: su identidad visual se incorpora sobre esos cuatro espacios, conservando el hero editorial como antecedente y las prácticas ya integradas.
 
 Este documento identifica las fuentes, el alcance de la integración y los criterios para continuar. La versión pública debe comprobarse por su despliegue; un commit, un PR o una compilación no demuestran por sí solos qué está viendo el visitante.
 
@@ -17,9 +17,13 @@ La integración usa el código actual y recupera componentes de las líneas ante
 
 El `main` previo a la corrección es `fa97c0d46d514e6b9c40fd60187e58b71ec7943c`. Mantener estos identificadores completos en cualquier entrega posterior para evitar confundir un nombre de rama con una versión específica.
 
-### Qué sigue fuera de esta recuperación
+### Recuperación visual de Cidi y límites pendientes
 
-Notion registra un kit independiente de **CIDI y Organic Aero**, pero sus archivos originales y el prototipo correspondiente no se han recuperado en esta intervención. No se declara reconstruida la mascota ni se inventan activos para ocupar su lugar. El fundador ya eligió la base editorial de cuatro espacios para esta evolución; cualquier incorporación futura de CIDI debe usar sus fuentes identificadas y respetar esa decisión.
+El 13 de diciembre se recuperó una **captura original del 8 de diciembre de 2026**, de 1003 × 748 píxeles, aportada por el propietario y conservada en sus archivos privados. Muestra el prototipo local en `127.0.0.1:4173`, el titular «Las grandes ideas empiezan jugando» y a Cidi como gotita turquesa de dos hojas dentro del mundo Organic Aero. Los enlaces e identificadores privados de la captura no se publican en este repositorio.
+
+A partir de esa referencia se generó una **ilustración nueva**, `public/aprende/cidi-aero-hero-v2.webp`; no es un activo original extraído. La paleta se contrasta con el inventario privado de Notion, sección 7. La procedencia, el hash de la captura, el encargo visual y las comprobaciones del activo se detallan en [`IDENTIDAD-AERO.md`](./IDENTIDAD-AERO.md).
+
+**El ZIP de Astra y los archivos fuente del prototipo siguen pendientes de recuperación.** La incorporación visual conserva los cuatro espacios, los juegos, el almacenamiento, el antiguo hero editorial, la plaza y `RaizLandscape`. Cidi da la bienvenida; no se presenta como un chat operativo. La revisión visual continúa en la rama del PR #20: este documento no afirma que su CI o su despliegue público estén comprobados.
 
 ## 2. Una experiencia, cuatro entradas
 

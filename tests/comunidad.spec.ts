@@ -16,7 +16,10 @@ test("HTML sin JavaScript: metadatos, tres rutas completas y acceso directo a la
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://reilycastro.com${PATH}`);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", COMMUNITY_PAGE.description);
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Tu próxima gran idea empieza aquí");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Las grandes ideas empiezan jugando");
+  const heroImage = page.locator('img[src="/aprende/cidi-aero-hero-v2.webp"]');
+  await expect(heroImage).toBeVisible();
+  await expect.poll(() => heroImage.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
   for (const route of COMMUNITY_ROUTES) {
     const section = page.locator(`[data-community-route="${route.id}"]`);
     await expect(section.getByRole("heading", { level: 2, name: route.title })).toBeVisible();
@@ -163,7 +166,7 @@ test("la home (sin y con JavaScript) y el índice de Conocimiento enlazan a Comu
   await expect(homeLink).toBeVisible();
   await homeLink.click();
   await expect(page).toHaveURL(new RegExp(`${PATH}$`));
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Tu próxima gran idea empieza aquí");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Las grandes ideas empiezan jugando");
   // Índice de Conocimiento, al que lleva el enlace "Conocimiento" de cualquier encabezado.
   await page.goto("/conocimiento/");
   await page.getByRole("main").getByRole("link", { name: COMMUNITY_LINK }).click();
@@ -173,9 +176,25 @@ test("la home (sin y con JavaScript) y el índice de Conocimiento enlazan a Comu
 test("el encabezado de las páginas estáticas conserva sus cinco enlaces", async ({ page }) => {
   for (const path of ["/conocimiento/", "/asesor-ia/", PATH]) {
     await page.goto(path);
+    if (path === PATH) await expect(page.locator(".aprende-app")).toHaveAttribute("data-ready", "true");
+    const toggle = page.getByRole("button", { name: /^(Abrir|Cerrar) navegación$/ });
+    const compactMenu = await toggle.isVisible();
+    if (compactMenu) {
+      await toggle.click();
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    }
     const links = page.getByRole("navigation", { name: "Principal" }).getByRole("link");
     await expect(links, path).toHaveCount(5);
     await expect(links.filter({ hasText: "Comunidad" }), path).toHaveCount(1);
+    expect(await links.evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href"))), path).toEqual([
+      "/comunidad/", "/conocimiento/", "/asesor-ia/", "/#casos", "/#contacto",
+    ]);
+    if (compactMenu) {
+      await page.keyboard.press("Escape");
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
+      await expect(page.locator("#aprende-institutional-nav")).toBeHidden();
+      await expect(toggle).toBeFocused();
+    }
   }
 });
 

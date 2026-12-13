@@ -2,14 +2,15 @@
 
 ## Estado vigente · 13 de diciembre de 2026
 
-El fundador eligió evolucionar el **hero editorial y los cuatro espacios**. La rama de continuación es `feat/aprende-laboratorio-integrado`, [PR #20](https://github.com/Tortaconflow/portafolio-sistemas-digitales/pull/20). Parte de `75fe7ed` y reúne esa experiencia con La Calle Viva, el Cuaderno de Taller, notas, trabajos propios, recuperación de cinco formatos históricos y la primera unidad jugable de IA.
+El fundador eligió conservar **los cuatro espacios integrados** y recuperar la personalidad azul de **Cidi / Organic Aero**. La captura del 8 de diciembre ya se identificó: «Las grandes ideas empiezan jugando», Cidi turquesa, lago, cielo y pabellón de vidrio. Se reconstruyó un nuevo fondo desde esa referencia y se integró como arte detrás de HTML accesible. La rama de continuación sigue siendo `feat/aprende-laboratorio-integrado`, [PR #20](https://github.com/Tortaconflow/portafolio-sistemas-digitales/pull/20). Conserva La Calle Viva, el Cuaderno de Taller, notas, trabajos propios, recuperación de cinco formatos históricos y la primera unidad jugable de IA.
 
 - [Guía de integración y pedagogía](docs/aprende/INTEGRACION-Y-PEDAGOGIA.md): comportamiento, fuentes, criterios y siguientes unidades.
+- [Identidad Aero recuperada](docs/aprende/IDENTIDAD-AERO.md): captura fuente, reconstrucción, paleta, límites y procedencia para las siguientes sesiones.
 - [Manifiesto de recuperación](docs/aprende/RECUPERACION.json): commits completos, hero original y tres ramas `recuperado/aprende-20261213-*` para conservar los árboles anteriores.
 - [Guion de la primera unidad](docs/aprende/UNIDAD-1-IA.md): fuente pedagógica completa. Su implementación está en `src/AprendeIALab.tsx`; el piloto educativo continúa pendiente.
 - [Vista privada de revisión](https://cidiks-aprende-integrado-1312.c-diks-9498.chatgpt.site/comunidad/): compilación para el propietario. No implica merge a `main` ni publicación de esta integración en `reilycastro.com`.
 
-La verificación automatizada vigente se consulta en el PR y sus Actions, por commit. El guardado es local al origen: para cambiar de dominio o dispositivo se exporta e importa un respaldo desde Mi espacio. No borrar las claves históricas ni sustituir las ramas originales. El kit CIDI / Organic Aero todavía no se recuperó; está documentado como pendiente, no reconstruido.
+La verificación automatizada vigente se consulta en el PR y sus Actions, por commit. El guardado es local al origen: para cambiar de dominio o dispositivo se exporta e importa un respaldo desde Mi espacio. No borrar las claves históricas ni sustituir las ramas originales. La referencia visual de Cidi sí se recuperó y el nuevo hero está reconstruido; el ZIP Astra y los archivos fuente del prototipo anterior siguen sin recuperarse. El hero editorial y la plaza anteriores permanecen en el repositorio.
 
 **Continuar desde aquí:** comprobar la rama y el último SHA del PR; revisar sus pruebas; después profundizar un caso y observar un piloto voluntario. Completar botones o producir un ingreso simulado no demuestra aprendizaje ni certifica dominio.
 

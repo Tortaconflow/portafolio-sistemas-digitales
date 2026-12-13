@@ -2,7 +2,8 @@
   "schemaVersion": 1,
   "decisionDate": "2026-12-13",
   "repository": "Tortaconflow/portafolio-sistemas-digitales",
-  "selectedDesign": "Hero editorial + Explorar / Laboratorios / Academia IA / Mi espacio",
+  "selectedDesign": "Cidi y Organic Aero sobre Explorar / Laboratorios / Academia IA / Mi espacio",
+  "initialSelectedDesign": "Hero editorial + Explorar / Laboratorios / Academia IA / Mi espacio",
   "baseCommit": "75fe7ed0f7e62158ca269e357e06a1cef22012fe",
   "recoveredRefs": [
     {
@@ -21,35 +22,80 @@
   "hero": {
     "path": "public/aprende/hero-editorial.jpg",
     "blob": "e83287793f7fdb60210cdf4d9a85fe67dfe9286e",
-    "bytes": 107369
+    "bytes": 107369,
+    "role": "Antecedente editorial conservado; no es el nuevo hero Organic Aero"
+  },
+  "visualRecovery": {
+    "recoveryDate": "2026-12-13",
+    "integrationPullRequest": 20,
+    "originalScreenshot": {
+      "source": "Captura aportada por el propietario; identificadores y enlaces de acceso conservados en su documentación privada",
+      "date": "2026-12-08",
+      "width": 1003,
+      "height": 748,
+      "sha256": "a84b4d6714b6c8b6e6756a7a590aaeaaa69c510e97950ef038f26d472c6897bb",
+      "visiblePrototypeAddress": "127.0.0.1:4173",
+      "headline": "Las grandes ideas empiezan jugando",
+      "identity": "Cidi, gotita turquesa con dos hojas verdes; agua, cielo, lago y vidrio",
+      "status": "Captura original recuperada; no acredita un despliegue público"
+    },
+    "paletteSource": {
+      "source": "Inventario privado de activos del propietario en Notion",
+      "section": 7,
+      "colors": ["#1D8FE1", "#48C6EF", "#56AB2F", "#254C40", "#F4FAFD", "#C6AF91", "#1F2937"]
+    },
+    "activeHero": {
+      "path": "public/aprende/cidi-aero-hero-v2.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 231402,
+      "sha256": "b66dbd1d2a9579d816f992363c1cdb947f8f6cfc54f5b03a6370bce6aece6975",
+      "origin": "Ilustración nueva generada con imagegen a partir de la captura original recuperada",
+      "isExtractedOriginalAsset": false,
+      "liveHtml": ["Titular", "Acceso a Empezar desde cero", "Acceso a Academia IA", "Acceso a Mi espacio"]
+    },
+    "documentation": "docs/aprende/IDENTIDAD-AERO.md",
+    "verificationReferences": {
+      "branch": "feat/aprende-laboratorio-integrado",
+      "pullRequest": "https://github.com/Tortaconflow/portafolio-sistemas-digitales/pull/20",
+      "privatePreview": "https://cidiks-aprende-integrado-1312.c-diks-9498.chatgpt.site/comunidad/",
+      "localChecks": "Build y release aprobados; hero y continuidad de juegos/IA inspeccionados en navegador",
+      "ci": "Consultar el run del commit correspondiente en el PR; no heredar resultados entre revisiones",
+      "production": "Esta evolución no autoriza ni acredita un merge o despliegue en el dominio principal"
+    }
   },
   "retainedFromCurrent": [
     "La Calle Viva y sus tres misiones",
     "Cuaderno de Taller y prácticas persistentes",
     "3 rutas, 10 guías y catálogo de recursos",
-    "Portada general RAÍZ y resto del sitio"
+    "Portada general RAÍZ y resto del sitio",
+    "Hero editorial JPG, activos de la plaza y RaizLandscape"
   ],
   "recoveredAndAdapted": [
     "Hero editorial original",
     "Tablero Explorar de siete ideas",
     "Laboratorios Fundador y Branding",
     "Empezar desde cero",
-    "Comunalidad"
+    "Comunalidad",
+    "Referencia visual original de Cidi y Organic Aero recuperada mediante captura"
   ],
   "newImplementation": [
     "Unidad 1 IA con criterio en seis momentos",
     "Estado integrado y recuperación de cinco claves históricas",
     "Respaldo JSON con vista previa y combinación",
-    "Historial de reintentos y trabajos propios"
+    "Historial de reintentos y trabajos propios",
+    "Ilustración Organic Aero reconstruida desde la captura original, con titular y controles en HTML",
+    "Encabezado compacto de cinco destinos institucionales y cierre con Escape"
   ],
   "unresolved": [
-    "Kit CIDI/Organic Aero: referencia documentada sin archivos fuente recuperados"
+    "ZIP original de Astra aún no recuperado",
+    "Archivos fuente del prototipo Cidi/Organic Aero aún no recuperados; la captura original sí fue recuperada"
   ],
   "preservation": {
     "legacyKeysReadOnly": true,
     "mainUnchanged": true,
     "sourceRefsPreserved": true,
     "originalSnapshotFilesRemoved": false,
-    "note": "La integración adapta componentes; los árboles completos originales permanecen accesibles por commit y ramas recuperado/. El guardado del alumno es local al origen y requiere exportación para cambiar de dominio/dispositivo."
+    "note": "La integración adapta componentes; los árboles completos originales permanecen accesibles por commit y ramas recuperado/. La recuperación visual conserva los cuatro espacios, los juegos y el almacenamiento integrado del PR #20. La ilustración Organic Aero es una reconstrucción nueva y no reemplaza los antecedentes conservados. El guardado del alumno es local al origen y requiere exportación para cambiar de dominio/dispositivo."
   }
 }
