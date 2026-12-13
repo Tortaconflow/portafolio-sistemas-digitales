@@ -7,6 +7,8 @@ import { COMMUNITY_ROUTES } from "./comunidad.ts";
 import { TallerStoneBand } from "./ComunidadIllustrations.tsx";
 import { AI_CURRICULUM_MODULES, BRANDING_LAB, FOUNDER_GROWTH_LAB } from "./lab-simulator.ts";
 import { AprendeExplore, AprendeStrategy, AprendeZeroLab } from "./AprendePlayground.tsx";
+import { AprendeZeroJourney } from "./AprendeZeroJourney.tsx";
+import { normalizeZeroJourney } from "./aprende-zero-journey.ts";
 import { AprendeNotebook, downloadAprendeText } from "./AprendeNotebook.tsx";
 import { AprendeResources } from "./AprendeResources.tsx";
 import { AprendeIALab } from "./AprendeIALab.tsx";
@@ -138,7 +140,7 @@ export function ComunidadPage() {
   const solved = COMMUNITY_MISSIONS.filter((mission) => state.cuaderno.missions[mission.id]?.solved).length;
   const isHidden = (space: Space) => ready && location.space !== space;
   const labs = [
-    { hash: "#lab-empezar-cero", kind: "3 turnos · Recursos limitados", title: "Empezar desde cero", description: "Prueba un intercambio, presenta tu oferta y protege tu tiempo.", tone: "sage" },
+    { hash: "#lab-empezar-cero", kind: "3 turnos · Tu historia cambia", title: "Empezar desde cero", description: "Intercambia, conversa o pon un límite. Cada decisión abre un recorrido distinto.", tone: "sage" },
     { hash: "#calle-viva", kind: "3 negocios · Decisiones y práctica", title: "La Calle Viva", description: "Entra a un taller, una cocina o una tienda. Observa qué cambia con tus decisiones.", tone: "yellow" },
     { hash: "#lab-fundador", kind: "Estrategia · Caso ficticio", title: "El laboratorio del fundador", description: "Haz crecer CÍDIKS entre proyectos, tiempo y educación abierta.", tone: "lavender" },
     { hash: "#lab-branding", kind: "Identidad · Caso ficticio", title: "Una marca que se entiende", description: "Conecta lo que prometes, lo que muestras y la evidencia que tienes.", tone: "terracotta" },
@@ -159,7 +161,10 @@ export function ComunidadPage() {
       <section id="laboratorios" className="container aprende-space" hidden={isHidden("laboratorios")} aria-labelledby="laboratorios-heading"><div className="aprende-section-heading"><div><p className="aprende-kicker">Laboratorios</p><h2 id="laboratorios-heading">Aquí se aprende probando</h2></div><p>Elige un reto. Observa las consecuencias y vuelve a intentarlo con otra estrategia.</p></div>
         <div className="aprende-lab-catalog" hidden={ready && location.lab !== null}>{labs.map((lab) => <a href={lab.hash} className={`aprende-lab-card aprende-idea--${lab.tone}`} key={lab.hash}><span className="aprende-kicker">{lab.kind}</span><h3>{lab.title}</h3><p>{lab.description}</p><span className="aprende-lab-cta">Entrar al laboratorio</span></a>)}</div>
         {ready && location.lab && <a href="#laboratorios" className="aprende-back-link">Elegir otro laboratorio</a>}
-        <div id="lab-empezar-cero" hidden={ready && location.lab !== "cero"}><AprendeZeroLab state={normalizeZeroState(state.activities["empezar-cero"])} onChange={(next) => setActivity("empezar-cero", next)} onSave={(title, text) => saveEvidence("empezar-cero", title, text)} /></div>
+        <div id="lab-empezar-cero" hidden={ready && location.lab !== "cero"}>
+          <AprendeZeroJourney state={normalizeZeroJourney(state.activities["empezar-cero-v2"])} onChange={(next) => setActivity("empezar-cero-v2", next)} onSave={(title, text) => saveEvidence("empezar-cero", title, text)} />
+          {state.activities["empezar-cero"] !== undefined && <details className="cero-legacy"><summary>Tu partida anterior</summary><p>Conservamos tu recorrido y tus notas con sus reglas originales. Puedes retomarlo aquí; la nueva historia se guarda por separado.</p><AprendeZeroLab state={normalizeZeroState(state.activities["empezar-cero"])} onChange={(next) => setActivity("empezar-cero", next)} onSave={(title, text) => saveEvidence("empezar-cero", title, text)} /></details>}
+        </div>
         <div id="calle-viva" hidden={ready && location.lab !== "calle"}><h2>La Calle Viva: pon a prueba tu criterio</h2><p className="aprende-case-label">Tres casos ficticios con consecuencias ilustrativas. Conservamos las prácticas que ya hiciste.</p><CalleVivaSimulator cuaderno={state.cuaderno} onUpdateCuaderno={updateCuaderno} /></div>
         <div id="lab-fundador" hidden={ready && location.lab !== "fundador"}><AprendeStrategy scenario={FOUNDER_GROWTH_LAB} state={normalizeStrategyState(state.activities["fundador"], FOUNDER_GROWTH_LAB.decisions.map((d) => d.id))} onChange={(next) => setActivity("fundador", next)} onSave={(title, text) => saveEvidence("fundador", title, text)} /></div>
         <div id="lab-branding" hidden={ready && location.lab !== "branding"}><AprendeStrategy scenario={BRANDING_LAB} state={normalizeStrategyState(state.activities["branding"], BRANDING_LAB.decisions.map((d) => d.id))} onChange={(next) => setActivity("branding", next)} onSave={(title, text) => saveEvidence("branding", title, text)} /></div>

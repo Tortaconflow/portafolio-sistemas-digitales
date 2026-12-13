@@ -90,7 +90,7 @@ La jugabilidad se construye con decisiones que cambian algo comprensible y con p
 1. **Objetivo visible.** Antes de decidir, la persona entiende su situación y qué necesita resolver.
 2. **Opciones plausibles.** Evitar una respuesta atractiva y dos caricaturas obvias. Cada alternativa debe tener un motivo y un límite que puedan discutirse.
 3. **Consecuencias explicables.** Mostrar qué dato, restricción o costo produce la diferencia. Distinguir simulación de observación real.
-4. **Recursos consistentes.** En Empezar desde cero, las horas limitan las acciones disponibles. El motor no acepta trabajo que excede el tiempo restante. El saldo y la confianza pertenecen al escenario ficticio.
+4. **Recursos consistentes.** En la nueva historia de Empezar desde cero, las horas limitan las acciones disponibles. Se distinguen efectivo, impresiones cubiertas por trueque, horas usadas, horas reservadas y compromisos pendientes. Una propuesta no produce un cobro. La partida anterior conserva sus reglas originales; su indicador de confianza no se utiliza en la historia nueva.
 5. **Reintentos con memoria.** Comparar decisiones conserva el razonamiento previo. Equivocarse no borra la práctica ni obliga a empezar de cero.
 6. **Una acción principal por momento.** El contenido ampliable sigue disponible, pero el recorrido debe permitir entender qué hacer ahora.
 7. **Un producto propio.** El cierre deja una oferta, una reflexión, un acuerdo o una ficha que pueda revisarse y usarse después.
@@ -98,6 +98,12 @@ La jugabilidad se construye con decisiones que cambian algo comprensible y con p
 9. **Ritmo voluntario.** Las duraciones son orientativas. No añadir cuenta regresiva, pérdida de rachas, monedas o recompensas que distraigan del criterio trabajado.
 
 Los laboratorios del fundador y de branding recuperan escenarios anteriores. Sus alternativas y retroalimentación deben seguir afinándose: reunirlos en una interfaz común no convierte automáticamente cada decisión histórica en una actividad pedagógica definitiva.
+
+### Empezar desde cero: consecuencias que recuerdan el recorrido
+
+La [historia de tres turnos](./EMPEZAR-DESDE-CERO.md) usa escenas diferentes según la evidencia, el intercambio o la conversación que produjo la elección anterior. No presupone que una consulta sea un contrato. Permite cerrar la semana sin acuerdo, acotar o rechazar una oferta, entregar un trabajo y distinguir un anticipo de una entrega terminada. Los resultados son reglas ficticias y no predicciones comerciales.
+
+El cierre reúne el recorrido, sus recursos y un **acuerdo de prueba escrito por la persona**, que se guarda en Mi espacio o se descarga. Repetir conserva la reflexión y las decisiones para comparar. Las partidas históricas permanecen en `activities["empezar-cero"]`, bajo «Tu partida anterior»; la historia nueva utiliza `activities["empezar-cero-v2"]` dentro del mismo cuaderno y su respaldo. No se convierten ni recalculan los resultados históricos con reglas nuevas.
 
 ## 6. Completar, revisar y aprender no son el mismo estado
 

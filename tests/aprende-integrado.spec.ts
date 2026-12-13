@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { createAprendeState } from "../src/aprende-storage.ts";
 
 const PATH = "/comunidad/";
 const STORE = "cidiks_aprende_integrado_v1";
@@ -71,13 +72,20 @@ test("el legado se recupera sin reponer notas borradas y los respaldos se combin
   expect(external).toEqual([]);
 });
 
-test("Empezar desde cero reanuda cada turno, respeta las horas y conserva el intento al volver a jugar", async ({ page }) => {
+test("una partida anterior de Empezar desde cero sigue jugable y conserva sus horas, notas e intentos", async ({ page }) => {
+  const previous = createAprendeState();
+  previous.activities["empezar-cero"] = { skill: null, choices: [], revealed: false, finished: false, reflection: "Mi nota del laboratorio anterior.", attempts: [] };
+  await page.addInitScript(({ key, value }) => {
+    if (localStorage.getItem(key) === null) localStorage.setItem(key, value);
+  }, { key: STORE, value: JSON.stringify(previous) });
   await page.goto(`${PATH}#lab-empezar-cero`);
+  await page.getByText("Tu partida anterior", { exact: true }).click();
   const game = page.locator('[aria-labelledby="cero-title"]');
   await game.getByRole("button", { name: /^Diseño y criterio visual/ }).click();
   await game.getByRole("group", { name: "Decisiones del turno 1" }).getByRole("button", { name: /^Proponer un trueque justo/ }).click();
   await expect(game.getByRole("heading", { name: "Así cambia este escenario" })).toBeVisible();
   await page.reload();
+  await page.getByText("Tu partida anterior", { exact: true }).click();
   await expect(game.getByText("Turno 1 de 3", { exact: true })).toBeVisible();
   await expect(game.getByText("6 h", { exact: true })).toBeVisible();
   await game.getByRole("button", { name: "Siguiente turno", exact: true }).click();
@@ -87,6 +95,7 @@ test("Empezar desde cero reanuda cada turno, respeta las horas y conserva el int
   await expect(finalChoices.getByRole("button", { name: /^Aceptar el 40%/ })).toBeDisabled();
   await finalChoices.getByRole("button", { name: /^Mantener tu tarifa por hora/ }).click();
   await game.getByRole("button", { name: "Revisar mi recorrido", exact: true }).click();
+  await expect(game.getByLabel("¿Qué acuerdo pequeño propondrías y qué límite pondrías?", { exact: true })).toHaveValue("Mi nota del laboratorio anterior.");
   const reflection = "Puedo ordenar tres productos. Acordaría una entrega de dos horas antes de aceptar.";
   await game.getByLabel("¿Qué acuerdo pequeño propondrías y qué límite pondrías?", { exact: true }).fill(reflection);
   await game.getByRole("button", { name: "Guardar mi plan", exact: true }).click();
@@ -95,11 +104,122 @@ test("Empezar desde cero reanuda cada turno, respeta las horas y conserva el int
   await game.getByText("Comparar mis 1 intentos anteriores", { exact: true }).click();
   await expect(game.getByText(reflection, { exact: true })).toBeVisible();
   await page.reload();
+  await page.getByText("Tu partida anterior", { exact: true }).click();
   await expect(game.getByRole("heading", { name: "¿Con qué habilidad quieres practicar?" })).toBeVisible();
   await game.getByText("Comparar mis 1 intentos anteriores", { exact: true }).click();
   await expect(game.getByText(reflection, { exact: true })).toBeVisible();
   await page.goto(`${PATH}#mi-espacio`);
   await expect(page.getByText("Mi primer acuerdo · Empezar desde cero", { exact: true })).toBeVisible();
+});
+
+test("una oferta sin respuesta no inventa un cliente ni ingresos y repetir conserva el acuerdo y la partida anterior", async ({ page }) => {
+  const previous = createAprendeState();
+  const legacy = { skill: "diseno", choices: ["trueque-justo"], revealed: true, finished: false, reflection: "Mi intercambio anterior sigue siendo mío.", attempts: [] };
+  previous.activities["empezar-cero"] = legacy;
+  await page.addInitScript(({ key, value }) => {
+    if (localStorage.getItem(key) === null) localStorage.setItem(key, value);
+  }, { key: STORE, value: JSON.stringify(previous) });
+  await page.goto(`${PATH}#lab-empezar-cero`);
+  const game = page.locator('[aria-labelledby="cero-juego-title"]');
+  const meter = (label: string) => game.locator("dt").filter({ hasText: new RegExp(`^${label}$`) }).locator("..").locator("dd");
+  await game.getByRole("button", { name: /^Comunicación y redacción/ }).click();
+  await game.getByRole("group", { name: "Decisiones del turno 1", exact: true }).getByRole("button", { name: /^Crear una muestra pequeña de mi trabajo/ }).click();
+  await expect(game.getByRole("heading", { name: "Así cambia tu recorrido", exact: true })).toBeFocused();
+  await expect(meter("Efectivo del caso")).toHaveText("$0 MXN");
+  await expect(meter("Tiempo disponible")).toHaveText("8 h");
+  await page.reload();
+  await expect(game.getByRole("heading", { name: "Así cambia tu recorrido", exact: true })).toBeVisible();
+  await expect(meter("Tiempo disponible")).toHaveText("8 h");
+  await game.getByRole("button", { name: "Continuar la historia", exact: true }).click();
+  await game.getByRole("group", { name: "Decisiones del turno 2", exact: true }).getByRole("button", { name: /^Publicar donde permiten ofertas/ }).click();
+  await expect(meter("Efectivo del caso")).toHaveText("$0 MXN");
+  await game.getByRole("button", { name: "Continuar la historia", exact: true }).click();
+  const choices = game.getByRole("group", { name: "Decisiones del turno 3", exact: true });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Sin acuerdo: la escena 3 cabe en el ancho del dispositivo").toBe(true);
+  await expect(choices.getByRole("button", { name: /^Acordar, entregar y cobrar una versión inicial/ })).toHaveCount(0);
+  await choices.getByRole("button", { name: /^Cerrar la semana y conservar mi tiempo/ }).click();
+  await game.getByRole("button", { name: "Revisar mi recorrido", exact: true }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Sin acuerdo: el cierre cabe en el ancho del dispositivo").toBe(true);
+  await expect(meter("Efectivo del caso")).toHaveText("$0 MXN");
+  await expect(meter("Tiempo disponible")).toHaveText("7 h");
+  await expect(meter("Impresiones")).toHaveText("Pendientes");
+  await expect(meter("Compromisos")).toHaveText("Ninguno");
+  await expect(game.getByRole("button", { name: "Guardar mi acuerdo", exact: true })).toBeDisabled();
+  const reflection = "Puedo revisar un aviso en una hora. Preguntaré si esa ayuda sirve antes de comprometer una entrega; no incluiría diseño.";
+  await game.getByLabel("Mi acuerdo de prueba", { exact: true }).fill(reflection);
+  await game.getByRole("button", { name: "Guardar mi acuerdo", exact: true }).click();
+  await expect(game.getByText("Acuerdo añadido a Mi espacio.", { exact: true })).toBeVisible();
+  await game.getByRole("button", { name: "Jugar otra estrategia", exact: true }).click();
+  await expect(game.getByRole("heading", { name: "¿Con qué habilidad quieres practicar?", exact: true })).toBeFocused();
+  await page.reload();
+  await expect(game.getByRole("heading", { name: "¿Con qué habilidad quieres practicar?", exact: true })).toBeVisible();
+  await game.getByText("Comparar mis recorridos", { exact: true }).click();
+  await game.getByText("Ver mis decisiones y mi acuerdo", { exact: true }).click();
+  await expect(game.getByText(reflection, { exact: true })).toBeVisible();
+  const activities = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).activities, STORE);
+  expect(activities["empezar-cero"]).toEqual(legacy);
+  expect(activities["empezar-cero-v2"].attempts).toHaveLength(1);
+  expect(activities["empezar-cero-v2"].attempts[0].reflection).toBe(reflection);
+  await page.goto(`${PATH}#mi-espacio`);
+  await expect(page.getByText("Mi acuerdo de prueba · Empezar desde cero", { exact: true })).toBeVisible();
+});
+
+test("un trueque cubre una necesidad sin crear efectivo y el acuerdo entregado se restaura con su respaldo", async ({ page, browser, baseURL }) => {
+  await page.goto(`${PATH}#lab-empezar-cero`);
+  const game = page.locator('[aria-labelledby="cero-juego-title"]');
+  const meter = (label: string) => game.locator("dt").filter({ hasText: new RegExp(`^${label}$`) }).locator("..").locator("dd");
+  await game.getByRole("button", { name: /^Diseño y criterio visual/ }).click();
+  await game.getByRole("group", { name: "Decisiones del turno 1", exact: true }).getByRole("button", { name: /^Acordar una entrega a cambio de impresiones/ }).click();
+  await expect(meter("Efectivo del caso")).toHaveText("$0 MXN");
+  await expect(meter("Impresiones")).toHaveText("Cubiertas");
+  await expect(meter("Tiempo disponible")).toHaveText("6 h");
+  await game.getByRole("button", { name: "Continuar la historia", exact: true }).click();
+  await game.getByRole("group", { name: "Decisiones del turno 2", exact: true }).getByRole("button", { name: /^Mostrar mi entrega y preguntar por una necesidad/ }).click();
+  await expect(meter("Efectivo del caso")).toHaveText("$0 MXN");
+  await expect(meter("Tiempo disponible")).toHaveText("4 h");
+  await game.getByRole("button", { name: "Continuar la historia", exact: true }).click();
+  const choices = game.getByRole("group", { name: "Decisiones del turno 3", exact: true });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Entrega: la escena 3 cabe en el ancho del dispositivo").toBe(true);
+  const completePackage = choices.getByRole("button", { name: /^Acordar, entregar y cobrar el paquete completo/ });
+  await expect(completePackage).toBeDisabled();
+  await expect(completePackage).toContainText("Necesitas 5 h y te quedan 4 h.");
+  await choices.getByRole("button", { name: /^Acordar, entregar y cobrar una versión inicial/ }).click();
+  await expect(meter("Efectivo del caso")).toHaveText("$250 MXN");
+  await expect(meter("Tiempo disponible")).toHaveText("1 h");
+  await expect(meter("Compromisos")).toHaveText("Ninguno");
+  await game.getByRole("button", { name: "Revisar mi recorrido", exact: true }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Entrega: el cierre cabe en el ancho del dispositivo").toBe(true);
+  const reflection = "Propongo ordenar tres productos en dos horas, a cambio de veinte impresiones. Antes confirmaríamos tamaño y fecha; una segunda revisión queda fuera.";
+  await game.getByLabel("Mi acuerdo de prueba", { exact: true }).fill(reflection);
+  const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(result.violations, JSON.stringify(result.violations, null, 2)).toEqual([]);
+  const agreementDownload = page.waitForEvent("download");
+  await game.getByRole("button", { name: "Descargar mi acuerdo", exact: true }).click();
+  const agreement = readFileSync((await (await agreementDownload).path())!, "utf8");
+  expect(agreement).toContain(reflection);
+  expect(agreement).toContain("Efectivo del caso: $250 MXN. Tiempo disponible: 1 h.");
+  expect(agreement).toContain("no son ingresos ni acuerdos reales");
+  await game.getByRole("button", { name: "Guardar mi acuerdo", exact: true }).click();
+  await expect(game.getByText("Acuerdo añadido a Mi espacio.", { exact: true })).toBeVisible();
+  const savedJourney = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).activities["empezar-cero-v2"], STORE);
+  await game.getByRole("link", { name: "Ver mis trabajos", exact: true }).click();
+  await expect(page.getByText("Mi acuerdo de prueba · Empezar desde cero", { exact: true })).toBeVisible();
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Descargar respaldo JSON", exact: true }).click();
+  const exported = readFileSync((await (await downloadPromise).path())!, "utf8");
+
+  const emptyBrowser = await browser.newContext({ baseURL });
+  const restored = await emptyBrowser.newPage();
+  await restored.goto(`${PATH}#mi-espacio`, { waitUntil: "networkidle" });
+  await restored.getByLabel("Importar respaldo JSON", { exact: true }).setInputFiles({ name: "recorrido.json", mimeType: "application/json", buffer: Buffer.from(exported) });
+  await restored.getByRole("button", { name: "Combinar con mi cuaderno", exact: true }).click();
+  await expect(restored.getByText("Mi acuerdo de prueba · Empezar desde cero", { exact: true })).toBeVisible();
+  await restored.goto(`${PATH}#lab-empezar-cero`);
+  const restoredGame = restored.locator('[aria-labelledby="cero-juego-title"]');
+  await expect(restoredGame.getByLabel("Mi acuerdo de prueba", { exact: true })).toHaveValue(reflection);
+  expect(await restored.evaluate((key) => JSON.parse(localStorage.getItem(key)!).activities["empezar-cero-v2"], STORE)).toEqual(savedJourney);
+  await expect(restoredGame.locator("dt").filter({ hasText: /^Efectivo del caso$/ }).locator("..").locator("dd")).toHaveText("$250 MXN");
+  await emptyBrowser.close();
 });
 
 test("IA permite comparar una decisión, escribir una ficha y retomar el trabajo sin confundirlo con una certificación", async ({ page }) => {

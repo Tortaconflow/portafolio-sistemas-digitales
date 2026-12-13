@@ -6,7 +6,11 @@ El plan de noviembre se conserva debajo como antecedente. El fundador pidió rec
 
 El alcance desarrollado incluye continuidad de datos y la unidad 1 de IA con decisiones, retroalimentación y producto propio. El mapa actual, las fuentes preservadas, los límites y el piloto pendiente están en [la guía de integración y pedagogía](docs/aprende/INTEGRACION-Y-PEDAGOGIA.md). La interfaz interactiva funciona con React sobre HTML generado; el prototipo no requiere un proveedor de IA de pago. El despliegue de esta integración en el dominio principal y la validación educativa se registran por separado.
 
-## Plan original conservado
+## Siguiente ciclo de aprendizaje
+
+La continuación incorpora una [historia ramificada de Empezar desde cero](docs/aprende/EMPEZAR-DESDE-CERO.md). Su objetivo es distinguir propuesta, acuerdo y entrega dentro de recursos limitados. Conserva la identidad Cidi, las partidas anteriores y el respaldo del cuaderno. El siguiente paso pedagógico es observar explicaciones y acuerdos escritos en un piloto; los resultados del juego y de las pruebas técnicas no sustituyen esa observación.
+
+## Antecedente de planeación
 
 Documento de planeación. Solo cubre la evolución hacia CÍDIKS Comunidad. El estado vigente está en `ESTADO_CIDIKS.md`. No contiene secretos ni datos personales.
 
