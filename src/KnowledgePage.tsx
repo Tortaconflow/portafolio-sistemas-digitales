@@ -73,6 +73,12 @@ export function SiteHeader({ currentPath }: { currentPath?: string } = {}) {
 export function SiteFooter() {
   return (
     <footer className="editorial-footer container">
+      <nav className="aero-footer-journeys" aria-label="Explorar el ecosistema CÍDIKS">
+        <a href="/#servicios">Soluciones digitales</a>
+        <a href="/comunidad/">Aprender jugando</a>
+        <a href="/conocimiento/">Guías abiertas</a>
+        <a href="/asesor-ia/">Preparar un diagnóstico</a>
+      </nav>
       <a href="/#inicio">Cídiks · Reily Castro</a>
       <p>Comprender la raíz. Construir con sentido. · Oaxaca, México</p>
       <a href="/#contacto">Cuéntame qué quieres resolver ↗</a>

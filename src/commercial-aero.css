@@ -67,3 +67,51 @@
 @media (prefers-reduced-motion: reduce) {
   .raiz .raiz-community-paths a { transition: none; }
 }
+
+
+/* Organic Aero extends through commercial detail views and editorial routes. */
+.view-title, .diagnostic-section .diagnostic-intro, .advisor .advisor-intro {
+  border-radius: 24px;
+  background: linear-gradient(120deg, #e6f7fd, #eefaf2 62%, #f9fcff);
+  border: 1px solid #c5e6e9;
+  padding: clamp(25px, 4vw, 46px);
+}
+.view-title h1, .diagnostic-intro h1, .advisor .advisor-intro h1 { color: #123c53; }
+.view-title .eyebrow, .diagnostic-intro .eyebrow { color: #155c74; }
+.view-switcher a[aria-current="page"] { background: #165c75; border-color: #165c75; }
+.view-switcher a:hover:not([aria-current="page"]) { background: #e3f7f8; border-color: #14667c; color: #124d65; }
+.price-panel, .featured-project-card, .advisor .advisor-wizard {
+  border-color: #c3dfe3;
+  box-shadow: 0 12px 32px rgba(18, 82, 104, .07);
+}
+.aero-next-path {
+  margin-block: clamp(38px, 6vw, 70px);
+  padding: clamp(22px, 4vw, 38px);
+  border-radius: 22px;
+  background: linear-gradient(120deg, #0c405a, #145e77);
+  color: #f4fcff;
+}
+.aero-next-path h2 { color: #fff; margin: 6px 0 12px; font-size: clamp(1.65rem, 3vw, 2.5rem); }
+.aero-next-path .eyebrow { color: #c9f0e5; }
+.aero-next-path > p:not(.eyebrow) { max-width: 65ch; }
+.aero-next-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+.aero-next-links a { display: flex; flex-direction: column; gap: 7px; min-height: 104px; padding: 18px; background: #f5fffe; border-radius: 13px; color: #16465e; text-decoration: none; border: 2px solid transparent; }
+.aero-next-links a:hover, .aero-next-links a:focus-visible { background: #e2f8f4; border-color: #63b9bd; color: #0b455d; }
+.aero-next-links a strong { font-size: 1.04rem; }
+.aero-next-links a span { line-height: 1.5; font-size: .9rem; }
+.editorial-header { background: #f1fbfb; border-bottom-color: #cae9ec; }
+.editorial-main { background: linear-gradient(#f1f9fb, #fff 410px); border-radius: 15px; }
+.editorial-main .editorial-breadcrumb { color: #365c66; }
+.editorial-article-head h1, .editorial-main h1 { color: #123c53; }
+.editorial-footer { border-top-color: #b6d9df; }
+.aero-footer-journeys { display: flex; gap: 10px 22px; flex-wrap: wrap; width: 100%; margin-bottom: 18px; }
+.aero-footer-journeys a { display: inline-flex; align-items: center; min-height: 44px; color: #13526b; text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
+.advisor .advisor-intro { max-width: 920px; margin-bottom: 16px; }
+.aero-advisor-choices { display: flex; flex-wrap: wrap; gap: 10px; max-width: 920px; margin: 0 auto 28px; }
+.aero-advisor-choices a { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 16px; border-radius: 10px; background: #e4f4f5; border: 1px solid #b4dadd; color: #12566d; text-decoration: none; font-weight: 700; }
+.aero-advisor-choices a:hover { background: #d1edee; border-color: #176a7c; }
+@media (max-width: 750px) {
+  .aero-next-links { grid-template-columns: minmax(0, 1fr); }
+  .aero-next-path { border-radius: 14px; }
+  .view-title, .diagnostic-section .diagnostic-intro, .advisor .advisor-intro { padding: 22px; border-radius: 15px; }
+}

@@ -152,3 +152,19 @@ test("home accesible WCAG 2.1 A/AA y sin desbordes en móvil y escritorio", asyn
     await expect(nav.getByRole("link", { name: "Contacto" })).toBeVisible();
   }
 });
+
+
+test("el ecosistema conserva navegación entre comercio, diagnóstico, guías y Comunidad", async ({ page }) => {
+  await page.goto("/#servicios");
+  const bridge = page.getByRole("complementary", { name: "Continúa tu recorrido en CÍDIKS" });
+  await expect(bridge).toBeVisible();
+  await expect(bridge.getByRole("link")).toHaveCount(3);
+  await expect(bridge.getByRole("link", { name: /Aprender jugando/ })).toHaveAttribute("href", "/comunidad/");
+  await bridge.getByRole("link", { name: /Consultar las guías/ }).click();
+  await expect(page).toHaveURL(/\/conocimiento\/$/);
+  const ecosystem = page.getByRole("navigation", { name: "Explorar el ecosistema CÍDIKS" });
+  await expect(ecosystem.getByRole("link")).toHaveCount(4);
+  await ecosystem.getByRole("link", { name: "Preparar un diagnóstico" }).click();
+  await expect(page).toHaveURL(/\/asesor-ia\/$/);
+  await expect(page.getByRole("navigation", { name: "Otras formas de explorar CÍDIKS" }).getByRole("link")).toHaveCount(2);
+});

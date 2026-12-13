@@ -19,6 +19,10 @@ export function AdvisorPage() {
             que puedas revisar antes de conversar con CÍDIKS.</p>
           <p className="advisor-mode">Asesor guiado CÍDIKS · Diagnóstico paso a paso con reglas guiadas · Sin IA conectada</p>
         </div>
+        <nav className="aero-advisor-choices" aria-label="Otras formas de explorar CÍDIKS">
+          <a href="/#servicios">Ver soluciones digitales</a>
+          <a href="/comunidad/#academia">Practicar IA en Comunidad</a>
+        </nav>
         <div id="advisor-root">
           <p>El recorrido guiado requiere JavaScript. La información de esta página
             y las <a href="/conocimiento/">guías de CÍDIKS</a> siguen disponibles.
