@@ -25,7 +25,7 @@ export function AprendeHeader() {
     return () => window.removeEventListener("keydown", close);
   }, [open]);
   return <><a className="skip-link" href="#main">Ir al contenido</a><header className="aprende-aero-header"><div className="container">
-    <a href="/#inicio" className="aprende-aero-brand" aria-label="Cídiks · Reily Castro · Inicio"><img src="/brand/symbol/cidiks-symbol-color.svg" width="40" height="40" alt="" /><span><img src="/brand/wordmark/cidiks-wordmark.svg" width="104" height="32" alt="CÍDIKS" /><small>un mundo para aprender</small></span></a>
+    <a href="/#inicio" className="aprende-aero-brand" aria-label="CÍDIKS un mundo para aprender · Inicio"><img src="/brand/symbol/cidiks-symbol-color.svg" width="40" height="40" alt="" /><span><img src="/brand/wordmark/cidiks-wordmark.svg" width="104" height="32" alt="CÍDIKS" /><small>un mundo para aprender</small></span></a>
     <button className="aprende-menu-toggle" type="button" aria-expanded={open} aria-controls="aprende-institutional-nav" aria-label={open ? "Cerrar navegación" : "Abrir navegación"} ref={toggle} onClick={() => setOpen(!open)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d={open ? "m6 6 12 12M6 18 18 6" : "M4 7h16M4 12h16M4 17h16"} /></svg></button>
     <nav id="aprende-institutional-nav" aria-label="Principal" data-open={open} onClick={() => setOpen(false)}><a href="/comunidad/" aria-current="page">Comunidad</a><a href="/conocimiento/">Conocimiento</a><a href="/asesor-ia/">Diagnóstico</a><a href="/#casos">Proyectos</a><a href="/#contacto" className="aprende-institutional-cta">Quiero un diagnóstico <span aria-hidden="true">↗</span></a></nav>
   </div></header></>;
