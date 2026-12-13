@@ -220,6 +220,58 @@ test("recursos: los verificados muestran todos sus datos y abren de forma segura
   for (const r of publicPending) await expect(section.getByText(COMMUNITY_INSTITUTIONS[r.institutionId].name, { exact: true })).toBeVisible();
 });
 
+test("la práctica de los tres locales sobrevive a cambiar de misión y recargar, incluso vacía", async ({ page }) => {
+  await page.goto(PATH);
+  const offerTab = page.getByRole("tab", { name: /Taller «Bruma Textil»/ });
+  const timeTab = page.getByRole("tab", { name: /Cocina y Café «La Raíz»/ });
+  const channelsTab = page.getByRole("tab", { name: /Tienda «Esquina Viva»/ });
+  const offer = page.getByRole("group", { name: "Elementos de una oferta clara" });
+  const times = page.getByRole("group", { name: "Veces al día" });
+  const minutes = page.getByRole("group", { name: "Minutos por vez" });
+  const channels = page.getByRole("group", { name: "Puntos de presencia local" });
+
+  // Cambiar la selección inicial evita que una vuelta a defaults pueda pasar por restauración.
+  await offer.getByRole("checkbox").first().click();
+  await offer.getByRole("checkbox", { name: /2\. Precio claro/ }).click();
+  await timeTab.click();
+  await times.getByRole("button", { name: "12 veces", exact: true }).click();
+  await minutes.getByRole("button", { name: "10 min", exact: true }).click();
+  await channelsTab.click();
+  await channels.getByRole("checkbox").nth(0).click();
+  await channels.getByRole("checkbox").nth(1).click();
+
+  const expectSavedPractice = async () => {
+    await offerTab.click();
+    await expect(offer.getByRole("checkbox").first()).toHaveAttribute("aria-checked", "false");
+    await expect(offer.getByRole("checkbox", { name: /2\. Precio claro/ })).toHaveAttribute("aria-checked", "true");
+    await timeTab.click();
+    await expect(times.getByRole("button", { name: "12 veces", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(minutes.getByRole("button", { name: "10 min", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await channelsTab.click();
+    await expect(channels.getByRole("checkbox").nth(0)).toHaveAttribute("aria-checked", "true");
+    await expect(channels.getByRole("checkbox").nth(1)).toHaveAttribute("aria-checked", "true");
+    await expect(channels.getByRole("checkbox").nth(2)).toHaveAttribute("aria-checked", "false");
+  };
+
+  await expectSavedPractice();
+  await page.reload();
+  await expectSavedPractice();
+  await expect(page.locator(".taller-pulse")).toContainText("0/3 retos");
+
+  // Una selección vacía es intencional: la fotografía por defecto no debe reaparecer.
+  await channels.getByRole("checkbox").nth(0).click();
+  await channels.getByRole("checkbox").nth(1).click();
+  await offerTab.click();
+  await offer.getByRole("checkbox", { name: /2\. Precio claro/ }).click();
+  await timeTab.click();
+  await offerTab.click();
+  await expect(offer.locator('[aria-checked="true"]')).toHaveCount(0);
+  await page.reload();
+  await expect(offer.locator('[aria-checked="true"]')).toHaveCount(0);
+  await channelsTab.click();
+  await expect(channels.locator('[aria-checked="true"]')).toHaveCount(0);
+});
+
 test("simulador La Calle Viva, laboratorios táctiles y persistencia local en Mi Cuaderno", async ({ page }) => {
   await page.goto(PATH);
 
@@ -261,4 +313,5 @@ test("simulador La Calle Viva, laboratorios táctiles y persistencia local en Mi
   await expect(page.locator(".taller-pulse")).toContainText("0/3 retos");
   await expect(page.locator(".taller-pulse")).toContainText("0/15 pasos");
 });
+
 

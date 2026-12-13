@@ -8,11 +8,13 @@ import {
 } from "./comunidad-misiones.ts";
 import { COMMUNITY_INSTITUTIONS, COMMUNITY_RESOURCES, type VerifiedCommunityResource } from "./comunidad-recursos.ts";
 import { CalleVivaSceneSvg } from "./ComunidadIllustrations.tsx";
+import { normalizeMissionLabState, type MissionLabState } from "./comunidad-lab-state.ts";
 
 export interface MissionSavedState {
   decisionId?: string;
   retrievalId?: string;
   solved?: boolean;
+  lab?: MissionLabState;
 }
 
 export interface CuadernoState {
@@ -117,13 +119,18 @@ function MeterSegments({
   );
 }
 
-function HandsOnLab({ mission }: { mission: CommunityMission }) {
-  const [activePieces, setActivePieces] = useState<string[]>(["foto-oficio"]);
-  const [timesPerDay, setTimesPerDay] = useState<number>(18);
-  const [minutesEach, setMinutesEach] = useState<number>(6);
-  const [fixedChannels, setFixedChannels] = useState<string[]>([]);
-
+function HandsOnLab({
+  mission,
+  savedLab,
+  onChange,
+}: {
+  mission: CommunityMission;
+  savedLab?: MissionLabState;
+  onChange: (next: MissionLabState) => void;
+}) {
   if (mission.lab.kind === "offer-builder") {
+    const lab = normalizeMissionLabState(mission.lab, savedLab);
+    const { activePieces } = lab;
     const pieces = mission.lab.pieces;
     const enabledCount = pieces.filter((p) => activePieces.includes(p.id)).length;
     const remainingDoubts = pieces.length - enabledCount;
@@ -148,11 +155,12 @@ function HandsOnLab({ mission }: { mission: CommunityMission }) {
                   aria-checked={isOn}
                   className={`calle-toggle-btn ${isOn ? "is-on" : ""}`}
                   onClick={() =>
-                    setActivePieces((prev) =>
-                      prev.includes(piece.id)
-                        ? prev.filter((id) => id !== piece.id)
-                        : [...prev, piece.id],
-                    )
+                    onChange({
+                      ...lab,
+                      activePieces: isOn
+                        ? activePieces.filter((id) => id !== piece.id)
+                        : [...activePieces, piece.id],
+                    })
                   }
                 >
                   <span className="calle-toggle-box" aria-hidden="true">
@@ -200,6 +208,8 @@ function HandsOnLab({ mission }: { mission: CommunityMission }) {
   }
 
   if (mission.lab.kind === "time-lab") {
+    const lab = normalizeMissionLabState(mission.lab, savedLab);
+    const { timesPerDay, minutesEach } = lab;
     const monthlyHours = Math.round(((timesPerDay * minutesEach * 22) / 60) * 10) / 10;
     const orderedHours = Math.round(((timesPerDay * Math.max(1, Math.round(minutesEach / 3)) * 22) / 60) * 10) / 10;
     const savedHours = Math.max(0, Math.round((monthlyHours - orderedHours) * 10) / 10);
@@ -224,7 +234,7 @@ function HandsOnLab({ mission }: { mission: CommunityMission }) {
                     type="button"
                     aria-pressed={timesPerDay === val}
                     className={`calle-num-chip ${timesPerDay === val ? "is-selected" : ""}`}
-                    onClick={() => setTimesPerDay(val)}
+                    onClick={() => onChange({ ...lab, timesPerDay: val })}
                   >
                     {val} veces
                   </button>
@@ -241,7 +251,7 @@ function HandsOnLab({ mission }: { mission: CommunityMission }) {
                     type="button"
                     aria-pressed={minutesEach === val}
                     className={`calle-num-chip ${minutesEach === val ? "is-selected" : ""}`}
-                    onClick={() => setMinutesEach(val)}
+                    onClick={() => onChange({ ...lab, minutesEach: val })}
                   >
                     {val} min
                   </button>
@@ -273,6 +283,8 @@ function HandsOnLab({ mission }: { mission: CommunityMission }) {
     );
   }
 
+  const lab = normalizeMissionLabState(mission.lab, savedLab);
+  const { fixedChannels } = lab;
   const items = mission.lab.contradictions;
   const alignedCount = fixedChannels.length;
   const pct = Math.round((alignedCount / items.length) * 100);
@@ -303,11 +315,12 @@ function HandsOnLab({ mission }: { mission: CommunityMission }) {
               aria-checked={isFixed}
               className={`calle-channel-card ${isFixed ? "is-fixed" : ""}`}
               onClick={() =>
-                setFixedChannels((prev) =>
-                  prev.includes(item.id)
-                    ? prev.filter((x) => x !== item.id)
-                    : [...prev, item.id],
-                )
+                onChange({
+                  ...lab,
+                  fixedChannels: isFixed
+                    ? fixedChannels.filter((id) => id !== item.id)
+                    : [...fixedChannels, item.id],
+                })
               }
             >
               <span className="calle-channel-head">
@@ -531,7 +544,12 @@ export function CalleVivaSimulator({
         </div>
 
         {/* ACTO II · MESA DE PRUEBA MANIPULABLE */}
-        <HandsOnLab key={mission.id} mission={mission} />
+        <HandsOnLab
+          key={mission.id}
+          mission={mission}
+          savedLab={saved.lab}
+          onChange={(lab) => setMissionPatch({ lab })}
+        />
 
         {/* ACTO III · COMPRENSIÓN Y SELLO DE CRITERIO */}
         <div className="calle-act calle-act--closing">
@@ -818,3 +836,4 @@ export function MiCuadernoPanel({
     </div>
   );
 }
+
