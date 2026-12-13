@@ -17,7 +17,7 @@ test("HTML sin JavaScript: metadatos, tres rutas completas y acceso directo a la
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", COMMUNITY_PAGE.description);
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Las grandes ideas empiezan jugando");
-  const heroImage = page.locator('img[src="/aprende/cidi-aero-hero-v2.webp"]');
+  const heroImage = page.locator('.aprende-aero-hero img[src="/aprende/cidi-aero-hero-v2.webp"]');
   await expect(heroImage).toBeVisible();
   await expect.poll(() => heroImage.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
   for (const route of COMMUNITY_ROUTES) {
