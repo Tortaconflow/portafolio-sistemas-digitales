@@ -263,7 +263,7 @@ test("la práctica de los tres locales sobrevive a cambiar de misión y recargar
   await expectSavedPractice();
   await page.reload();
   await expectSavedPractice();
-  await expect(page.locator(".taller-pulse")).toContainText("0/3 retos");
+  await expect(page.locator(".taller-pulse")).toContainText("0/3 en La Calle Viva");
 
   // Una selección vacía es intencional: la fotografía por defecto no debe reaparecer.
   await channels.getByRole("checkbox").nth(0).click();
@@ -296,7 +296,7 @@ test("simulador La Calle Viva, laboratorios táctiles y persistencia local en Mi
 
   // 3. Resolver comprobación de criterio para desbloquear el reto en el pulso local
   await page.getByRole("group", { name: "Comprobación de criterio" }).getByRole("button", { name: /Revisar que precio, qué incluye/ }).click();
-  await expect(page.locator(".taller-pulse")).toContainText("1/3 retos");
+  await expect(page.locator(".taller-pulse")).toContainText("1/3 en La Calle Viva");
 
   // 4. Cambiar al Local 02 (Laboratorio de tiempo) y Local 03 (Inspector de canales)
   await page.getByRole("tab", { name: /Cocina y Café «La Raíz»/ }).click();
@@ -314,11 +314,11 @@ test("simulador La Calle Viva, laboratorios táctiles y persistencia local en Mi
   await expect(page.locator(".taller-pulse")).toContainText("1/15 pasos");
 
   await page.reload();
-  await expect(page.locator(".taller-pulse")).toContainText("1/3 retos");
+  await expect(page.locator(".taller-pulse")).toContainText("1/3 en La Calle Viva");
   await expect(page.locator(".taller-pulse")).toContainText("1/15 pasos");
 
   await page.locator("#mi-cuaderno").getByRole("button", { name: "Reiniciar cuaderno" }).click();
-  await expect(page.locator(".taller-pulse")).toContainText("0/3 retos");
+  await expect(page.locator(".taller-pulse")).toContainText("0/3 en La Calle Viva");
   await expect(page.locator(".taller-pulse")).toContainText("0/15 pasos");
 });
 

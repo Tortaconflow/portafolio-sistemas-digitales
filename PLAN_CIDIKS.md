@@ -1,5 +1,13 @@
 # PLAN · CÍDIKS Comunidad
 
+## Continuidad del plan · 13 de diciembre de 2026
+
+El plan de noviembre se conserva debajo como antecedente. El fundador pidió recuperar las versiones y evolucionar el hero editorial con Explorar, Laboratorios, Academia IA y Mi espacio. La integración está en `feat/aprende-laboratorio-integrado` ([PR #20](https://github.com/Tortaconflow/portafolio-sistemas-digitales/pull/20)); el estado vigente y la vista privada figuran en [ESTADO_CIDIKS.md](ESTADO_CIDIKS.md).
+
+El alcance desarrollado incluye continuidad de datos y la unidad 1 de IA con decisiones, retroalimentación y producto propio. El mapa actual, las fuentes preservadas, los límites y el piloto pendiente están en [la guía de integración y pedagogía](docs/aprende/INTEGRACION-Y-PEDAGOGIA.md). La interfaz interactiva funciona con React sobre HTML generado; el prototipo no requiere un proveedor de IA de pago. El despliegue de esta integración en el dominio principal y la validación educativa se registran por separado.
+
+## Plan original conservado
+
 Documento de planeación. Solo cubre la evolución hacia CÍDIKS Comunidad. El estado vigente está en `ESTADO_CIDIKS.md`. No contiene secretos ni datos personales.
 
 ## 1. Visión

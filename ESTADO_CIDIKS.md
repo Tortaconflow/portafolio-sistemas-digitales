@@ -1,5 +1,22 @@
 # ESTADO · CÍDIKS Comunidad
 
+## Estado vigente · 13 de diciembre de 2026
+
+El fundador eligió evolucionar el **hero editorial y los cuatro espacios**. La rama de continuación es `feat/aprende-laboratorio-integrado`, [PR #20](https://github.com/Tortaconflow/portafolio-sistemas-digitales/pull/20). Parte de `75fe7ed` y reúne esa experiencia con La Calle Viva, el Cuaderno de Taller, notas, trabajos propios, recuperación de cinco formatos históricos y la primera unidad jugable de IA.
+
+- [Guía de integración y pedagogía](docs/aprende/INTEGRACION-Y-PEDAGOGIA.md): comportamiento, fuentes, criterios y siguientes unidades.
+- [Manifiesto de recuperación](docs/aprende/RECUPERACION.json): commits completos, hero original y tres ramas `recuperado/aprende-20261213-*` para conservar los árboles anteriores.
+- [Guion de la primera unidad](docs/aprende/UNIDAD-1-IA.md): fuente pedagógica completa. Su implementación está en `src/AprendeIALab.tsx`; el piloto educativo continúa pendiente.
+- [Vista privada de revisión](https://cidiks-aprende-integrado-1312.c-diks-9498.chatgpt.site/comunidad/): compilación para el propietario. No implica merge a `main` ni publicación de esta integración en `reilycastro.com`.
+
+La verificación automatizada vigente se consulta en el PR y sus Actions, por commit. El guardado es local al origen: para cambiar de dominio o dispositivo se exporta e importa un respaldo desde Mi espacio. No borrar las claves históricas ni sustituir las ramas originales. El kit CIDI / Organic Aero todavía no se recuperó; está documentado como pendiente, no reconstruido.
+
+**Continuar desde aquí:** comprobar la rama y el último SHA del PR; revisar sus pruebas; después profundizar un caso y observar un piloto voluntario. Completar botones o producir un ingreso simulado no demuestra aprendizaje ni certifica dominio.
+
+## Registro histórico del MVP y de su prepublicación
+
+Lo que sigue conserva el estado y las instrucciones de aquellas entregas. Sus referencias a «solo local», «sin JavaScript», «nada publicado», ramas y conteos de pruebas describen ese momento; no sustituyen el estado de integración anterior.
+
 Actualizar al cerrar cada tarea importante. Sin secretos ni datos personales. Plan completo en `PLAN_CIDIKS.md` (prepublicación en la sección 7 y piloto en la 8).
 
 ## Fase actual
