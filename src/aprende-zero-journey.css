@@ -46,7 +46,9 @@
 .cero-legacy > summary { cursor: pointer; padding: 16px 0; min-height: 48px; color: #26546c; font-weight: 700; }
 .cero-legacy > p { color: #3a5d70; font-size: .9375rem; }
 @media (max-width: 640px) {
-  .cero-journey-header { grid-template-columns: minmax(0, 1fr) 76px; gap: 12px; align-items: start; }
+  .cero-journey-header { display: block; position: relative; }
+  .cero-journey-header .aprende-kicker, .cero-journey-header h2 { padding-right: 82px; }
+  .cero-cidi { position: absolute; top: 0; right: 0; width: 70px; }
   .cero-cidi img { width: 68px; height: 68px; }
   .cero-cidi span { font-size: .875rem; }
   .aprende-app .cero-ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
