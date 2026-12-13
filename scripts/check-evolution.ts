@@ -150,8 +150,8 @@ assert.ok(!/<a[\s>]/.test(pendingHtml), "Los recursos pendientes no llevan enlac
 const knowledgeIndex = readFileSync("dist/conocimiento/index.html", "utf8");
 assert.equal(
   knowledgeIndex.split(`href="${COMMUNITY_PAGE.path}"`).length - 1,
-  2,
-  "Conocimiento enlaza a Comunidad desde el encabezado y desde su cuerpo",
+  3,
+  "Conocimiento enlaza a Comunidad desde encabezado, cuerpo y navegación del ecosistema",
 );
 const homeLinks = html.split(`href="${COMMUNITY_PAGE.path}"`).length - 1;
 assert.ok(homeLinks >= 3, `La home enlaza a Comunidad desde varios bloques (${homeLinks})`);
