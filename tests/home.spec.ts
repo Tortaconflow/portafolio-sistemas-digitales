@@ -77,9 +77,14 @@ test("necesidades y Comunidad: seis servicios y un acceso breve a las rutas grat
   }
 
   const learn = page.locator("#aprende");
-  await expect(learn.getByRole("link")).toHaveCount(1);
+  await expect(learn.getByRole("link")).toHaveCount(5);
   await expect(learn).toContainText(raiz.learn.text);
-  await learn.getByRole("link").click();
+  await expect(learn.getByRole("heading", { name: "Las grandes ideas empiezan jugando." })).toBeVisible();
+  await expect(learn.getByRole("img", { name: /Cidi en el mundo azul/ })).toBeVisible();
+  for (const hash of ["#explorar", "#laboratorios", "#academia"]) {
+    await expect(learn.locator(`a[href="/comunidad/${hash}"]`)).toHaveCount(1);
+  }
+  await learn.getByRole("link", { name: new RegExp(raiz.learn.action) }).click();
   await expect(page).toHaveURL(/\/comunidad\/$/);
 });
 
