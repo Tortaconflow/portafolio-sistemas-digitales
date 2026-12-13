@@ -77,9 +77,14 @@ test("necesidades y Comunidad: seis servicios y un acceso breve a las rutas grat
   }
 
   const learn = page.locator("#aprende");
-  await expect(learn.getByRole("link")).toHaveCount(1);
+  await expect(learn.getByRole("link")).toHaveCount(5);
   await expect(learn).toContainText(raiz.learn.text);
-  await learn.getByRole("link").click();
+  await expect(learn.getByRole("heading", { name: "Las grandes ideas empiezan jugando." })).toBeVisible();
+  await expect(learn.getByRole("img", { name: /Cidi en el mundo azul/ })).toBeVisible();
+  for (const hash of ["#explorar", "#laboratorios", "#academia"]) {
+    await expect(learn.locator(`a[href="/comunidad/${hash}"]`)).toHaveCount(1);
+  }
+  await learn.getByRole("link", { name: new RegExp(raiz.learn.action) }).click();
   await expect(page).toHaveURL(/\/comunidad\/$/);
 });
 
@@ -146,4 +151,20 @@ test("home accesible WCAG 2.1 A/AA y sin desbordes en móvil y escritorio", asyn
     await expect(nav.getByRole("link").first()).toHaveText("Comunidad");
     await expect(nav.getByRole("link", { name: "Contacto" })).toBeVisible();
   }
+});
+
+
+test("el ecosistema conserva navegación entre comercio, diagnóstico, guías y Comunidad", async ({ page }) => {
+  await page.goto("/#servicios");
+  const bridge = page.getByRole("complementary", { name: "Continúa tu recorrido en CÍDIKS" });
+  await expect(bridge).toBeVisible();
+  await expect(bridge.getByRole("link")).toHaveCount(3);
+  await expect(bridge.getByRole("link", { name: /Aprender jugando/ })).toHaveAttribute("href", "/comunidad/");
+  await bridge.getByRole("link", { name: /Consultar las guías/ }).click();
+  await expect(page).toHaveURL(/\/conocimiento\/$/);
+  const ecosystem = page.getByRole("navigation", { name: "Explorar el ecosistema CÍDIKS" });
+  await expect(ecosystem.getByRole("link")).toHaveCount(4);
+  await ecosystem.getByRole("link", { name: "Preparar un diagnóstico" }).click();
+  await expect(page).toHaveURL(/\/asesor-ia\/$/);
+  await expect(page.getByRole("navigation", { name: "Otras formas de explorar CÍDIKS" }).getByRole("link")).toHaveCount(2);
 });

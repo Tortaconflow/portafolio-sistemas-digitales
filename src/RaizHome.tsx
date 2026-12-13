@@ -261,12 +261,27 @@ export function RaizHome() {
       <ProjectRoll />
       <div className="raiz-wrap"><a className="raiz-text-link" href="#ingenieria">Explorar seis casos de ingeniería aplicada <Arrow /></a></div>
 
-      <section id="aprende" className="raiz-wrap raiz-section raiz-learn" aria-labelledby="raiz-learn">
-        <div>
-          <h2 id="raiz-learn">{r.learn.title}</h2>
-          <p>{r.learn.text}</p>
+      <section id="aprende" className="raiz-community" aria-labelledby="raiz-learn">
+        <div className="raiz-wrap raiz-community-layout">
+          <div className="raiz-community-lead">
+            <p className="raiz-label">CÍDIKS · Aprender también es construir</p>
+            <h2 id="raiz-learn">Las grandes ideas empiezan jugando.</h2>
+            <p>{r.learn.text} En la comunidad puedes practicar decisiones, explorar IA con criterio y guardar tu propio trabajo. No necesitas tener un negocio para empezar.</p>
+            <div className="raiz-community-actions">
+              <a className="raiz-button" href="/comunidad/">{r.learn.action} <Arrow /></a>
+              <a className="raiz-text-link" href="/comunidad/#lab-empezar-cero">Probar un reto sin costo <Arrow /></a>
+            </div>
+            <p className="raiz-community-footnote">La educación abierta es parte de CÍDIKS. Las soluciones para negocios se consultan por separado.</p>
+          </div>
+          <div className="raiz-community-world">
+            <img src="/aprende/cidi-aero-hero-v2.webp" alt="Cidi en el mundo azul de CÍDIKS Aprende, con cielo, agua y vegetación." width="1024" height="1024" loading="lazy" decoding="async" />
+            <div className="raiz-community-paths" aria-label="Tres maneras de comenzar">
+              <a href="/comunidad/#explorar"><strong>01 · Explorar</strong><span>Encuentra una idea y llévala a una práctica.</span></a>
+              <a href="/comunidad/#laboratorios"><strong>02 · Laboratorios</strong><span>Decide, observa consecuencias y vuelve a intentar.</span></a>
+              <a href="/comunidad/#academia"><strong>03 · Academia IA</strong><span>Verifica información y crea una ficha propia.</span></a>
+            </div>
+          </div>
         </div>
-        <a className="raiz-button raiz-button-outline" href="/comunidad/">{r.learn.action} <Arrow /></a>
       </section>
 
       <OriginSection />

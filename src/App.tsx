@@ -1251,6 +1251,16 @@ export function App() {
         {view === "perfil" && profilePanel === "contacto" && (
           <Contact interest={interest} />
         )}
+        {view !== "inicio" && <aside className="container aero-next-path" aria-label="Continúa tu recorrido en CÍDIKS">
+          <p className="eyebrow">Un mismo ecosistema · CÍDIKS</p>
+          <h2>¿Qué quieres hacer después?</h2>
+          <p>Aprender por tu cuenta, explorar una solución digital o conversar sobre tu proyecto. Elige tu siguiente paso.</p>
+          <div className="aero-next-links">
+            <a href="/comunidad/"><strong>Aprender jugando</strong><span>Laboratorios, Academia IA y trabajos propios.</span></a>
+            <a href="/conocimiento/"><strong>Consultar las guías</strong><span>Explicaciones gratuitas para tomar mejores decisiones.</span></a>
+            <a href="#servicios"><strong>Explorar soluciones</strong><span>Diseño web, identidad y herramientas para negocios.</span></a>
+          </div>
+        </aside>}
         {view === "perfil" && pending.length > 0 && (
           <aside className="container pending-section">
             <details>
