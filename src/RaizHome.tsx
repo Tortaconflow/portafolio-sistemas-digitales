@@ -1,8 +1,12 @@
-import { useId, useRef } from "react";
+import {memo} from "react";
+import {CidiGuide} from "./CidiGuide";
+import {Shoal} from "./Shoal";
+import { Waterline } from "./Dive";
+import { AeroLake, LakeSources } from "./AeroLake";
+import { useRef } from "react";
 import { track } from "./analytics.ts";
 import { content as c, isWebUrl } from "./content.ts";
 import { OriginSection } from "./HomeJourney.tsx";
-import { RaizLandscape } from "./RaizLandscape.tsx";
 import { useSectionEvent } from "./section-events.ts";
 
 const r = c.raiz;
@@ -11,7 +15,8 @@ const Arrow = () => <span aria-hidden="true">↗</span>;
 function RaizHero() {
   return (
     <section id="inicio" className="raiz-wrap raiz-hero" aria-labelledby="raiz-headline">
-      <div>
+      <div className="reily-copy">
+        <p className="reily-byline">{c.owner.name} <span>{r.hero.region}</span></p>
         <h1 id="raiz-headline">{r.hero.headline}</h1>
         <p className="raiz-subtitle">{r.hero.subtitle}</p>
         <div className="hero-actions raiz-actions">
@@ -37,10 +42,8 @@ function RaizHero() {
         <p className="raiz-contact-prompt">{r.hero.contactPrompt}</p>
       </div>
 
-      <figure className="raiz-landscape">
-        <RaizLandscape />
-        <figcaption className="raiz-label">{r.hero.region}</figcaption>
-      </figure>
+      <AeroLake alt={r.hero.imageAlt} />
+      <div className="aero-light" aria-hidden="true"><i /><i /><i /></div>
     </section>
   );
 }
@@ -52,6 +55,7 @@ function PricingWindow() {
       <div className="raiz-plans">
         {c.pricing.plans.map((plan) => (
           <article className="raiz-plan" key={plan.id}>
+            <span className="aero-plan-icon" aria-hidden="true" />
             <h3>{plan.name}</h3>
             <p className="raiz-price">
               {plan.price === 0 ? r.prices.free : `${c.pricing.from} $${plan.price.toLocaleString("es-MX")} ${c.pricing.currency}`}
@@ -118,9 +122,15 @@ function FeaturedProject() {
   );
 }
 
+const previews: Record<string,string> = {
+  "paraiso-laguna":"portada-direccion-de-arte", gubidxa:"gubidxa-01",
+  altitud:"altitud-001-campaign-900", "jl-tours":"jl-tours-744",
+};
+
 function ProjectRoll() {
   const roll = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
+  // Keep all project text and links in the static page. Fetch covers near the gallery.
   const projects = c.projects.filter(({ evidenceApproved }) => evidenceApproved);
 
   function move(direction: -1 | 1) {
@@ -168,6 +178,8 @@ function ProjectRoll() {
             return (
               <li className="raiz-project" key={project.id}>
                 <div className="raiz-project-image">
+                  <picture>
+                  {previews[project.id] && <source type="image/avif" srcSet={`/brand/agua/${previews[project.id]}.avif`} />}
                   <img
                     src={image?.src ?? project.image}
                     alt={project.imageAlt}
@@ -176,6 +188,7 @@ function ProjectRoll() {
                     loading="lazy"
                     decoding="async"
                   />
+                  </picture>
                 </div>
                 <div className="raiz-project-copy">
                   <p className="raiz-label">{project.sector}</p>
@@ -221,31 +234,21 @@ function RaizProcess() {
   );
 }
 
-function StoneBand() {
-  const id = useId();
-  return (
-    <svg className="raiz-stone" width="100%" height="60" aria-hidden="true">
-      <defs>
-        <pattern id={id} width="240" height="60" patternUnits="userSpaceOnUse">
-          <g className="raiz-stone-blocks" strokeWidth="1.5" strokeLinejoin="round">
-            <path d="M2 2H52L48 24H4Z M56 2H118L114 20H52Z M122 2H170L174 26H118Z M174 2H238V22H178Z" />
-            <path d="M4 28H40L44 58H2Z M48 28H96L92 58H46Z M100 24H170L166 40H98Z M98 44H160L162 58H96Z M174 30H210L206 58H168Z M214 26H238V58H210Z" />
-          </g>
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill={`url(#${id})`} />
-    </svg>
-  );
-}
 
-export function RaizHome() {
+function RaizHomeView() {
   return (
     <div className="raiz">
       <RaizHero />
+      <CidiGuide />
+      <Waterline />
+      <Shoal level={0} />
       <PricingWindow />
+      <Shoal level={1} />
       <FeaturedProject />
+      <Shoal level={2} />
       <RaizProcess />
 
+      <Shoal level={3} />
       <section id="necesidades" className="raiz-wrap raiz-section" aria-labelledby="raiz-needs">
         <h2 id="raiz-needs">{r.needs.title}</h2>
         <ul className="raiz-needs">
@@ -258,9 +261,11 @@ export function RaizHome() {
         </ul>
       </section>
 
+      <Shoal level={4} />
       <ProjectRoll />
       <div className="raiz-wrap"><a className="raiz-text-link" href="#ingenieria">Explorar seis casos de ingeniería aplicada <Arrow /></a></div>
 
+      <Shoal level={5} />
       <section id="aprende" className="raiz-community" aria-labelledby="raiz-learn">
         <div className="raiz-wrap raiz-community-layout">
           <div className="raiz-community-lead">
@@ -274,7 +279,7 @@ export function RaizHome() {
             <p className="raiz-community-footnote">La educación abierta es parte de CÍDIKS. Las soluciones para negocios se consultan por separado.</p>
           </div>
           <div className="raiz-community-world">
-            <img src="/aprende/cidi-aero-hero-v2.webp" alt="Cidi en el mundo azul de CÍDIKS Aprende, con cielo, agua y vegetación." width="1024" height="1024" loading="lazy" decoding="async" />
+            <picture><LakeSources /><img src="/aprende/cidi-aero-hero-v2.webp" alt="Cidi en el mundo azul de CÍDIKS Aprende, con cielo, agua y vegetación." width="1024" height="1024" loading="lazy" decoding="async" /></picture>
             <div className="raiz-community-paths" aria-label="Tres maneras de comenzar">
               <a href="/comunidad/#explorar"><strong>01 · Explorar</strong><span>Encuentra una idea y llévala a una práctica.</span></a>
               <a href="/comunidad/#laboratorios"><strong>02 · Laboratorios</strong><span>Decide, observa consecuencias y vuelve a intentar.</span></a>
@@ -284,8 +289,10 @@ export function RaizHome() {
         </div>
       </section>
 
+      <Shoal level={6} />
       <OriginSection />
 
+      <Shoal level={7} />
       <section className="final-invitation raiz-close" aria-labelledby="final-title">
         <div className="raiz-wrap raiz-section">
           <h2 id="final-title">{r.close.title}</h2>
@@ -303,7 +310,9 @@ export function RaizHome() {
           </div>
         </div>
       </section>
-      <StoneBand />
+      <Shoal level={8} />
     </div>
   );
 }
+
+export const RaizHome = memo(RaizHomeView);

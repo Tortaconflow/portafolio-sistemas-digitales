@@ -1,3 +1,4 @@
+import { PortfolioBrand } from "./PortfolioBrand";
 import { content as c } from "./content.ts";
 import { COMMUNITY_ROUTES } from "./comunidad.ts";
 import { EDUCATION_ARTICLES, type EducationArticle } from "./education.ts";
@@ -6,8 +7,8 @@ import { RaizHome } from "./RaizHome.tsx";
 export function StaticHome() {
   return (
     <>
-      <SiteHeader />
-      <main id="main">
+      <SiteHeader portfolio />
+      <main id="main" data-portfolio="inicio">
         <RaizHome />
       </main>
       <SiteFooter />
@@ -15,7 +16,7 @@ export function StaticHome() {
   );
 }
 
-export function SiteHeader({ currentPath }: { currentPath?: string } = {}) {
+export function SiteHeader({ currentPath, portfolio = false }: { currentPath?: string; portfolio?: boolean } = {}) {
   return (
     <>
       <a className="skip-link" href="#main">
@@ -28,6 +29,7 @@ export function SiteHeader({ currentPath }: { currentPath?: string } = {}) {
             href="/#inicio"
             aria-label="Cídiks · Reily Castro · Inicio"
           >
+            {portfolio ? <PortfolioBrand /> : <>
             <img src={c.brand.symbol} width="40" height="40" alt="" />
             <span>
               <img
@@ -39,6 +41,7 @@ export function SiteHeader({ currentPath }: { currentPath?: string } = {}) {
               />
               <small>Reily Castro</small>
             </span>
+            </>}
           </a>
           <nav aria-label="Principal">
             <a

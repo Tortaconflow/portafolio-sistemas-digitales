@@ -1,0 +1,270 @@
+/* The lake travels with the page until its surface reaches the viewport. */
+#root:has(> .dive) { isolation:isolate; position:relative; }
+.dive {
+  position:absolute; inset:0; z-index:-1; pointer-events:none; overflow:clip;
+  background:#e4fcff;
+}
+.dive-scene {
+  position:sticky; top:0; height:100vh; height:100lvh; overflow:hidden; background:#00699b;
+  contain:strict; transform:translateZ(0);
+}
+.dive-shallows,.dive-garden {
+  position:absolute; inset:0;
+  background:url("/brand/aero/superficie.webp") 50% 0/cover no-repeat;
+
+}
+.dive-garden { background-image:none; opacity:0;transition:opacity .38s; }
+.dive-ready .dive-garden { background-image:url("/brand/aero/jardin.webp"); }
+@supports (background-image:image-set(url("x.avif") type("image/avif"))) {
+  .dive-shallows { background-image:image-set(url("/brand/agua/superficie.avif") type("image/avif"),url("/brand/aero/superficie.webp") type("image/webp")); }
+  .dive-ready .dive-garden { background-image:image-set(url("/brand/agua/jardin.avif") type("image/avif"),url("/brand/aero/jardin.webp") type("image/webp")); }
+}
+.lake-picture { display:contents; }
+.raiz .raiz-community-world picture img { display:block; width:100%; height:auto; }
+.raiz .raiz-project-image picture { display:block; width:100%; height:100%; }
+.dive-air { position:absolute; inset:0; }
+.dive-air i {
+  position:absolute; aspect-ratio:1; border-radius:50%; border:1px solid #c8ffffbd;
+  background:radial-gradient(ellipse at 28% 22%,#fff 0 4%,#ffffff4a 9%,transparent 24%),
+    radial-gradient(circle at 52% 46%,transparent 47%,#b9fffe48 63%,#e2afffad 69%,#fff);
+  box-shadow:inset 0 -2px 2px #b6fffa70,0 1px 6px #0095d970;
+}
+@media(prefers-reduced-motion:no-preference) {
+  .dive-air i { animation:air-rise 11s linear infinite; }
+
+  body:has(.lake-toggle[data-paused=true]) .dive i { animation-play-state:paused; }
+}
+
+@keyframes air-rise {
+  0% { translate:0 9vh; opacity:0; }
+  22% { opacity:.92; }
+  55% { translate:11px -16vh; }
+  80% { opacity:.8; }
+  100% { translate:-7px -36vh; opacity:0; }
+}
+body:has(.dive) {
+  --pearl:linear-gradient(125deg,#fff,#eafcff 65%,#d7fff7);
+  --abyss:linear-gradient(118deg,#032e59,#004571 65%,#005677);
+  --shine:inset 0 2px 1px #ffffffb0,inset 0 -3px 6px #93eeff55,0 6px 15px #00245630;
+  --rim:1px solid #dcffffcf;
+  --arc:clamp(22px,3vw,42px);
+  --gap:clamp(58px,12vh,150px);
+  --pad:clamp(22px,3.6vw,56px);
+}
+body:has(.dive) .site-header { background:linear-gradient(#ffffffef,#e8fbffdb); border:var(--rim); box-shadow:0 5px 20px #003e7617,inset 0 -2px 2px white; }
+main[data-portfolio] .raiz { background:transparent; padding-bottom:var(--gap); }
+main[data-portfolio] .raiz-hero { padding-bottom:clamp(74px,6vw,100px); }
+main[data-portfolio] .raiz-hero::before {
+  background:linear-gradient(90deg,#f4fcffed,#edfbffe0 26%,#f3fdff8c 43%,transparent 63%),linear-gradient(0deg,#8cfaffb8,transparent 18%);
+}
+.waterline { position:relative; width:100%; height:100px; margin-top:-56px; display:block; pointer-events:none; }
+main[data-portfolio] .raiz :is(.raiz-pricing,.raiz-process,:where(#necesidades),.raiz-origin,.raiz-featured,.raiz-community,.raiz-close,.raiz-roll-heading),
+body:has(.dive) footer.container {
+  width:min(1120px,84%); margin:var(--gap) auto 0; padding:var(--pad);
+  background:var(--pearl); box-shadow:var(--shine); border:var(--rim); border-radius:var(--arc);
+}
+main[data-portfolio] .raiz .raiz-pricing { margin-top:clamp(22px,4vw,64px); padding-block:clamp(22px,2.6vw,40px); }
+main[data-portfolio] .raiz :is(.raiz-featured,.raiz-community,.raiz-close,.raiz-roll-heading) { background:var(--abyss); color:#fff; }
+main[data-portfolio] .raiz :is(.raiz-featured-body,.raiz-community-layout,.raiz-close > .raiz-wrap) { width:100%; padding:0; }
+main[data-portfolio] .raiz-featured-flow strong { border-radius:20px; background:linear-gradient(#76ecff3b,#188db53b); border:var(--rim); }
+main[data-portfolio] .raiz-featured .raiz-label { color:#a3ffeb; }
+main[data-portfolio] .raiz .raiz-process { width:min(980px,79%); margin-left:max(8%,calc((100% - 1120px)/2)); gap:4vw; }
+main[data-portfolio] .raiz-steps li::before {
+  width:14px; height:14px; left:-8px;
+  background:radial-gradient(circle at 35% 22%,white 5%,#78ffff 19%,#008ae8 58%,#005488);
+  box-shadow:0 1px 3px #004a8460;
+}
+main[data-portfolio] .raiz-needs { gap:16px; }
+main[data-portfolio] .raiz-needs li {
+  border:1px solid #b1dcea; padding:18px; border-radius:21px;
+  background:linear-gradient(150deg,#fff,#def6ffbb); box-shadow:inset 0 2px white;
+}
+main[data-portfolio] .raiz-needs li::before {
+  content:""; display:block; width:54px; aspect-ratio:1; margin-bottom:6px;
+  background:url("/brand/aero/iconos.webp") 0 0 / 300% 300%; mix-blend-mode:multiply;
+}
+main[data-portfolio] .raiz-needs li:nth-child(2)::before { background-position:50% 0; }
+main[data-portfolio] .raiz-needs li:nth-child(3)::before { background-position:100% 0; }
+main[data-portfolio] .raiz-needs li:nth-child(4)::before { background-position:0 50%; }
+main[data-portfolio] .raiz-needs li:nth-child(5)::before { background-position:50% 50%; }
+main[data-portfolio] .raiz-needs li:nth-child(6)::before { background-position:100% 100%; }
+main[data-portfolio] .raiz-projects { background:none; padding:0; }
+main[data-portfolio] .raiz .raiz-roll-heading { padding-block:22px; }
+main[data-portfolio] .raiz-roll-heading :is(h2,p) { color:white; }
+main[data-portfolio] .raiz-roll-actions button { border-radius:50%; border:var(--rim); background:#e7ffff; color:var(--ink); }
+main[data-portfolio] .raiz-roll { background:none; border:0; scrollbar-color:#aaf5ff #064c79; }
+main[data-portfolio] .raiz-project { background:var(--pearl); border:var(--rim); }
+main[data-portfolio] .raiz-projects + div { text-align:center; margin-top:24px; }
+main[data-portfolio] .raiz-projects + div a { background:var(--pearl); border-radius:26px; padding:13px 20px; display:inline-block; }
+main[data-portfolio] .raiz .raiz-origin { width:min(730px,84%); margin-right:max(8%,calc((100% - 1120px)/2)); }
+main[data-portfolio] .raiz .raiz-close { text-align:center; width:min(850px,84%); }
+main[data-portfolio] .raiz-close .raiz-actions { justify-content:center; }
+body:has(.dive) footer.container { margin-top:0; border-radius:var(--arc) var(--arc) 0 0; }
+body:has(.dive) footer .footer-links { flex-wrap:wrap; }
+main[data-portfolio]:not([data-portfolio="inicio"]) {
+  width:min(1300px,93%); margin:5vh auto 9vh; border-radius:var(--arc); padding:0 0 30px;
+  background:var(--pearl); border:var(--rim); box-shadow:var(--shine);
+}
+main[data-portfolio]:not([data-portfolio="inicio"]) > .view-title { border-radius:var(--arc); padding:var(--pad); }
+@media(max-width:760px) {
+  .dive-shallows { background-position:13% center; }
+  .dive-garden { background-position:93% center; }
+  main[data-portfolio] .raiz-hero { padding-bottom:65px; background:linear-gradient(#f4fafd 77%,#dbffff 91%,#36dcff); }
+  main[data-portfolio] .raiz-hero::before { background:linear-gradient(0deg,#f4fafd 1%,#f4fafdde 12%,transparent 32%); }
+  .waterline { height:74px; margin-top:-50px; }
+  main[data-portfolio] .raiz > section:is(.raiz-pricing,.raiz-featured,.raiz-community,.raiz-process,.raiz-origin,.raiz-close,.raiz-section:not(.raiz-projects)),body:has(.dive) footer.container {
+    width:calc(100% - 32px); margin-inline:auto;
+  }
+  main[data-portfolio] .raiz .raiz-pricing { padding-inline:12px; }
+  main[data-portfolio] .raiz-pricing h2 { font-size:clamp(1.42rem,6.5vw,2rem); }
+  main[data-portfolio] .raiz-plan { padding-inline:5px; }
+  main[data-portfolio] .raiz .raiz-needs { grid-template-columns:1fr; }
+  main[data-portfolio] .raiz-needs li { padding:14px; }
+  main[data-portfolio] .raiz-needs li::before { width:45px; float:left; margin-right:14px; }
+  main[data-portfolio] .raiz-needs li p { margin-left:59px; }
+  main[data-portfolio] .raiz .raiz-roll-heading { width:calc(100% - 32px); }
+  main[data-portfolio] .raiz .raiz-featured-flow strong { padding:6px; font-size:.9rem; overflow-wrap:anywhere; }
+  main[data-portfolio] .raiz .raiz-community h2 { font-size:clamp(1.7rem,8vw,2.6rem); }
+  main[data-portfolio] .raiz-project { flex-basis:min(80vw,316px); }
+}
+/* The rim fades into the water rather than ending on a rectangular edge. */
+main[data-portfolio] .raiz-hero { mask-image:linear-gradient(#000 calc(100% - 35px),transparent); }
+body:has(.dive) .site-header { backdrop-filter:none; background:linear-gradient(#fffffffa,#e8fbfff2); }
+main[data-portfolio] .raiz .raiz-roll-heading .raiz-label { color:#dbfaff; }
+main[data-portfolio] .raiz .raiz-needs li a { overflow-wrap:anywhere; }
+@media(max-width:760px) {
+  main[data-portfolio] .raiz > section:not(.raiz-projects,.raiz-hero) { width:calc(100% - 32px); margin-inline:auto; }
+  main[data-portfolio] .raiz .raiz-pricing { padding-inline:12px; }
+  main[data-portfolio] .raiz .raiz-plan h3 { overflow-wrap:anywhere; font-size:clamp(.67rem,3vw,.8rem); }
+  main[data-portfolio] .raiz .raiz-price { font-size:clamp(.8rem,3.4vw,1rem); }
+}
+.raiz .raiz-project-image { position:relative; }
+.raiz .raiz-project-image picture { position:absolute; inset:0; }
+.raiz button.shoal {
+  width:100%; height:clamp(174px,25svh,282px); padding:0; margin:0; display:block;
+  background:transparent; border:0; cursor:pointer; contain:strict; touch-action:pan-y pinch-zoom;
+}
+.dive-marker,.dive-bed { position:absolute; left:0; right:0; bottom:0; top:12%; }
+.dive-bed { top:48%; }
+.dive.deep .dive-garden { opacity:1; }
+.shore { position:absolute; inset:0 auto 0 0; width:clamp(70px,11vw,195px); }
+.shore + .shore { left:auto; right:0; transform:scaleX(-1); }
+.reeds { position:absolute; width:100%; height:57%; bottom:-2%; left:-12%; transform-origin:bottom; }
+.shore + .shore .reeds { height:41%; animation-delay:-2s; }
+.plankton,.sparks { position:absolute; inset:0; pointer-events:none;
+}
+.shore .scout { width:62%; position:absolute; top:34%; left:6%; }
+.shore + .shore .scout { top:58%; animation-delay:-4s; }
+.raiz button.shoal { position:relative; overflow:hidden; }
+.raiz button.passage { height:clamp(96px,14svh,155px); }
+main[data-portfolio] .raiz button.shoal + section,
+main[data-portfolio] .raiz button.shoal + section .raiz-roll-heading { margin-top:0 }
+main[data-portfolio] .raiz:has(> .shoal:last-child) { padding-bottom:0; }
+.raiz .shoal:focus-visible { outline:3px solid white; outline-offset:-4px; }
+.swimmer,.ring { position:absolute; display:block; pointer-events:none; transform:translate(-50%,-50%); }
+.school { position:absolute;inset:0;pointer-events:none; }
+@keyframes school-drift {
+  from { transform:translate(-1.7%,4px) rotate(-1deg) }
+  to { transform:translate(2%,-5px) rotate(1deg) }
+}
+.swimmer { transition:transform .85s ease; }
+.swimmer .fish-tile { width:100%; display:block; }
+.ring { left:var(--aim); top:var(--rise); width:110px; aspect-ratio:1; border-radius:100%; border:2px solid #dbffff; opacity:0; }
+@media(prefers-reduced-motion:no-preference){
+  .reeds { animation:sway 5s ease-in-out infinite alternate; }
+  .plankton,.sparks { animation:drift 5s infinite alternate ease-in-out; }
+  .scout,.shoal:is(.gather,.with-cidi) .fish-tile { animation:swim 7s ease-in-out infinite alternate; }
+  .shoal.near .school { animation:school-drift 5s ease-in-out infinite alternate; }
+  .shoal.gather .school { animation-play-state:paused; }
+  .gather .ring { animation:ripple 1.6s ease-out; }
+  .gather .swimmer { transform:translate(-50%,-50%) translate(var(--delta)); }
+}
+@keyframes ripple { from {scale:.1;opacity:1} to {scale:1.6;opacity:0} }
+@keyframes swim { 0% {transform:translate(-36%,9%) rotate(-5deg)} 48% {transform:translate(4%,-20%) rotate(3deg)} 100% {transform:translate(52%,8%) rotate(-4deg)} }
+@keyframes sway { from {transform:skewX(-4deg)} to {transform:skewX(5deg)} }
+@keyframes drift { from {transform:translateY(15px);opacity:.44} to {transform:translateY(-17px);opacity:1} }
+body:has(.lake-toggle[data-paused=true]) :is(.dive,.shoal) * { animation-play-state:paused!important;transition:none; }
+@media(prefers-reduced-motion:reduce) { .dive .dive-garden,.swimmer { transition:none; } }
+@media(max-width:760px) {
+  .dive-air i:nth-child(n+5),.pool .swimmer:nth-child(n+6) { display:none; }
+  .pool .swimmer:nth-child(5) { left:82%!important; }
+  .pool .swimmer:nth-child(4) { left:65%!important; }
+  .pool .swimmer:nth-child(3) { left:47%!important; }
+  .pool .swimmer:nth-child(2) { left:30%!important; }
+  .swimmer { max-width:15vw; }
+  .shore .reeds { height:39%; }
+  .shore .scout { width:45%; left:-4%; }
+  body:has(.dive) { --shine:inset 0 2px 1px #ffffffb0,0 5px 12px #00245630; }
+}
+
+
+/* A 100px local coordinate system keeps the entire trip on one transform. */
+.cidi-guide {
+  position:fixed; top:-50px; left:-50px; width:100px; height:100px;
+  z-index:8; pointer-events:none; will-change:transform;
+}
+.cidi-guide > div { width:100%; height:100%; animation:fin-stroke 2.6s ease-in-out infinite alternate; }
+.cidi-guide canvas { width:100%; height:100%; display:block; }
+.cidi-guide > div::before {
+  content:''; position:absolute; inset:15% 4% 1%; z-index:-1; border-radius:50%;
+  background:radial-gradient(#baffffb0,#00f5ff44 46%,transparent 70%);
+  box-shadow:0 0 16px #57fcff7a;
+}
+.cidi-guide i { position:absolute; top:25%; right:4%; width:10px; height:10px; border-radius:100%;
+  border:1px solid #fff; background:radial-gradient(circle at 28% 22%,white 6%,#83ffff5c 24%,#7ee7ff1c 65%,#fff);
+  animation:trail 2s linear infinite; }
+.cidi-guide i:nth-child(3) { right:20%; animation-delay:-.7s; width:6px;height:6px; }
+.cidi-guide i:last-child { right:7%; animation-delay:-1.35s; width:14px;height:14px; }
+.cidi-guide.greeting { transition:transform .52s cubic-bezier(.2,.8,.25,1); }
+.cidi-guide.greeting > div { animation:salute .66s ease-in-out 2 alternate; }
+@keyframes salute { to {transform:translateY(-10%) rotate(19deg)} }
+@keyframes fin-stroke { from {transform:translateY(3%) rotate(-4deg)} to {transform:translateY(-4%) rotate(6deg)} }
+@keyframes trail { from { opacity:0;transform:translateY(5px) scale(.4) } 30%{opacity:1} to {opacity:0;transform:translate(16px,-49px) scale(1.25)} }
+@media(prefers-reduced-motion:no-preference) {
+  .shoal.with-cidi:not(.gather) .swimmer { transform:translate(-50%,-50%) translate(3vw,-7px) rotate(-8deg); }
+  .shoal.with-cidi:not(.gather) .swimmer:nth-child(odd) { transform:translate(-50%,-50%) translate(2vw,7px) rotate(8deg); }
+  .pool.with-cidi:not(.gather) .swimmer:nth-child(n+4) { transform:translate(-50%,-50%) translate(4vw,8px); }
+}
+@media(prefers-reduced-motion:reduce) { .cidi-guide {display:none} }
+
+.fish-tile { display:block;aspect-ratio:224/150; background-size:contain; background-repeat:no-repeat; }
+
+
+
+.fast-water .glass-root::after { animation-play-state:paused; }
+.fast-water .sparks { animation-play-state:paused; }
+.raiz .shoal:not(.near) :is(.fish-tile,.sparks) { animation:none; }
+.raiz .shoal.near { isolation:isolate; }
+body:has(.dive) .quick-contact { backdrop-filter:none; }
+
+
+
+
+main[data-portfolio] .raiz > section:not(.raiz-hero,.raiz-projects) { isolation:isolate; }
+
+.cidi-guide.cruising { transition:transform .32s ease-out; }
+
+
+/* No crossfade over the lake on a return from the garden. */
+.dive.surface-reset .dive-garden { transition-duration:0s; }
+.lake-window { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:-2; contain:strict; }
+@media(max-width:760px){.lake-window{ height:clamp(230px,65vw,380px); }}
+.lake-stage,.lake-stage > * { position:absolute; }
+.lake-body { transform-origin:50% 93%; animation:float-cidi 3.1s ease-in-out infinite alternate; }
+.lake-body canvas { display:block; width:100%;height:100%; }
+.lake-body .lake-eyes { position:absolute;left:27.94%;top:38.94%;width:49.02%;height:27.43%;animation:blink-cidi 4.5s step-end infinite; }
+.lake-stage.hello .lake-body { animation:jump-cidi .86s ease-in-out, float-cidi 3.1s .86s ease-in-out infinite alternate; }
+.lake-stage.hello .lake-eyes { animation:blink-cidi 4.5s .8s step-end infinite; }
+.lake-orb { animation:float-orb 2.6s ease-in-out infinite alternate; }
+.lake-ripple { mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent);animation:lake-wave 2s ease-in-out infinite alternate; }
+.lake-ring { border:1px solid white;border-radius:50%;animation:lake-rings 2.7s linear infinite; }
+.lake-pearl { border-radius:50%;border:1px solid #fffc;background:radial-gradient(circle at 29% 22%,white 5%,transparent 19%),radial-gradient(transparent 47%,#dcffff77 68%,#fff);animation:lake-rise linear infinite; }
+@keyframes lake-rise { 0%{opacity:0} 14%,76%{opacity:.9} 100%{opacity:0;transform:translate(11px,-42vh)} }
+@keyframes lake-rings { from{transform:scale(.26);opacity:0} 40%{opacity:.9} to{transform:scale(1.2);opacity:0} }
+@keyframes lake-wave { from{transform:translate(-.35%,1px)} to{transform:translate(.35%,-1px)} }
+@keyframes float-orb { from{transform:translate(-6%,-14%)} to{transform:translate(8%,16%)} }
+@keyframes float-cidi { from{transform:rotate(-2deg)} to{transform:translateY(-4%) rotate(1.8deg)} }
+@keyframes blink-cidi { 0%,99%{opacity:0} 96%{opacity:1} }
+@keyframes jump-cidi { 50%{transform:translateY(-10%) rotate(-6deg)} }
+.lake-stage:is(.out-of-view,[data-paused=true]) * { animation-play-state:paused!important; }
+@media(prefers-reduced-motion:reduce){ .lake-window { display:none } }

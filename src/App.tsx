@@ -1,3 +1,5 @@
+import { Dive } from "./Dive";
+import { PortfolioBrand } from "./PortfolioBrand";
 import { track } from "./analytics";
 import { OriginSection } from "./HomeJourney";
 import { CaseEvidence } from "./CaseEvidence";
@@ -481,7 +483,8 @@ export function App() {
       if (hash === "#agente-astra") setShowContext(true);
       trackPage(hash);
       window.requestAnimationFrame(() => {
-        if (hash && hash !== "#main")
+        if (hash === "#sobre-mi" || hash === "#contacto") window.scrollTo(0, 0);
+        else if (hash && hash !== "#main")
           document.getElementById(hash.slice(1))?.scrollIntoView();
         else window.scrollTo(0, 0);
       });
@@ -545,10 +548,12 @@ export function App() {
       : c.seo.title;
     window.requestAnimationFrame(() => {
       const id = window.location.hash.slice(1);
-      if (id && id !== "main") document.getElementById(id)?.scrollIntoView();
+      if (id === "sobre-mi" || id === "contacto") window.scrollTo(0, 0);
+      else if (id && id !== "main") document.getElementById(id)?.scrollIntoView();
     });
   }, [view, caseOpen, altitudOpen, servicePanel, profilePanel]);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const portfolio = view !== "proyectos" || (!caseOpen && !altitudOpen);
   const plan = c.pricing.plans[planIndex];
   const pending = releaseIssues();
   useEffect(() => {
@@ -572,6 +577,7 @@ export function App() {
             href="#inicio"
             aria-label={`${c.brand.fullName} · ${c.brand.descriptor} · ${c.ui.backTop}`}
           >
+            {portfolio ? <PortfolioBrand /> : <>
             <img
               className="cidiks-symbol"
               src={c.brand.symbol}
@@ -591,6 +597,7 @@ export function App() {
               />
               <small>{c.brand.creator}</small>
             </span>
+            </>}
           </a>
           <button
             className="menu-toggle text-button"
@@ -636,7 +643,8 @@ export function App() {
           </a>
         </div>
       </header>
-      <main id="main">
+      {portfolio && <Dive home={view === "inicio"} />}
+      <main id="main" data-portfolio={portfolio ? view : undefined}>
         {view === "inicio" && <RaizHome />}
         {view === "ingenieria" && <div id="ingenieria">
           <Suspense fallback={<p role="status">Cargando casos de ingeniería…</p>}><EngineeringLab /></Suspense>
@@ -1176,7 +1184,7 @@ export function App() {
           </Suspense>
         )}
         {view === "perfil" && (
-          <div className="container view-title">
+          <div className={`container view-title ${profilePanel === "perfil" ? "reily-cover" : ""}`}>
             <p className="eyebrow">PERFIL Y CONTACTO</p>
             <h1>
               {profilePanel === "contacto"
@@ -1208,7 +1216,7 @@ export function App() {
             <div className="about-art surface-glass surface-glass--medium">
               <span className="eyebrow">{c.owner.location}</span>
               <div className="editorial-symbol" aria-hidden="true">
-                Cídiks
+                <img src={c.brand.signature} alt="" width="528" height="478" decoding="async" loading="lazy" />
               </div>
               <p>{c.about.stamp}</p>
               <span className="mono">{c.brand.tagline}</span>
@@ -1289,15 +1297,10 @@ export function App() {
       <footer className="container">
         <div>
           <a href="#inicio" className="footer-name">
-            <img
-              className="cidiks-footer-symbol"
-              src={c.brand.symbol}
-              width="40"
-              height="40"
-              alt=""
-              aria-hidden="true"
-            />
-            {c.brand.fullName}
+            {portfolio ? <PortfolioBrand /> : <>
+              <img className="cidiks-footer-symbol" src={c.brand.symbol} width="40" height="40" alt="" />
+              {c.brand.fullName}
+            </>}
           </a>
           <p>
             {c.brand.descriptor} · {c.brand.tagline}

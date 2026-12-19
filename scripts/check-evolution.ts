@@ -177,7 +177,12 @@ for (const id of ["metodo", "demo", "soluciones", "identidad"]) {
 }
 const needs = html.match(/<section[^>]*id="necesidades"[\s\S]*?<\/section>/)?.[0] ?? "";
 assert.equal((needs.match(/href="#servicios"/g) || []).length, content.services.items.length);
-assert.ok(html.includes(content.raiz.hero.imageAlt) && html.includes("<clipPath"), "Rótulo vectorial en el HTML estático");
+const hero = html.match(/<section[^>]*id="inicio"[\s\S]*?<\/section>/)?.[0] ?? "";
+assert.ok(hero.includes(content.raiz.hero.imageAlt) && hero.includes("/aprende/cidi-aero-hero-v2.webp"), "Cidi y descripción accesible en la portada estática");
+assert.ok(html.includes(content.brand.symbol) && html.includes(content.brand.wordmark), "Firma en cristal en el HTML estático");
+for (const asset of [content.brand.symbol, content.brand.signature, content.brand.assistantMark, "/brand/aero/iconos.webp", content.brand.wordmark, "/aprende/cidi-aero-hero-v2.webp"]) {
+  assert.ok(readFileSync("dist" + asset).equals(readFileSync("public" + asset)), "Activo original sin modificación " + asset);
+}
 assert.ok(!html.includes("/brand/raiz/"), "La portada no incrusta fotografías de territorio");
 assert.ok(html.includes(content.raiz.origen.sourceUrl), "Origen enlaza la fuente del nombre");
 for (const path of ["/", content.advisor.path, ...pages]) {

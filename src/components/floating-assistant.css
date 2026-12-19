@@ -371,3 +371,28 @@
     width: 24rem;
   }
 }
+
+.cidiks-fab-btn:has(.assistant-pearl) { width:84px; gap:5px; padding:4px 10px 4px 4px; }
+.assistant-pearl {
+  display:grid; place-items:center; flex:0 0 auto;
+  width:36px; height:36px; border-radius:50%;
+  border:1px solid white;
+  background:radial-gradient(circle at 40% 24%,white 9%,#e7feff 49%,#9adbe8 75%,white 80%);
+  box-shadow:0 2px 6px #07457140;
+}
+.assistant-pearl img { width:100%; height:auto; }
+.assistant-label { font:800 15px/1 "Inter Personal",sans-serif; color:white; }
+.cidiks-fab-root .cidiks-chat-panel {
+  background:linear-gradient(160deg,#e5f8ff,#f7fcff 54%,#e0f9f1); color:#073956;
+  border:1px solid #9dd4ea; box-shadow:0 10px 45px #03365838,inset 0 1px white;
+}
+.cidiks-chat-panel :is(.cidiks-chat-head,.cidiks-chat-form,.cidiks-chat-foot) {
+  background:#ffffffbf; border-color:#b8dce8;
+}
+.cidiks-chat-panel :is(.cidiks-chat-brand span,.cidiks-chat-close,.cidiks-chat-privacy,.cidiks-chat-note,.cidiks-chat-foot a,.cidiks-chat-foot button) { color:#215574; }
+.cidiks-chat-panel :is(.cidiks-chat-chip,.cidiks-chat-msg--assistant,.cidiks-chat-guided,.cidiks-chat-form input) {
+  color:#0b3956; background:white; border:1px solid #a9d8e4;
+}
+.cidiks-chat-panel :is(.cidiks-chat-msg--user,.cidiks-chat-form button,.cidiks-chat-chip:hover) { background:#00648a; color:white; }
+.cidiks-chat-panel .cidiks-chat-error { color:#962321; }
+.cidiks-chat-panel .cidiks-chat-form input::placeholder { color:#536675; }

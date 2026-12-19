@@ -1,3 +1,5 @@
+import { AssistantMark } from "./AssistantMark";
+import { content } from "../content";
 import { OPEN_CHAT_EVENT } from "../ai-chat";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -193,7 +195,7 @@ export function FloatingAssistant({ whatsappUrl }: { whatsappUrl?: string }) {
         >
           <header className="cidiks-chat-head">
             <div className="cidiks-chat-brand">
-              <span className="cidiks-chat-dot" aria-hidden="true" />
+              <img src={content.brand.assistantMark} width="38" height="38" alt="" />
               <div>
                 <strong>CÍDIKS IA</strong>
                 <span>Asistente digital</span>
@@ -304,19 +306,7 @@ export function FloatingAssistant({ whatsappUrl }: { whatsappUrl?: string }) {
         aria-label={open ? "Cerrar asistente CÍDIKS IA" : "Abrir asistente CÍDIKS IA"}
         title="Pregúntale a CÍDIKS IA"
       >
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"
-            fill="currentColor"
-          />
-          <circle cx="18.5" cy="5.5" r="1.5" fill="currentColor" />
-        </svg>
+        <AssistantMark open={open} />
       </button>
     </div>
   );

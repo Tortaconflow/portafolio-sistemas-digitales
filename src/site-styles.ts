@@ -12,3 +12,6 @@ import "./journey.css";
 import "./raiz.css";
 
 import "./commercial-aero.css";
+
+import "./personal-aero.css";
+import "./dive.css";

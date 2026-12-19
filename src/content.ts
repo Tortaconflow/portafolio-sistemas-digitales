@@ -23,8 +23,11 @@ export const content = {
     creator: "Reily Castro",
     fullName: "Cídiks · Reily Castro",
     ascii: "cidiks",
-    symbol: "/brand/symbol/cidiks-symbol-color.svg",
-    wordmark: "/brand/wordmark/cidiks-wordmark.svg",
+    assistantMark: "/brand/materials/cidiks-glass-premium.svg",
+    signature: "/brand/aero/firma.webp",
+    horizontal: "/brand/logo/cidiks-logo-horizontal.svg",
+    symbol: "/brand/aero/simbolo.webp",
+    wordmark: "/brand/aero/nombre.webp",
     descriptor:
       "Comprensión y construcción de soluciones digitales para negocios",
     tagline: "Comprender la raíz. Construir con sentido.",
@@ -139,7 +142,7 @@ export const content = {
     hero: {
       region: "Oaxaca · Tabasco",
       wordmark: "CÍDIKS",
-      imageAlt: "CÍDIKS con las capas de la sierra de Oaxaca y el horizonte de Tabasco dentro de las letras",
+      imageAlt: "Cidi, una gota turquesa con dos hojas, sobre el lago junto al pabellón de cristal",
       headline: "Webs, WhatsApp e IA para negocios de Oaxaca y Tabasco.",
       subtitle: "Comprender desde la raíz antes de construir.",
       contactPrompt: "¿Qué parte de tu negocio quieres mejorar?",

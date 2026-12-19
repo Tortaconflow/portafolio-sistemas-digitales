@@ -1,0 +1,424 @@
+/* Portfolio only. Case studies and the independent learning entry keep their own theme. */
+@font-face {
+  font-family: "Inter Personal";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/brand/personal/inter.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Montserrat Personal";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/brand/personal/montserrat.woff2") format("woff2");
+}
+
+body:has(main[data-portfolio]) {
+  --paper: #f1f9f9;
+  --ink: #103b52;
+  --muted: #375966;
+  --action: #125b72;
+  --action-hover: #0b4055;
+  --action-light: #d9f0ed;
+  --line: #bfdde6;
+  --line-strong: #60828e;
+  --glass-border: var(--line);
+  --glass-bg-subtle: #f4fcffed;
+  --glass-shadow: 0 16px 40px #165b7d0c;
+  --display-personal: "Montserrat Personal", "Manrope Variable", sans-serif;
+  --text-personal: "Inter Personal", "Manrope Variable", sans-serif;
+  font-family: var(--text-personal);
+}
+body:has(main[data-portfolio]) .site-header {
+  background: var(--glass-bg-subtle);
+  backdrop-filter: blur(10px);
+}
+body:has(main[data-portfolio]) footer.container {
+  border-top-color: var(--line);
+  color: var(--muted);
+}
+main[data-portfolio] :is(h1,h2,h3) {
+  font-family: var(--display-personal);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+main[data-portfolio] :focus-visible {
+  outline: 3px solid #10526d;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+main[data-portfolio] .raiz {
+  --rz-font-title: var(--display-personal);
+  --rz-noche: var(--ink);
+  --rz-texto: #244955;
+  font-family: var(--text-personal);
+}
+main[data-portfolio] .raiz-project,
+main[data-portfolio] :is(.project-card,.featured-project-card,.contact-form,.faq-section details) {
+  background-color: #ffffffdf;
+  border: 1px solid var(--line);
+  box-shadow: var(--glass-shadow);
+  border-radius: 20px;
+}
+main[data-portfolio] :is(.cases-section,.about-section,.contact-section) {
+  background: transparent;
+  border-color: transparent;
+}
+main[data-portfolio="perfil"] {
+  background: linear-gradient(180deg,#e4f6fa, #fbfcf8 55rem, var(--paper));
+  padding-top: clamp(14px,3vw,40px);
+}
+main[data-portfolio] .view-title {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(115deg,#ffffffeb 16%,#def5fa 68%,#bceadc);
+  box-shadow: inset 0 1px white, var(--glass-shadow);
+}
+main[data-portfolio] .view-title::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: min(52vw,640px);
+  aspect-ratio: 1;
+  right: -8%;
+  top: 18%;
+  border-radius: 49% 51% 44% 56%;
+  transform: rotate(-28deg) scaleY(.56);
+  background: linear-gradient(130deg,#fff9,#66cee03d 42%,#a5ebc6aa);
+  box-shadow: inset 0 4px 8px #fff,0 0 0 20px #ffffff45,0 0 0 22px #fff9,0 0 0 58px #82dcea24;
+}
+main[data-portfolio] .view-title h1 {
+  font-size: clamp(2.1rem,5.5vw,5rem);
+  letter-spacing: -.055em;
+}
+main[data-portfolio] .view-switcher { padding-top: 24px; }
+main[data-portfolio] .about-grid { gap: clamp(32px,6vw,92px); }
+main[data-portfolio] .about-art {
+  background: radial-gradient(ellipse at 45% 36%,white 5%,#ddf5f9 49%,#c1e6e2);
+  border: 1px solid #a6d7de;
+  color: var(--ink);
+  box-shadow: inset 0 1px 2px white, var(--glass-shadow);
+}
+main[data-portfolio] .editorial-symbol {
+  flex-direction: column;
+  gap: 0;
+  font: 700 1.5rem/1.1 var(--display-personal);
+  letter-spacing: -.05em;
+  text-shadow: none;
+  color: var(--ink);
+  padding-block: 16px;
+}
+main[data-portfolio] .editorial-symbol img {
+  width: clamp(112px,15vw,192px);
+  height: auto;
+  filter: drop-shadow(0 14px 13px #155c7426);
+}
+main[data-portfolio] .about-art > p {
+  font: 700 clamp(1rem,1.65vw,1.4rem)/1.3 var(--display-personal);
+  margin: 18px 0 12px;
+}
+main[data-portfolio] .about-art .mono { font-size: .75rem; }
+main[data-portfolio] .origin-section {
+  border-block: 1px solid var(--line);
+  padding-block: clamp(38px,6vw,80px);
+}
+main[data-portfolio] .origin-section p { max-width: 66ch; line-height: 1.7; }
+main[data-portfolio] .contact-form :is(input,select,textarea) {
+  font: 400 1rem/1.45 var(--text-personal);
+  background: #f8fcfd;
+  border-color: var(--line-strong);
+  color: var(--ink);
+  min-height: 46px;
+  max-width: 100%;
+}
+main[data-portfolio] .contact-form ::placeholder { color: var(--muted); }
+main[data-portfolio] :is(.form-grid,.contact-grid,.about-grid,.project-grid) > * { min-width: 0; }
+@media (max-width: 750px) {
+  main[data-portfolio] .about-art { order: 2; }
+  main[data-portfolio] .view-title::after { opacity: .6; top: 50%; }
+  main[data-portfolio] .raiz-hero { padding-inline: 0; }
+  main[data-portfolio] .contact-form { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body:has(main[data-portfolio]) *, body:has(main[data-portfolio]) *::before,
+  body:has(main[data-portfolio]) *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+body:has(main[data-portfolio]) .cidiks-fab-btn { background: #075675; }
+@media (max-width: 600px) {
+  body:has(main[data-portfolio]) .site-header .nav-row {
+    width: 100%;
+    gap: 6px;
+    padding-inline: 10px 94px;
+  }
+  body:has(main[data-portfolio]) .site-header .menu-toggle {
+    padding-inline: 9px;
+    flex-shrink: 0;
+  }
+  body:has(main[data-portfolio]) .cidiks-fab-btn {
+    position: fixed;
+    right: 23px;
+    top: 19px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    box-shadow: 0 3px 9px #09577025;
+  }
+  body:has(main[data-portfolio]) .cidiks-chat-panel:not([data-keyboard="open"]) {
+    bottom: max(12px,env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 104px - env(safe-area-inset-bottom));
+  }
+
+}
+@media (max-width: 360px) {
+  body:has(main[data-portfolio]) .site-header .brand { gap: 5px; }
+  body:has(main[data-portfolio]) .brand small { font-size: .89rem; }
+  body:has(main[data-portfolio]) .site-header .menu-toggle { padding-inline: 6px; gap: 2px; }
+}
+
+main[data-portfolio] .raiz-pricing { padding-top: clamp(30px,4vw,58px); }
+main[data-portfolio] .raiz-plans {
+  border: 1px solid #b9dce2;
+  border-radius: 18px;
+  background: linear-gradient(100deg,#ffffff,#e3f8f8 64%,#d6f7e8);
+  overflow: hidden;
+}
+main[data-portfolio] .raiz-plan { background: transparent; border-color: #b9dce2; }
+main[data-portfolio="perfil"]:has(.reily-cover) { padding-top: 0; background: transparent; }
+main[data-portfolio] .about-section { padding-block: clamp(36px,5vw,72px); }
+main[data-portfolio] .about-grid { grid-template-columns: 1.4fr 1fr; }
+main[data-portfolio] .about-art { order: 2; }
+main[data-portfolio] .about-grid h3 { font-size: clamp(1.35rem,2vw,1.75rem); }
+/* Firma de cristal de Cídiks. */
+body:has(main[data-portfolio]) {
+  --paper:#f4fafd;
+  --ink:#0b3550;
+  --action:#075879;
+  --glass-bg-subtle:#ffffffed;
+}
+body:has(main[data-portfolio]) .brand .portfolio-brand {
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.brand .portfolio-brand small {
+  padding-left:14px;
+  border-left:1px solid #88b6c2;
+  font:600 .9rem/1.6 var(--text-personal);
+  color:var(--ink);
+  white-space:nowrap;
+}
+main[data-portfolio] .raiz { --rz-papel:var(--paper); }
+main[data-portfolio] :is(.raiz-hero,.reily-cover) {
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:flex-start;
+  overflow:hidden;
+  width:100%;
+  max-width:none;
+  margin:0;
+  min-height:clamp(495px,42vw,680px);
+  gap:0;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  background:#e7f9ff;
+  padding:64px max(5vw,calc((100% - 1200px)/2));
+}
+main[data-portfolio] .aero-lake {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:50% 55%;
+  z-index:-3;
+}
+main[data-portfolio] :is(.raiz-hero,.reily-cover)::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(90deg,#f4fcffed 0%,#edfbffe0 26%,#f3fdff8c 43%,transparent 63%),
+    linear-gradient(0deg,#f4fafd 0%,transparent 10%);
+}
+main[data-portfolio] .reily-copy { width:51%; max-width:642px; }
+main[data-portfolio] .reily-byline,main[data-portfolio] .reily-cover .eyebrow {
+  color:#135570;
+  font:600 .79rem/1.45 var(--mono);
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  margin-bottom:21px;
+}
+.reily-byline span { margin-left:12px; padding-left:13px; border-left:1px solid #5f96a6; }
+main[data-portfolio] .raiz-hero h1 {
+  font-size:clamp(2.1rem,4.1vw,4.15rem);
+  line-height:1.045;
+  letter-spacing:-.056em;
+  max-width:20ch;
+  color:var(--ink);
+}
+main[data-portfolio] .raiz-subtitle { color:#184e62; font:500 clamp(1rem,1.45vw,1.28rem)/1.42 var(--text-personal); }
+main[data-portfolio] .raiz-hero .raiz-actions { gap:7px 17px; margin-top:27px; }
+main[data-portfolio] .raiz-hero .raiz-button,
+main[data-portfolio] .reily-cover a[aria-current="page"] {
+  background:linear-gradient(#116d81,#034b67);
+  border:1px solid #0d536b;
+  border-radius:40px;
+  box-shadow:inset 0 2px 1px #ffffff6b,0 6px 15px #0a64742e;
+  color:white;
+  padding:12px 21px;
+}
+main[data-portfolio] .raiz-hero .raiz-button:hover { background:#013b54; }
+main[data-portfolio] .raiz-hero .raiz-text-link { color:#074664; text-underline-offset:5px; }
+main[data-portfolio] .raiz-contact-prompt { margin-top:12px; color:#18485c; }
+main[data-portfolio] .aero-light { position:absolute; inset:0; pointer-events:none; z-index:-1; }
+.aero-light i {
+  position:absolute;
+  width:clamp(12px,1.9vw,34px);
+  aspect-ratio:1;
+  background:radial-gradient(closest-side,white 5%,#fff9 25%,transparent 85%);
+  filter:drop-shadow(0 0 6px #fff);
+}
+.aero-light i::before,.aero-light i::after {
+  content:"";position:absolute;inset:0 46%;border-radius:100%;background:white;
+}
+.aero-light i::after { transform:rotate(90deg); }
+.aero-light i:first-child { left:57%; top:36%; }
+.aero-light i:nth-child(2) { left:85%; top:20%; }
+.aero-light i:last-child { left:78%; top:79%; }
+main[data-portfolio] .reily-cover {
+  min-height:clamp(430px,35vw,560px);
+  background:linear-gradient(0deg,#9bf6ff45,#fff1),url("/aprende/cidi-aero-hero-v2.webp") left 73%/245% auto no-repeat;
+}
+main[data-portfolio] .reily-cover::after {
+  inset:0 5% 0 auto;
+  width:44%;
+  height:100%;
+  aspect-ratio:auto;
+  transform:none;
+  border-radius:0;
+  opacity:1;
+  box-shadow:none;
+  background:url("/brand/personal/raiz-de-agua.svg") center/contain no-repeat;
+}
+main[data-portfolio] .reily-cover h1 {
+  font-size:clamp(4rem,7vw,7.4rem);
+  line-height:.95;
+  letter-spacing:-.068em;
+  max-width:6.8ch;
+}
+main[data-portfolio] .reily-cover .view-switcher { padding-top:30px; }
+main[data-portfolio] .reily-cover a:not([aria-current]) { color:var(--ink); background:#ffffffde; border-color:#709eb2; }
+@media (prefers-reduced-motion:no-preference) {
+  .aero-light i { animation: glint 4.5s ease-in-out infinite; }
+  .aero-light i:nth-child(2) { animation-delay:-1.6s; }
+  .aero-light i:last-child { animation-delay:-3s; }
+  main[data-portfolio] .reily-cover::after { animation: sprout 7s ease-in-out infinite; }
+}
+@keyframes glint { 0%,65%,100% {opacity:.1;transform:scale(.55)} 30% {opacity:1;transform:scale(1.1)} }
+@keyframes sprout { 50% { translate:0 -5px; } }
+@media (max-width:1160px) {
+  .brand .portfolio-brand small { display:none; }
+  main[data-portfolio] .reily-copy { width:54%; }
+}
+@media (max-width:900px) {
+  main[data-portfolio] .about-grid { grid-template-columns:minmax(0,1fr); }
+  main[data-portfolio] .raiz-hero .raiz-button { margin-right:30%; }
+}
+@media (max-width:760px) {
+  main[data-portfolio] :is(.raiz-hero,.reily-cover) {
+    padding:clamp(195px,54vw,315px) 22px 12px;
+    min-height:0;
+    background:var(--paper);
+  }
+  main[data-portfolio] .aero-lake {
+    height:clamp(230px,65vw,380px);
+    object-position:78% 50%;
+  }
+  main[data-portfolio] :is(.raiz-hero,.reily-cover)::before {
+    background:linear-gradient(0deg,#f4fafd 1%,#f4fafdde 12%,transparent 32%);
+    height:clamp(230px,65vw,380px);
+  }
+  main[data-portfolio] .reily-copy { width:100%; }
+  main[data-portfolio] .raiz-hero h1 { font-size:clamp(1.8rem,8.2vw,2.65rem); margin-bottom:12px; }
+  main[data-portfolio] .reily-byline,main[data-portfolio] .reily-cover .eyebrow {
+    margin-bottom:10px; font-size:.7rem; letter-spacing:.06em;
+  }
+  main[data-portfolio] .raiz-hero .raiz-actions { margin-top:16px; gap:2px 16px; }
+  main[data-portfolio] .raiz-hero .raiz-button { margin:0; justify-content:center; width:100%; padding:12px; }
+  main[data-portfolio] .raiz-hero .raiz-text-link { font-size:.9rem; }
+  main[data-portfolio] .raiz-contact-prompt { margin-top:3px; font-size:.8rem; }
+  main[data-portfolio] .aero-light { height:190px; }
+  main[data-portfolio] .reily-cover::before {
+    background:linear-gradient(0deg,#f4fafd 1%,transparent 44%),url("/aprende/cidi-aero-hero-v2.webp") left 73%/220% auto no-repeat;
+    z-index:-2;
+  }
+  main[data-portfolio] .reily-cover::after { inset:0 0 auto; width:100%; height:clamp(190px,53vw,305px); }
+  main[data-portfolio] .reily-cover h1 { font-size:clamp(2.75rem,12.3vw,4.6rem); max-width:none; }
+  main[data-portfolio] .reily-cover .view-switcher { padding-top:20px; }
+}
+
+.footer-name .portfolio-brand, .glass-signature {
+  display:inline-flex; align-items:center; gap:8px;
+}
+.glass-signature > img { display:block; width:92px; height:auto; }
+.glass-root {
+  display:grid; place-items:center; position:relative;
+  width:54px; height:54px; border-radius:50%;
+}
+.glass-root img { width:100%; height:auto; filter:drop-shadow(0 2px 1px #07546855); }
+.glass-root::after {
+  content:""; position:absolute; inset:0; mask:url("/brand/aero/simbolo.webp") center/contain no-repeat;
+  background:linear-gradient(115deg,transparent 43%,#fff9 49%,transparent 54%) 100% 50% / 340% 100%;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .glass-root::after { animation:shine-root 6s infinite; }
+}
+@keyframes shine-root { 0% { background-position:100% 50%; } 34%,100% { background-position:0% 50%; } }
+.raiz-hero .lake-toggle {
+  position:absolute; z-index:2; bottom:24px; right:4%; width:44px; height:44px;
+  display:grid; place-items:center; padding:0; border:1px solid white;
+  border-radius:100%; background:#f4ffffde; color:#064565; box-shadow:0 2px 10px #09628140; cursor:pointer;
+}
+body:has(.lake-toggle[data-paused=true]) .glass-root::after, body:has(.lake-toggle[data-paused=true]) .aero-light i { animation-play-state:paused; }
+@media (max-width:760px) {
+  .glass-signature > img { width:76px; }
+  .glass-root { width:44px; height:44px; }
+  .raiz-hero .lake-toggle { top:12px; right:12px; bottom:auto; }
+}
+@media (prefers-reduced-motion:reduce) { main[data-portfolio] .lake-toggle { display:none; } }
+main[data-portfolio] .editorial-symbol img { width:clamp(196px,21vw,278px); }
+.glass-root img { filter:drop-shadow(0 3px 3px #007cba33); }
+main[data-portfolio] .raiz-plan { box-shadow:inset 0 2px 2px white; }
+.aero-plan-icon {
+  display:block; width:46px; aspect-ratio:1; margin-bottom:5px;
+  background:url("/brand/aero/iconos.webp") 50% 100% / 300% 300% no-repeat;
+  mix-blend-mode:multiply;
+}
+.raiz-plan:nth-child(2) .aero-plan-icon { background-position:50% 0; }
+.raiz-plan:nth-child(3) .aero-plan-icon { background-position:100% 50%; }
+@media(min-width:800px){
+  .aero-plan-icon { float:left; width:62px; margin:0 16px 0 0; }
+}
+@media(max-width:360px){
+  .glass-signature { gap:4px; }
+  .glass-signature > img { width:60px; }
+  .glass-root { width:36px; height:36px; }
+}
+body:has(main[data-portfolio]) .cidiks-fab-btn {
+  width:84px; height:48px; padding:3px 12px 3px 4px; gap:6px;
+  background:linear-gradient(#1586bd,#0068a0 46%,#004978 51%,#087ca5);
+  border:1px solid #04769e; box-shadow:0 4px 12px #04497635,inset 0 1px 2px white;
+}
+@media(max-width:600px){
+  body:has(main[data-portfolio]) .cidiks-fab-btn { top:19px; right:20px; width:75px; height:44px; padding-right:9px; gap:4px; }
+}
