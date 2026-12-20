@@ -88,16 +88,17 @@ function DiveView({ home }: { home: boolean }) {
       lastY = y;
     }
 
-    let bgTimer = 0;
     const reveal = () => {
-      clearTimeout(bgTimer);
       window.removeEventListener("scroll", reveal);
+      window.removeEventListener("wheel", reveal);
+      window.removeEventListener("touchmove", reveal);
       el.classList.add("bg-ready");
     };
     if (!home) reveal();
     else {
       window.addEventListener("scroll", reveal, { passive: true });
-      bgTimer = window.setTimeout(reveal, 1400);
+      window.addEventListener("wheel", reveal, { passive: true, once: true });
+      window.addEventListener("touchmove", reveal, { passive: true, once: true });
     }
 
     updateSurfacePause(scrollY);
@@ -116,7 +117,8 @@ function DiveView({ home }: { home: boolean }) {
     return () => {
       window.removeEventListener("scroll", scroll);
       window.removeEventListener("scroll", reveal);
-      clearTimeout(bgTimer);
+      window.removeEventListener("wheel", reveal);
+      window.removeEventListener("touchmove", reveal);
       document.removeEventListener("cidiks:surface-reset", onSurfaceResetIntent);
       clearTimeout(idle);
       page.classList.remove("fast-water");

@@ -337,7 +337,7 @@ main[data-portfolio] .reily-cover a:not([aria-current]) { color:var(--ink); back
 }
 @media (max-width:760px) {
   main[data-portfolio] :is(.raiz-hero,.reily-cover) {
-    padding:clamp(168px,45vw,272px) 22px 12px;
+    padding:clamp(164px,44vw,268px) 22px 20px;
     min-height:0;
     background:var(--paper);
   }
@@ -357,7 +357,7 @@ main[data-portfolio] .reily-cover a:not([aria-current]) { color:var(--ink); back
   main[data-portfolio] .raiz-hero .raiz-actions { margin-top:14px; gap:2px 16px; }
   main[data-portfolio] .raiz-hero .raiz-button { margin:0; justify-content:center; width:100%; padding:12px; }
   main[data-portfolio] .raiz-hero .raiz-text-link { font-size:.9rem; }
-  main[data-portfolio] .raiz-contact-prompt { margin-top:3px; font-size:.8rem; }
+  main[data-portfolio] .raiz-contact-prompt { margin-top:4px; margin-bottom:6px; font-size:.8rem; }
   main[data-portfolio] .aero-light { height:190px; }
   main[data-portfolio] .reily-cover::before {
     background:linear-gradient(0deg,#f4fafd 1%,transparent 44%),url("/aprende/cidi-aero-hero-v2.webp") left 73%/220% auto no-repeat;
