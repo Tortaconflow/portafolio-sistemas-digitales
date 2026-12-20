@@ -1,5 +1,6 @@
 Options -Indexes
 DirectoryIndex index.html
+AddType image/avif .avif
 # Un solo dominio canónico: el chat (Worker) solo acepta https://reilycastro.com
 # y así Google no ve el sitio duplicado en www.
 <IfModule mod_rewrite.c>
@@ -18,7 +19,7 @@ DirectoryIndex index.html
   <FilesMatch "\.(woff2?|css|js)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
-  <FilesMatch "\.(webp|jpe?g|png|svg|ico)$">
+  <FilesMatch "\.(avif|webp|jpe?g|png|svg|ico)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
 </IfModule>

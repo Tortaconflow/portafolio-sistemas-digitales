@@ -1,8 +1,8 @@
 import {memo} from "react";
-import {CidiGuide} from "./CidiGuide";
-import {Shoal} from "./Shoal";
-import { Waterline } from "./Dive";
-import { AeroLake, LakeSources } from "./AeroLake";
+import {CidiGuide} from "./CidiGuide.tsx";
+import {Shoal} from "./Shoal.tsx";
+import { Waterline } from "./Dive.tsx";
+import { AeroLake, LakeSources } from "./AeroLake.tsx";
 import { useRef } from "react";
 import { track } from "./analytics.ts";
 import { content as c, isWebUrl } from "./content.ts";
@@ -279,7 +279,7 @@ function RaizHomeView() {
             <p className="raiz-community-footnote">La educación abierta es parte de CÍDIKS. Las soluciones para negocios se consultan por separado.</p>
           </div>
           <div className="raiz-community-world">
-            <picture><LakeSources /><img src="/aprende/cidi-aero-hero-v2.webp" alt="Cidi en el mundo azul de CÍDIKS Aprende, con cielo, agua y vegetación." width="1024" height="1024" loading="lazy" decoding="async" /></picture>
+            <picture><LakeSources /><img src="/aprende/cidi-aero-hero-v2.webp" alt="Cidi en el mundo azul de CÍDIKS Aprende, con cielo, agua y vegetación." width="1672" height="941" loading="lazy" decoding="async" /></picture>
             <div className="raiz-community-paths" aria-label="Tres maneras de comenzar">
               <a href="/comunidad/#explorar"><strong>01 · Explorar</strong><span>Encuentra una idea y llévala a una práctica.</span></a>
               <a href="/comunidad/#laboratorios"><strong>02 · Laboratorios</strong><span>Decide, observa consecuencias y vuelve a intentar.</span></a>

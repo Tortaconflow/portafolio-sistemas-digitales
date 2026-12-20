@@ -1,4 +1,4 @@
-import { content } from "./content";
+import { content } from "./content.ts";
 
 export function PortfolioBrand() {
   return (

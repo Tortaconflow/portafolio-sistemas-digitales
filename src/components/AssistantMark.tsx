@@ -48,7 +48,7 @@ export function AssistantMark({ open }: { open: boolean }) {
 
   return <>
     <span ref={mark} className="assistant-pearl" aria-hidden="true">
-      <img src={content.brand.assistantMark} width="36" height="36" alt="" />
+      <img src={content.brand.symbol} width="36" height="36" alt="" />
     </span>
     <span className="assistant-label" aria-hidden="true">{open ? "✕" : "IA"}</span>
   </>;
