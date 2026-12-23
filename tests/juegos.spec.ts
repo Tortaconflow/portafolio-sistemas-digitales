@@ -1,0 +1,87 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+const ready = async (page: Page, id: string) => { await page.goto(`/comunidad/#juego-${id}`); await expect(page.locator(`#juego-${id} .juego`)).toBeVisible(); };
+/** Contraste, nombres y ancho: se revisa al empezar y al terminar cada juego. */
+const sound = async (page: Page, id: string) => {
+  await page.waitForTimeout(900);
+  const { violations } = await new AxeBuilder({ page }).include(`#juego-${id}`).analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+};
+
+test("Barrio Raíz se juega completo, guarda la semana y se puede ganar", async ({ page }) => {
+  test.slow();
+  await ready(page, "barrio");
+  await sound(page, "barrio");
+  const end = page.getByRole("button", { name: /^Terminar el día/ });
+  for (let day = 1; day <= 7; day++) {
+    for (let skip = 0; skip < await page.locator(".barrio-globo").count();) {
+      await page.locator(".barrio-globo").nth(skip).click();
+      const careful = page.locator(".barrio-salida").first();
+      for (const chip of await careful.locator(".barrio-ranura:enabled").all()) await chip.click();
+      if (await careful.locator(".barrio-hacer").isEnabled()) {
+        await careful.locator(".barrio-hacer").click();
+        await page.getByRole("button", { name: "Seguir en el barrio" }).click();
+      } else { await page.getByRole("button", { name: "Volver al barrio" }).click(); skip++; }
+    }
+    if (day === 3) { await page.waitForTimeout(400); await page.reload(); await expect(page.locator(".barrio-dia strong")).toHaveText("3"); await sound(page, "barrio"); }
+    await end.click();
+  }
+  await expect(page.getByRole("heading", { name: "El barrio echó raíces" })).toBeVisible();
+  await sound(page, "barrio");
+  await page.getByRole("button", { name: "Vivir otra semana" }).click();
+  await expect(page.locator(".barrio-dia strong")).toHaveText("1");
+});
+
+test("Barrio Raíz: el atajo no pide cartas y baja la confianza", async ({ page }) => {
+  await ready(page, "barrio");
+  await page.getByRole("button", { name: /Doña Meche/ }).focus();
+  await page.keyboard.press("Enter");
+  await page.locator(".barrio-hacer").nth(1).click();
+  await expect(page.locator('.barrio-cambios [data-up="false"]')).toContainText("Confianza");
+  await expect(page.locator(".barrio-hud dd").first()).toHaveText("3/10");
+});
+
+test("Dile a Cidi y Tres lupas muestran la consecuencia de lo elegido", async ({ page }) => {
+  await ready(page, "peticion");
+  const cards = page.locator(".peticion-cartas button");
+  for (let i = 0; i < 4; i++) await cards.nth(i).click();
+  await page.getByRole("button", { name: "Enviar a Cidi" }).click();
+  await sound(page, "peticion");
+  await ready(page, "lupas");
+  for (let i = 1; i <= 3; i++) await page.getByRole("button", { name: `Usar lupa en la frase ${i}` }).click();
+  await expect(page.getByRole("button", { name: /Usar lupa/ }).first()).toBeDisabled();
+  await sound(page, "lupas");
+  await page.getByRole("button", { name: "Publicar el mensaje" }).click();
+  await expect(page.getByRole("button", { name: /Jugar otra vez/ })).toBeVisible();
+  await sound(page, "lupas");
+});
+
+test("Guardián, Canales y Marea alta llegan a su resultado", async ({ page }) => {
+  test.slow();
+  await ready(page, "agente");
+  await page.getByRole("button", { name: /Ver detalles/ }).click();
+  await sound(page, "agente");
+  while (await page.getByRole("button", { name: "Detener" }).count()) await page.getByRole("button", { name: "Detener" }).click();
+  await sound(page, "agente");
+  await ready(page, "canales");
+  await page.getByLabel("Destino de todo lo demás").selectOption({ index: 1 });
+  await page.getByRole("button", { name: "Soltar los mensajes" }).click();
+  const skip = page.getByRole("button", { name: "Ver el resultado" });
+  if (await skip.isVisible()) await skip.click();
+  await expect(page.getByRole("button", { name: "Probar con un mensaje inesperado" })).toBeVisible();
+  await sound(page, "canales");
+  await ready(page, "marea");
+  await sound(page, "marea");
+  const pass = page.getByRole("button", { name: "Dejar pasar la marea" });
+  while (await pass.count()) await pass.click();
+  await expect(page.getByRole("button", { name: "Probar otra estrategia" })).toBeVisible();
+  await sound(page, "marea");
+});
+
+test("el catálogo abre Barrio Raíz y las prácticas", async ({ page }) => {
+  await page.goto("/comunidad/#laboratorios");
+  await page.locator(".juegos-grande:visible").click();
+  await expect(page.locator("#juego-barrio .juego")).toBeVisible();
+});

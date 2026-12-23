@@ -1,0 +1,137 @@
+/* Barrio Raíz: el mundo llena la pantalla; sucesos y cartas flotan encima. */
+.juego:has(.barrio) { max-width:1180px; }
+.barrio { position:relative; margin-bottom:20px; border-radius:28px; background:#7fd6de; color:#22343f; overflow:hidden; }
+.barrio-ventana { padding-top:64px; box-sizing:border-box; overflow:hidden; }
+.barrio-mundo { position:relative; width:min(100%,960px); margin:0 auto; }
+.barrio-escena { display:block; width:100%; height:auto; overflow:visible; }
+.barrio-lote { filter:saturate(.42) brightness(1.03); }
+.barrio-lote[data-on="true"] { filter:none; }
+.barrio-hud { position:absolute; z-index:3; top:16px; left:16px; display:flex; gap:4px; margin:0; padding:8px 12px; border-radius:20px; background:#fffdf6; box-shadow:0 4px 0 #22343f26; }
+.barrio-hud div { min-width:62px; padding:2px 6px; text-align:center; }
+.barrio-hud dt { font-size:.78rem; font-weight:650; color:#4b5c66; }
+.barrio-hud dd { margin:0; font-size:1.35rem; font-weight:850; line-height:1.2; font-variant-numeric:tabular-nums; }
+.barrio-hud small { font-size:.85rem; font-weight:650; color:#4b5c66; }
+.barrio-dia { position:absolute; z-index:3; top:16px; right:16px; display:flex; align-items:baseline; gap:6px; padding:10px 18px; border-radius:20px; background:#e4577a; background:#b93257; color:#fff; font-weight:650; box-shadow:0 4px 0 #22343f26; }
+.barrio-dia strong { font-size:1.6rem; line-height:1; }
+.barrio-globo { position:absolute; z-index:2; display:grid; place-items:center; width:62px; height:62px; margin:-62px 0 0 -31px; padding:0; border:3px solid #22343f; border-radius:50% 50% 50% 8px; background:#fffdf6; transform:translateX(calc(var(--n,0) * 66px)); }
+.barrio-globo .barrio-retrato { width:52px; height:52px; }
+.barrio-globo > span { position:absolute; top:-9px; right:-9px; min-width:26px; padding:3px 6px; border:2px solid #22343f; border-radius:99px; background:#ffc94d; font-size:.85rem; font-weight:850; line-height:1.1; }
+.barrio-globo[data-urgent="true"] > span { background:#ff9d7e; }
+.barrio-globo[data-active="true"] { background:#ffe9a8; }
+.barrio-retrato { display:block; flex:none; width:76px; height:76px; border-radius:50%; }
+.aprende-app .barrio button:focus-visible { outline:4px solid #22343f !important; outline-offset:3px; }
+.aprende-app .barrio .barrio-noticia { position:relative; z-index:3; width:max-content; max-width:min(560px,calc(100% - 32px)); box-sizing:border-box; margin:-26px auto 76px; padding:12px 22px; border-radius:18px; background:#fffdf6; box-shadow:0 4px 0 #22343f26; font-weight:650; text-align:center; }
+
+.barrio-suceso { position:absolute; z-index:4; top:86px; right:18px; width:min(400px,44%); padding:20px; border:3px solid #22343f; border-radius:26px; background:#fffdf6; box-shadow:0 8px 0 #22343f33; }
+.barrio-suceso header { display:flex; align-items:center; gap:14px; padding-right:40px; }
+.barrio-suceso h3 { margin:0; font-size:1.35rem; outline-offset:4px; }
+.barrio-suceso header p { margin:2px 0 0; color:#4b5c66; font-weight:650; }
+.barrio-suceso blockquote { margin:14px 0; padding:0; font-size:1.15rem; line-height:1.45; font-weight:600; }
+.barrio-cerrar { position:absolute; top:12px; right:12px; width:44px; height:44px; border:0; border-radius:50%; background:#efe8d6; color:#22343f; font-size:1.5rem !important; }
+.barrio-salidas { display:grid; gap:10px; }
+.barrio-salida { padding:12px 14px; border:2px solid #d8cdb4; border-radius:18px; background:#fff; }
+.barrio-salida[data-ready="true"] { border-color:#22343f; }
+.barrio-salida > p { margin:0 0 8px; font-weight:750; line-height:1.35; }
+.barrio-ranuras { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+.barrio-ranuras > * { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:3px 14px 3px 10px; background:none; border:2px dashed #7b8a92; border-radius:99px; color:#3d4e58; font-size:.88rem; font-weight:700; }
+.barrio-ranuras span[data-free] { min-height:30px; padding-left:14px; }
+.barrio-ranura:disabled { opacity:1; border-style:dotted; }
+.barrio-ranuras svg { width:18px; height:18px; }
+.barrio-ranuras [aria-pressed="true"] { border-style:solid; border-color:#22343f; background:var(--carta); color:#22343f; }
+.barrio-salida .barrio-hacer { width:100%; min-height:46px; border:0; border-radius:13px; background:#22343f; color:#fff; font-weight:750 !important; }
+.barrio-salida .barrio-hacer:disabled { background:#ece5d3; color:#4b5c66; opacity:1; font-weight:650 !important; }
+.barrio-resultado > p { margin:16px 0; font-size:1.15rem; line-height:1.5; }
+.barrio-cambios { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px; padding:0; list-style:none; }
+.barrio-cambios li { padding:6px 14px; border-radius:99px; background:#ffd9cc; color:#6d2608; font-weight:750; }
+.barrio-cambios li[data-up="true"] { background:#cdf2dc; color:#123f30; }
+
+[data-skill="contexto"] { --carta:#ffd166; } [data-skill="ejemplo"] { --carta:#a9dc8a; } [data-skill="limite"] { --carta:#ffb199; }
+[data-skill="verificar"] { --carta:#a3dff0; } [data-skill="automatizar"] { --carta:#cfbdf2; } [data-skill="persona"] { --carta:#ffb7cf; }
+.barrio-mano { position:relative; z-index:5; padding:16px 18px 18px; background:#22343f; }
+.barrio-mano ul { display:flex; justify-content:center; gap:10px; margin:-62px 0 14px; padding:0; list-style:none; }
+.barrio-mano li { flex:0 1 138px; transform:translateY(calc(var(--i) * var(--i) * 3px)) rotate(calc(var(--i) * 2.4deg)); }
+.barrio-carta { display:flex; flex-direction:column; align-items:flex-start; gap:4px; width:100%; min-height:168px; padding:12px; border:3px solid #22343f; border-radius:18px; background:var(--carta); color:#22343f; text-align:left; box-shadow:0 5px 0 #0d1a2255; transition:transform .18s ease; }
+.barrio-carta svg { width:42px; height:42px; margin-bottom:auto; padding:7px; border-radius:13px; background:#ffffffb8; }
+.barrio-carta strong { font-size:1.02rem; letter-spacing:-.02em; }
+.barrio-carta span { font-size:.84rem; line-height:1.35; }
+.barrio-carta[aria-pressed="true"] { transform:translateY(-20px); border-color:#fff; box-shadow:0 0 0 4px #ffc94d; }
+.barrio-acciones { display:flex; justify-content:center; flex-wrap:wrap; gap:12px; }
+.aprende-app .barrio-acciones .aprende-btn { flex-direction:column; gap:0; background:#ffc94d; border-color:#ffc94d; color:#22343f !important; }
+.barrio-acciones .aprende-btn small { font-size:.82rem; font-weight:650; }
+.barrio-cambiar { min-height:48px; padding:10px 20px; border:2px solid #fff; border-radius:13px; background:none; color:#fff; font-weight:700 !important; }
+.barrio-cambiar:disabled { border-color:#8fa3ad; color:#d5e0e5; opacity:1 !important; }
+.aprende-app .barrio-mano button:focus-visible { outline-color:#fff !important; }
+
+.juegos-grande { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); align-items:center; margin-bottom:18px; border-radius:28px; background:#7fd6de; color:#10303c !important; text-decoration:none; overflow:hidden; box-shadow:0 12px 30px #0a4a6b26; transition:transform .22s ease; }
+.juegos-grande .barrio-escena { padding:22px 0 10px 14px; box-sizing:border-box; }
+.juegos-grande > span { display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:26px 34px 26px 20px; }
+.juegos-grande small { font-size:.92rem; font-weight:750; }
+.juegos-grande strong { font-family:"Space Grotesk",sans-serif; font-size:clamp(2rem,4vw,3.1rem); line-height:1; letter-spacing:-.05em; }
+.juegos-grande span span { font-size:1.08rem; line-height:1.5; }
+.juegos-grande b { margin-top:8px; padding:13px 24px; border-radius:14px; background:#22343f; color:#fff; }
+
+@media (hover:hover) { .barrio-carta:hover { transform:translateY(-10px); } .barrio-carta[aria-pressed="true"]:hover { transform:translateY(-20px); } .juegos-grande:hover { transform:translateY(-4px); } }
+@media (min-width:821px) {
+  .barrio-ventana { min-height:600px; }
+  .barrio-suceso { max-height:calc(100% - 330px); overflow:auto; }
+  .barrio[data-open="true"] .barrio-mundo { transform:translate(calc((30 - var(--px)) * 1%), calc((34 - var(--py)) * 1%)) scale(1.35); }
+}
+@media (max-width:820px) {
+  .juegos-grande { grid-template-columns:1fr; }
+  .juegos-grande .barrio-escena { padding:14px 4px 0; }
+  .juegos-grande > span { padding:12px 22px 24px; }
+  .barrio { border-radius:22px; margin-inline:-6px; }
+  .barrio-hud { position:relative; top:auto; left:auto; margin:10px 84px 0 10px; padding:6px; justify-content:space-around; }
+  .barrio-hud div { min-width:0; padding:0 2px; }
+  .barrio-hud dt { font-size:.72rem; }
+  .barrio-hud dd { font-size:1.15rem; }
+  .barrio-dia { top:10px; right:10px; flex-direction:column; align-items:center; gap:0; width:62px; box-sizing:border-box; padding:7px 4px; font-size:.78rem; }
+  .barrio-ventana { padding-top:44px; }
+  .barrio-globo { width:52px; height:52px; margin:-50px 0 0 -26px; transform:translateX(calc(var(--n,0) * 54px)); }
+  .barrio-globo .barrio-retrato { width:42px; height:42px; }
+  .aprende-app .barrio .barrio-noticia { margin:4px auto 14px; padding:10px 16px; }
+  .barrio[data-open="true"] .barrio-ventana { height:170px; padding-top:0; }
+  .barrio[data-open="true"] .barrio-mundo { transform:translate(calc((50 - var(--px)) * 1%), calc(72px - var(--py) * 1%)) scale(1.25); }
+  .barrio-suceso { position:relative; top:auto; right:auto; width:auto; margin:-14px 10px 12px; padding:16px; }
+  .barrio-suceso .barrio-retrato { width:60px; height:60px; }
+  .barrio-suceso .barrio-globo .barrio-retrato { width:42px; }
+  .barrio-mano { padding:12px 10px 14px; }
+  .barrio-mano ul { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:0 0 12px; }
+  .barrio-mano li { transform:none; }
+  .barrio-carta { min-height:76px; padding:9px 8px; gap:5px; border-radius:15px; }
+  .barrio-carta svg { width:30px; height:30px; padding:5px; margin:0; border-radius:9px; }
+  .barrio-carta strong { font-size:.86rem; }
+  .barrio-carta span { display:none; }
+  .barrio-carta[aria-pressed="true"] { transform:translateY(-5px); }
+  .barrio-acciones > button { flex:1 1 140px; }
+  .barrio[data-open="true"] .barrio-acciones .aprende-btn { display:none; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .barrio-mundo { transition:transform .6s cubic-bezier(.3,.8,.3,1); }
+  .barrio-ventana { transition:height .4s ease; }
+  .barrio-lote { transition:filter .9s ease; }
+  .barrio-crece > * { transform-box:fill-box; transform-origin:50% 100%; animation:barrio-brota .6s cubic-bezier(.3,1.5,.5,1) both; }
+  .barrio-camina { animation:barrio-camina linear infinite alternate; }
+  .barrio-camina .barrio-pierna { transform-box:fill-box; transform-origin:50% 0; animation:barrio-paso .45s ease-in-out infinite alternate; }
+  .barrio-camina .barrio-pierna--otra { animation-direction:alternate-reverse; }
+  .barrio-espera { animation:barrio-respira 1.6s ease-in-out infinite alternate; }
+  .barrio-copa { transform-box:fill-box; transform-origin:50% 100%; animation:barrio-viento 3.4s ease-in-out infinite alternate; }
+  .barrio-olas { animation:barrio-ola 3s ease-in-out infinite alternate; }
+  .barrio-lancha > * { animation:barrio-ola 2.2s ease-in-out infinite alternate; }
+  .barrio-agua { stroke-dasharray:9 5; animation:barrio-fuente .8s linear infinite; }
+  .barrio-lote[data-on="true"] .barrio-rueda > * { animation:barrio-gira 9s linear infinite; }
+  .barrio-globo .barrio-retrato { animation:barrio-globo 1.4s ease-in-out infinite alternate; }
+  .barrio-suceso { animation:final-sube .34s cubic-bezier(.2,1,.3,1) both; }
+  .barrio-carta { animation:barrio-reparte .4s cubic-bezier(.2,1,.3,1) backwards; animation-delay:calc(var(--i,0) * 40ms + 100ms); }
+}
+@keyframes barrio-brota { from { transform:scale(0); } }
+@keyframes barrio-camina { to { transform:translate(var(--dx),var(--dy)); } }
+@keyframes barrio-paso { from { transform:rotate(16deg); } to { transform:rotate(-16deg); } }
+@keyframes barrio-respira { to { transform:translateY(-1.5px); } }
+@keyframes barrio-viento { from { transform:rotate(-1.5deg); } to { transform:rotate(2deg); } }
+@keyframes barrio-ola { from { transform:translate(-5px,0); } to { transform:translate(6px,3px); } }
+@keyframes barrio-fuente { to { stroke-dashoffset:-14; } }
+@keyframes barrio-gira { to { transform:rotate(360deg); } }
+@keyframes barrio-globo { from { translate:0 0; } to { translate:0 -4px; } }
+@keyframes barrio-reparte { from { transform:translateY(60px); } }
+@media (max-width:380px) { .barrio-hud { margin-right:80px; padding:6px 2px; } .barrio-hud dt { font-size:.62rem; letter-spacing:-.02em; } .barrio-hud dd { font-size:1.05rem; } }
