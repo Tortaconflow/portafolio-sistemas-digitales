@@ -41,7 +41,7 @@ main :is(section, nav)[id] { scroll-margin-top: 100px; }
 .featured-project-designs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
 .featured-project-designs img { height: auto; aspect-ratio: 4 / 5; object-fit: contain; }
 .featured-project-visual-note { margin: 8px 0 0; font-size: 11px; color: var(--muted); }
-.featured-project-card h3 { font-size: clamp(30px, 4vw, 54px); line-height: 1.05; margin: 12px 0 18px; color: var(--ink); }
+.featured-project-card h2 { font-size: clamp(30px, 4vw, 54px); line-height: 1.05; margin: 12px 0 18px; color: var(--ink); }
 .featured-project-card p:not(.eyebrow) { max-width: 55ch; color: var(--muted); line-height: 1.65; }
 .featured-project-card .button { margin-top: 16px; width: fit-content; }
 .cases-section .project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -71,4 +71,16 @@ main :is(section, nav)[id] { scroll-margin-top: 100px; }
   .featured-project-card { padding: 16px; }
   .cases-section .project-grid { grid-template-columns: 1fr; }
   .case-chapter-nav button { font-size: 13px; padding: 12px; }
+}
+
+/* Áreas táctiles cómodas en celular */
+.footer-name, a.inline-link[href="#contacto"] { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* En celular, el primer precio debe asomar en la primera pantalla. */
+@media (max-width: 600px) {
+  .raiz .waterline + .shoal.passage { height: 44px; min-height: 44px; }
+  .raiz .raiz-pricing .aero-plan-icon { width: 28px; height: 28px; }
+  main .raiz section#precios-inicio.raiz-pricing { padding-top: 10px; }
+  .raiz .raiz-pricing h2 { margin-bottom: 8px; }
+  .raiz .raiz-pricing .raiz-plan { padding-top: 8px; }
 }

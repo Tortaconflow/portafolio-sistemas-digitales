@@ -901,7 +901,7 @@ export function App() {
               </div>
               <div>
                 <p className="eyebrow">CASO DESTACADO · TURISMO</p>
-                <h3>Paraíso Laguna</h3>
+                <h2>Paraíso Laguna</h2>
                 <p className="featured-project-summary">
                   <strong>Operador ecoturístico en la Costa de Oaxaca:</strong>{" "}
                   sitio web ágil para consultar experiencias en móvil, dirección
