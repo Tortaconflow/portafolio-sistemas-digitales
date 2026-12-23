@@ -32,6 +32,7 @@ test("mi consulta reúne varias necesidades en un mensaje de WhatsApp o en el fo
 });
 
 test("casos y servicios sin errores de accesibilidad ni desbordes", async ({ page }) => {
+  test.slow(); // Recorre ocho páginas completas.
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const path of ["/#servicios", "/#casos", "/#paraiso-laguna", "/#altitud", "/#proceso", "/#diagnostico", "/conocimiento/", "/asesor-ia/"]) {
     await page.goto(path);
