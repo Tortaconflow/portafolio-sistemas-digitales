@@ -3,7 +3,7 @@ import {CidiGuide} from "./CidiGuide";
 import {Shoal} from "./Shoal";
 import { Waterline } from "./Dive";
 import { AeroLake, LakeSources } from "./AeroLake";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { track } from "./analytics.ts";
 import { content as c, isWebUrl } from "./content.ts";
 import { OriginSection } from "./HomeJourney.tsx";
@@ -133,6 +133,22 @@ function ProjectRoll() {
   // Keep all project text and links in the static page. Fetch covers near the gallery.
   const projects = c.projects.filter(({ evidenceApproved }) => evidenceApproved);
 
+  const bar = useRef<HTMLSpanElement>(null);
+  const [position, setPosition] = useState(1);
+  useEffect(() => {
+    const node = roll.current;
+    if (!node) return;
+    const update = () => {
+      const room = node.scrollWidth - node.clientWidth;
+      const done = room > 0 ? Math.min(1, Math.max(0, node.scrollLeft / room)) : 0;
+      if (bar.current) bar.current.style.transform = `scaleX(${(1 + done * (projects.length - 1)) / projects.length})`;
+      setPosition(1 + Math.round(done * (projects.length - 1)));
+    };
+    update();
+    node.addEventListener("scroll", update, { passive: true });
+    return () => node.removeEventListener("scroll", update);
+  }, [projects.length]);
+
   function move(direction: -1 | 1) {
     const first = list.current?.firstElementChild;
     const second = first?.nextElementSibling;
@@ -148,6 +164,7 @@ function ProjectRoll() {
         <h2 id="raiz-cases">{r.cases.title}</h2>
         <div className="raiz-roll-actions">
           <p className="raiz-label">{r.cases.swipe} <span aria-hidden="true">→</span></p>
+          <p className="raiz-roll-count" aria-hidden="true">{position} / {projects.length}</p>
           <button type="button" aria-label={r.cases.back} aria-controls="raiz-roll" onClick={() => move(-1)}>←</button>
           <button type="button" aria-label={r.cases.next} aria-controls="raiz-roll" onClick={() => move(1)}>→</button>
         </div>
@@ -210,6 +227,7 @@ function ProjectRoll() {
           })}
         </ul>
       </div>
+      <div className="raiz-roll-progress" aria-hidden="true"><span ref={bar} /></div>
     </section>
   );
 }
@@ -252,9 +270,9 @@ function RaizHomeView() {
       <section id="necesidades" className="raiz-wrap raiz-section" aria-labelledby="raiz-needs">
         <h2 id="raiz-needs">{r.needs.title}</h2>
         <ul className="raiz-needs">
-          {c.services.items.map(({ title, subtitle }) => (
+          {c.services.items.map(({ title, subtitle, slug }) => (
             <li key={title}>
-              <h3><a className="raiz-text-link" href="#servicios">{title} <Arrow /></a></h3>
+              <h3><a className="raiz-text-link" href={`#servicio-${slug}`}>{title} <Arrow /></a></h3>
               <p>{subtitle}</p>
             </li>
           ))}

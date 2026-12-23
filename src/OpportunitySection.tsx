@@ -129,7 +129,7 @@ export function OpportunitySection({
         </p>
       </div>
 
-      <div className="opportunity-grid" role="list">
+      <div className="opportunity-grid" role="group" aria-label="Situaciones habituales">
         {OPPORTUNITY_SCENARIOS.map((sc) => {
           const isCurrent = selectedId === sc.id;
           return (

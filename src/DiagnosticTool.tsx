@@ -133,9 +133,9 @@ export function DiagnosticTool({ onSelectCta }: DiagnosticProps) {
           </div>
 
           <div className="diagnostic-question-header">
-            <h3 ref={questionRef} tabIndex={-1}>
+            <h2 ref={questionRef} tabIndex={-1}>
               {currentQuestion.title}
-            </h3>
+            </h2>
             {currentQuestion.subtitle && (
               <p className="diagnostic-subtitle">{currentQuestion.subtitle}</p>
             )}

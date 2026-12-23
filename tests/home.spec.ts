@@ -73,7 +73,7 @@ test("necesidades y Comunidad: seis servicios y un acceso breve a las rutas grat
   for (const service of c.services.items) {
     const item = needs.getByRole("listitem").filter({ hasText: service.title });
     await expect(item).toContainText(service.subtitle);
-    await expect(item.getByRole("link")).toHaveAttribute("href", "#servicios");
+    await expect(item.getByRole("link")).toHaveAttribute("href", `#servicio-${service.slug}`);
   }
 
   const learn = page.locator("#aprende");

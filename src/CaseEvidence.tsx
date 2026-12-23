@@ -101,7 +101,8 @@ const labels: Record<keyof CaseRecord, string> = {
   learning: "Aprendizaje y siguiente paso",
 };
 
-export function CaseEvidence({ id }: { id: string }) {
+export function CaseEvidence({ id, level = 3 }: { id: string; level?: 2 | 3 }) {
+  const Title = `h${level}` as const;
   const record = records[id];
   const ref = useSectionEvent("case_view", { case_id: id });
   if (!record) return null;
@@ -117,7 +118,7 @@ export function CaseEvidence({ id }: { id: string }) {
           <li key={key}>
             <span className="mono">0{i + 1}</span>
             <div>
-              <h3>{labels[key as keyof CaseRecord]}</h3>
+              <Title>{labels[key as keyof CaseRecord]}</Title>
               <p>{value}</p>
             </div>
           </li>

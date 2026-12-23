@@ -176,7 +176,7 @@ for (const id of ["metodo", "demo", "soluciones", "identidad"]) {
   assert.ok(!html.includes(`id="${id}"`), `#${id} fuera de la composición de inicio`);
 }
 const needs = html.match(/<section[^>]*id="necesidades"[\s\S]*?<\/section>/)?.[0] ?? "";
-assert.equal((needs.match(/href="#servicios"/g) || []).length, content.services.items.length);
+for (const { slug } of content.services.items) assert.ok(needs.includes(`href="#servicio-${slug}"`), `Cada necesidad abre su servicio: ${slug}`);
 const hero = html.match(/<section[^>]*id="inicio"[\s\S]*?<\/section>/)?.[0] ?? "";
 assert.ok(hero.includes(content.raiz.hero.imageAlt) && hero.includes("/aprende/cidi-aero-hero-v2.webp"), "Cidi y descripción accesible en la portada estática");
 assert.ok(html.includes(content.brand.symbol) && html.includes(content.brand.wordmark), "Firma en cristal en el HTML estático");

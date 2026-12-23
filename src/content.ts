@@ -634,6 +634,7 @@ export const content = {
     items: [
       {
         icon: "↗",
+        slug: "presencia",
         title: "No te encuentran",
         subtitle:
           "Para negocios que necesitan ser encontrados y generar confianza.",
@@ -648,6 +649,7 @@ export const content = {
       },
       {
         icon: "◎",
+        slug: "seguimiento",
         title: "Recibes interés, pero se pierde el seguimiento",
         subtitle:
           "Para negocios que reciben solicitudes pero pierden oportunidades.",
@@ -662,6 +664,7 @@ export const content = {
       },
       {
         icon: "⌘",
+        slug: "automatizacion",
         title: "El trabajo manual te quita tiempo",
         subtitle: "Para procesos manuales y tareas repetitivas.",
         text: "Conecto herramientas para reducir tareas manuales. Revisamos qué conviene automatizar y si la inteligencia artificial ayuda a resolver el problema.",
@@ -675,6 +678,7 @@ export const content = {
       },
       {
         icon: "↗",
+        slug: "oferta",
         title: "Te encuentran, pero no entienden tu oferta",
         subtitle:
           "Para negocios con información dispersa o preguntas repetidas.",
@@ -688,6 +692,7 @@ export const content = {
       },
       {
         icon: "◎",
+        slug: "identidad",
         title: "Tu marca cambia en cada canal",
         subtitle:
           "Para negocios que necesitan una identidad coherente y utilizable.",
@@ -701,6 +706,7 @@ export const content = {
       },
       {
         icon: "⌘",
+        slug: "medicion",
         title: "Tienes datos, pero no sabes qué cambiar",
         subtitle:
           "Para negocios que quieren aprender de sus consultas y proyectos.",

@@ -1,0 +1,145 @@
+/* Mejoras de la auditoría de diciembre de 2026: legibilidad, identidad única y movimiento. */
+.visually-hidden { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+
+/* ---------- Una sola identidad de agua en todo el sitio ---------- */
+html:has(.dive) { background:#e4fcff; }
+#root:has(> .dive) { display:flow-root; }
+body.knowledge-page, body:has(main > .view-return) {
+  --paper:#f1fbfd; --ink:#0b3550; --action:#075879; --line:#bfdfe7; --glass-bg-subtle:#ffffffed;
+  background:linear-gradient(#d9f6fb, #f1fbfd 520px, #e4fcff);
+  color:var(--ink);
+}
+.knowledge-page .editorial-main { background:none; }
+.knowledge-page .editorial-header { background:#f7fdffeb; border-bottom:1px solid #bfe4ec; }
+.knowledge-page .editorial-header nav a { color:#0b3550; }
+.knowledge-page .editorial-header nav a[aria-current="page"] { color:#075879; border-bottom-color:#075879; }
+.knowledge-page .editorial-header nav a.editorial-nav-cta { background:#075879; border-color:#075879; color:#fff; border-radius:999px; }
+.knowledge-page main :is(a.editorial-edition-card.editorial-edition-card,.editorial-librarian-note) {
+  background:linear-gradient(150deg,#fff,#e9f9ff) !important; border:1px solid #bfe0ea !important; border-radius:20px !important;
+  box-shadow:0 8px 24px #0a5b7a14, inset 0 2px #fff;
+}
+.knowledge-page .editorial-edition-card { transition:transform .25s ease, box-shadow .25s ease; }
+.knowledge-page main :is(.editorial-edition-meta,.editorial-cat-count) { color:#2c5d7c; }
+.knowledge-page .editorial-edition-route { background:#d8f1f6; color:#0b4a66; border-radius:999px; padding-inline:10px; }
+.knowledge-page .editorial-categories a { background:#fff; border-color:#bfe0ea; color:#0b3550; }
+.knowledge-page .editorial-librarian-cta { background:#075879; color:#fff; border-radius:14px; }
+@media (hover:hover) {
+  .knowledge-page .editorial-edition-card:hover { transform:translateY(-4px); box-shadow:0 16px 34px #0a5b7a26; }
+}
+@media (max-width:700px) {
+  .knowledge-page .editorial-header > div { position:relative; }
+  .knowledge-page .editorial-header nav { flex-wrap:nowrap; justify-content:space-between; gap:10px; }
+  .knowledge-page .editorial-header nav a.editorial-nav-cta { position:absolute; right:0; top:14px; white-space:nowrap; }
+}
+
+/* ---------- Texto legible ---------- */
+main[data-portfolio] .eyebrow, .case-evidence-wrap .eyebrow { font-size:11px; letter-spacing:.08em; }
+main[data-portfolio] .mono { font-size:12px; }
+main[data-portfolio] :is(.gallery-filters button,.pricing-tabs button,.service-cta,.service-scope summary,.project-bottom .text-button,.project-bottom .status,.featured-project-visual-note) { font-size:13px; }
+main[data-portfolio] :is(.small,.pricing-notes,.pricing-notes p,.process-grid p) { font-size:13px; line-height:1.6; }
+main[data-portfolio] .process-grid .process-number .mono { color:#a3ffeb; }
+.altitud-steps > li > span { color:#ee8a6c; }
+
+@media (max-width:480px) {
+  main[data-portfolio] .view-switcher { gap:6px; }
+  main[data-portfolio] .view-switcher a { padding:10px 11px; font-size:14px; }
+}
+main[data-portfolio] .process-section { margin-top:20px; }
+
+/* ---------- Servicios ---------- */
+.service-top > .aero-service-icon:first-child {
+  width:58px; height:58px; background:#fff url("/brand/aero/iconos.webp") 0 0 / 300% 300%;
+  mix-blend-mode:multiply; box-shadow:none; border-radius:14px;
+}
+.service-card:nth-child(2) .service-top > .aero-service-icon:first-child { background:#fff url("/brand/aero/iconos.webp") 50% 0 / 300% 300%; }
+.service-card:nth-child(3) .service-top > .aero-service-icon:first-child { background:#fff url("/brand/aero/iconos.webp") 100% 0 / 300% 300%; }
+.service-card:nth-child(4) .service-top > .aero-service-icon:first-child { background-position:0 50%; }
+.service-card:nth-child(5) .service-top > .aero-service-icon:first-child { background-position:50% 50%; }
+.service-card:nth-child(6) .service-top > .aero-service-icon:first-child { background-position:100% 100%; }
+.service-card { display:flex; flex-direction:column; transition:border-color .25s ease, box-shadow .25s ease; }
+.service-card > .eyebrow { margin-bottom:18px; }
+.service-card .service-scope { margin-top:auto; }
+.service-card.is-wanted { border-color:#0a86a8; box-shadow:0 0 0 2px #0a86a8, 0 12px 30px #0a5b7a22; }
+.service-add {
+  display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:46px; margin-top:14px; padding:10px 16px;
+  border:1px solid #075879; border-radius:999px; background:#fff; color:#075879; font-size:14px; font-weight:700; cursor:pointer;
+  transition:background-color .2s ease, color .2s ease, transform .15s ease;
+}
+.service-add[aria-pressed="true"] { background:#075879; color:#fff; }
+.service-add:active { transform:scale(.97); }
+.service-add:focus-visible, .service-tray :is(a,button):focus-visible { outline:3px solid #0a86a8; outline-offset:3px; }
+
+.service-tray {
+  position:fixed; z-index:30; left:50%; bottom:max(16px,env(safe-area-inset-bottom)); translate:-50% 0;
+  display:flex; align-items:center; justify-content:space-between; gap:12px 24px; width:min(720px,calc(100% - 24px)); padding:12px 14px 12px 18px;
+  border-radius:24px; background:#06364f; color:#fff; box-shadow:0 16px 44px #00304a66, inset 0 1px #ffffff40;
+}
+.service-tray p { display:flex; align-items:center; gap:12px; min-width:0; margin:0; font-size:14px; line-height:1.3; color:#fff; }
+.service-tray p strong { flex:none; display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:#a3ffeb; color:#06364f; font-size:16px; }
+.service-tray div { display:flex; align-items:center; gap:6px; flex:none; }
+.service-tray :is(a,button) { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:8px 12px; border:0; border-radius:999px; background:none; color:#dff8ff; font:inherit; font-size:14px; font-weight:700; text-decoration:none; cursor:pointer; }
+.service-tray .service-tray-send { padding-inline:18px; background:#fff; color:#06364f; }
+@media (max-width:600px) {
+  .service-tray { flex-direction:column; align-items:stretch; border-radius:22px; }
+  .service-tray div { justify-content:space-between; }
+}
+
+/* ---------- Proyectos ---------- */
+.cases-section .project-grid .project-card :is(.project-image,.project-image--portrait) { aspect-ratio:16/10; height:auto; min-height:0; }
+.cases-section .project-grid .project-card .project-image img { object-fit:cover; object-position:50% 30%; transition:transform .5s cubic-bezier(.2,.7,.2,1); }
+.cases-section .project-grid .project-card { overflow:hidden; }
+/* La captura de JL Tours trae márgenes blancos. */
+.cases-section .project-grid .project-card .project-image img[src*="jl-tours"] { transform:scale(1.13); }
+@media (min-width:1000px) {
+  .cases-section .project-grid:not(.project-grid-filtered) { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .cases-section .project-grid:not(.project-grid-filtered) .project-card:nth-child(n) { grid-column:span 2; }
+  .cases-section .project-grid:not(.project-grid-filtered) .project-card:nth-child(n+4) { grid-column:span 3; }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .cases-section .project-card:hover .project-image img, .raiz .raiz-project:hover img { transform:scale(1.045); }
+  .raiz .raiz-project img { transition:transform .5s cubic-bezier(.2,.7,.2,1); }
+}
+main[data-portfolio] .raiz-roll-heading .raiz-roll-count { margin:0; font:600 14px/1 "IBM Plex Mono",monospace; min-width:5ch; text-align:center; }
+.raiz-roll-progress { width:min(280px,60%); height:7px; margin:18px auto 0; border-radius:9px; background:#ffffffd9; box-shadow:0 1px 4px #00304a4d; overflow:hidden; }
+.raiz-roll-progress span { display:block; height:100%; border-radius:9px; background:linear-gradient(90deg,#0072a8,#00a5b8); transform-origin:0 50%; transform:scaleX(.17); }
+
+/* ---------- Movimiento ---------- */
+@media (prefers-reduced-motion:no-preference) {
+  /* Cambio de sección: el contenido sale y entra; el agua del fondo no se corta. */
+  .cambio-vista main { view-transition-name:contenido; }
+  .cambio-vista .site-header { view-transition-name:cabecera; }
+  ::view-transition-group(contenido) { animation:none; }
+  ::view-transition-group(cabecera) { z-index:2; animation:none; }
+  .cambio-vista::view-transition-old(contenido) { animation:sale .11s ease-in both; }
+  .cambio-vista::view-transition-new(contenido) { animation:entra .36s .1s cubic-bezier(.2,.8,.2,1) both; }
+  .cambio-vista::view-transition-image-pair(contenido) { isolation:auto; }
+  .filtrando .project-card { view-transition-name:var(--vt); }
+  .filtrando::view-transition-group(*) { animation-duration:.38s; animation-timing-function:cubic-bezier(.2,.8,.2,1); }
+
+  .service-tray { animation:asoma .42s cubic-bezier(.2,1.2,.3,1) both; }
+  .service-tray p strong { animation:late .34s cubic-bezier(.2,1.6,.4,1); }
+  .service-card.is-destination { animation:senal 1.5s .3s ease-out 2; }
+  .price-summary { animation:cambia .34s cubic-bezier(.2,.8,.2,1); }
+  details[open] > :not(summary) { animation:cambia .3s ease-out; }
+  .raiz-button, .button { transition:transform .15s ease, background-color .2s ease, border-color .2s ease; }
+  :is(.raiz-button,.button):active { transform:scale(.97); }
+
+  /* Las tarjetas suben al aparecer. Solo se mueven: el texto nunca pierde contraste. */
+  @supports (animation-timeline:view()) {
+    :is(.raiz-needs li,.raiz-steps li,.service-card:not(.is-destination),.method-grid article,.project-card,.process-grid article,.aero-next-links a,.editorial-edition-card,.case-decision-record li,.evidence-flow li) {
+      animation:sube linear both; animation-timeline:view(); animation-range:entry 0% entry 75%;
+    }
+  }
+}
+@keyframes sale { to { opacity:0; transform:translateY(-10px); } }
+@keyframes entra { from { opacity:0; transform:translateY(22px); } }
+@keyframes asoma { from { transform:translateY(130%); } }
+@keyframes late { from { transform:scale(.4); } }
+@keyframes senal { 0% { box-shadow:0 0 0 0 #00a5b8b0; } 100% { box-shadow:0 0 0 22px #00a5b800; } }
+@keyframes cambia { from { transform:translateY(10px); } }
+@keyframes sube { from { translate:0 26px; } to { translate:0 0; } }
+@media (max-width:374px) {
+  .knowledge-page .editorial-header nav { gap:4px; }
+  .knowledge-page .editorial-header nav a { font-size:12px; letter-spacing:-.02em; }
+  .knowledge-page .editorial-header nav a.editorial-nav-cta { padding-inline:10px; }
+}

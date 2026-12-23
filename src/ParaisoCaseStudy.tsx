@@ -72,7 +72,7 @@ export function ParaisoCaseStudy({ onOpenGallery }: { onOpenGallery: () => void 
           <div><strong>RESULTADOS</strong><span>Posicionamiento en Google, branding multicanal y consultas directas.</span></div>
         </div>
 
-      <div className="case-evidence-wrap"><CaseEvidence id="paraiso-laguna" /></div>
+      <div className="case-evidence-wrap"><CaseEvidence level={2} id="paraiso-laguna" /></div>
         <figure className="featured-hero-image surface-glass surface-glass--strong">
           <img src="/projects/paraiso-laguna/sitio-real-desktop.webp" alt="Captura de la página pública de Paraíso Laguna en escritorio" width="1600" height="1000" loading="lazy" decoding="async" />
           <figcaption className="featured-image-caption"><span>Referencia visual del sitio público de experiencias de Paraíso Laguna.</span><a href={c.projects[0].url} target="_blank" rel="noreferrer">Visitar sitio público ↗</a></figcaption>

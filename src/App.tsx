@@ -1,3 +1,7 @@
+import { flushSync } from "react-dom";
+import { ServiceTray } from "./ServiceTray";
+import { buildWhatsAppUrl } from "./contact-utils";
+import { transition } from "./transitions";
 import { Dive } from "./Dive";
 import { PortfolioBrand } from "./PortfolioBrand";
 import { track } from "./analytics";
@@ -13,6 +17,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode,
 } from "react";
 
@@ -55,7 +60,7 @@ function viewForHash(hash: string): View {
   if (hash === "#ingenieria") return "ingenieria";
   if (["#casos", "#paraiso-laguna", "#altitud"].includes(hash))
     return "proyectos";
-  if (["#servicios", "#proceso", "#precios"].includes(hash)) return "servicios";
+  if (["#servicios", "#proceso", "#precios"].includes(hash) || hash.startsWith("#servicio-")) return "servicios";
   if (["#sobre-mi", "#contacto"].includes(hash)) return "perfil";
   if (["#diagnostico", "#oportunidad", "#agente-astra"].includes(hash))
     return "diagnostico";
@@ -420,6 +425,8 @@ export function App() {
     [planIndex, setPlanIndex] = useState(0),
     [interest, setInterest] = useState("");
   const [sector, setSector] = useState(c.ui.all);
+  const [serviceHash, setServiceHash] = useState(() => window.location.hash);
+  const [wanted, setWanted] = useState<string[]>([]);
   const [quickContact, setQuickContact] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [showScenarios, setShowScenarios] = useState(
@@ -451,7 +458,7 @@ export function App() {
       if (hash === "#sobre-mi") return "sobre-mi";
       if (["#casos", "#paraiso-laguna", "#altitud"].includes(hash))
         return "proyectos";
-      if (["#servicios", "#proceso", "#precios"].includes(hash))
+      if (viewForHash(hash) === "servicios")
         return "servicios";
       if (["#diagnostico", "#oportunidad", "#agente-astra"].includes(hash))
         return "diagnostico";
@@ -468,6 +475,7 @@ export function App() {
       const hash = window.location.hash;
       const nextView = viewForHash(hash);
       setView(nextView);
+      setServiceHash(hash);
       setCaseOpen(hash === "#paraiso-laguna");
       setAltitudOpen(hash === "#altitud");
       setServicePanel(
@@ -508,9 +516,17 @@ export function App() {
       const hash = link.getAttribute("href") || "#inicio";
       if (hash === "#main") return;
       event.preventDefault();
-      if (window.location.hash !== hash)
-        window.history.pushState(null, "", hash);
-      syncRoute();
+      const before = window.location.hash;
+      const changesView = viewForHash(before) !== viewForHash(hash) ||
+        ["#paraiso-laguna", "#altitud", "#precios", "#proceso", "#contacto"].some((id) => id === hash || id === before);
+      if (before !== hash) window.history.pushState(null, "", hash);
+      if (before === hash || !changesView) return syncRoute();
+      transition("cambio-vista", () => {
+        flushSync(syncRoute);
+        const destination = document.getElementById(hash.slice(1));
+        if (hash.startsWith("#servicio-") && destination) destination.scrollIntoView({ behavior: "instant" });
+        else window.scrollTo({ top: 0, behavior: "instant" });
+      });
     };
     document.addEventListener("click", followInternalLink);
     window.addEventListener("popstate", syncRoute);
@@ -543,19 +559,31 @@ export function App() {
       "#contacto": "Diagnóstico y contacto",
       "#diagnostico": "Orientación inicial",
     };
-    document.title = titles[window.location.hash]
-      ? titles[window.location.hash] + " | CÍDIKS"
+    const service = c.services.items.find((s) => window.location.hash === `#servicio-${s.slug}`);
+    const title = service?.title ?? titles[window.location.hash];
+    document.title = title
+      ? title + " | CÍDIKS"
       : c.seo.title;
     window.requestAnimationFrame(() => {
       const id = window.location.hash.slice(1);
       if (id === "sobre-mi" || id === "contacto") window.scrollTo(0, 0);
       else if (id && id !== "main") document.getElementById(id)?.scrollIntoView();
     });
-  }, [view, caseOpen, altitudOpen, servicePanel, profilePanel]);
+  }, [view, caseOpen, altitudOpen, servicePanel, profilePanel, serviceHash]);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const portfolio = view !== "proyectos" || (!caseOpen && !altitudOpen);
   const plan = c.pricing.plans[planIndex];
   const pending = releaseIssues();
+  // El mensaje llega con contexto: qué sección estaba viendo la persona.
+  const topic = view === "ingenieria" ? "Ingeniería aplicada"
+    : altitudOpen ? "el caso ALTITUD"
+    : caseOpen ? "el caso Paraíso Laguna"
+    : view === "proyectos" ? "tus proyectos"
+    : view === "servicios" ? (servicePanel === "precios" ? `los precios (${plan.name})` : servicePanel === "proceso" ? "tu forma de trabajo" : "tus servicios")
+    : view === "diagnostico" ? "la orientación inicial" : "";
+  const quickHref = topic
+    ? buildWhatsAppUrl(`Hola, Reily. Estoy viendo ${topic} en tu sitio y quiero hacerte una consulta.`, c.links.whatsapp) || c.links.whatsapp
+    : c.links.whatsapp;
   useEffect(() => {
     function escape(e: KeyboardEvent) {
       if (e.key === "Escape") setMenu(false);
@@ -928,7 +956,7 @@ export function App() {
                     type="button"
                     key={name}
                     aria-pressed={sector === name}
-                    onClick={() => setSector(name)}
+                    onClick={() => transition("filtrando", () => flushSync(() => setSector(name)))}
                   >
                     {name}
                   </button>
@@ -945,6 +973,7 @@ export function App() {
                 <article
                   className="project-card surface-glass surface-glass--medium"
                   key={p.id}
+                  style={{ "--vt": `proyecto-${p.id}` } as CSSProperties}
                 >
                   <ProjectImage project={p} />
                   <div className="project-info">
@@ -1017,18 +1046,19 @@ export function App() {
           <div className="service-grid">
             {c.services.items.map((s, i) => (
               <article
-                className="service-card surface-glass surface-glass--medium"
+                className={`service-card surface-glass surface-glass--medium ${serviceHash === `#servicio-${s.slug}` ? "is-destination" : ""} ${wanted.includes(s.slug) ? "is-wanted" : ""}`}
+                id={`servicio-${s.slug}`}
                 key={s.title}
               >
                 <div className="service-top">
-                  <span aria-hidden="true">{s.icon}</span>
+                  <span className="aero-service-icon" aria-hidden="true" />
                   <span className="mono">0{i + 1}</span>
                 </div>
                 <h3>{s.title}</h3>
                 {s.subtitle && <p className="service-subtitle">{s.subtitle}</p>}
                 <p>{s.text}</p>
                 <span className="eyebrow">{s.tags}</span>
-                <details className="service-scope">
+                <details className="service-scope" open={serviceHash === `#servicio-${s.slug}` || undefined} key={serviceHash === `#servicio-${s.slug}` ? "abierto" : "cerrado"}>
                   <summary>
                     {c.ui.serviceDetails}
                     <span aria-hidden="true">+</span>
@@ -1040,6 +1070,16 @@ export function App() {
                     ))}
                   </ul>
                 </details>
+                <button
+                  type="button"
+                  className="service-add"
+                  aria-pressed={wanted.includes(s.slug)}
+                  aria-label={`Añadir a mi consulta: ${s.title}`}
+                  onClick={() => setWanted((now) => now.includes(s.slug) ? now.filter((slug) => slug !== s.slug) : [...now, s.slug])}
+                >
+                  <span aria-hidden="true">{wanted.includes(s.slug) ? "✓" : "+"}</span>
+                  {wanted.includes(s.slug) ? "En mi consulta" : "Añadir a mi consulta"}
+                </button>
                 <a
                   className="service-cta"
                   href="#contacto"
@@ -1134,7 +1174,7 @@ export function App() {
             aria-labelledby={`tab-${plan.id}`}
             tabIndex={0}
           >
-            <div className="price-summary">
+            <div className="price-summary" key={plan.id}>
               <span className="eyebrow">{plan.name}</span>
               <div className="price">
                 {plan.price > 0 && (
@@ -1342,11 +1382,18 @@ export function App() {
           </a>
         </div>
       </footer>
-      {quickContact && !project && !menu && isWebUrl(c.links.whatsapp) && (
+      {view === "servicios" && !project && !menu && (
+        <ServiceTray
+          slugs={wanted}
+          onClear={() => setWanted([])}
+          onForm={(titles) => setInterest(titles)}
+        />
+      )}
+      {quickContact && !(view === "servicios" && wanted.length > 0) && !project && !menu && isWebUrl(c.links.whatsapp) && (
         <aside className="quick-contact">
           <span className="quick-contact-note">{c.ui.quickNote}</span>
           <a
-            href={c.links.whatsapp}
+            href={quickHref}
             target="_blank"
             rel="noreferrer"
             aria-label={c.ui.quickContact}
