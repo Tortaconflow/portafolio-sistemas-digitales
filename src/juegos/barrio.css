@@ -135,3 +135,11 @@
 @keyframes barrio-globo { from { translate:0 0; } to { translate:0 -4px; } }
 @keyframes barrio-reparte { from { transform:translateY(60px); } }
 @media (max-width:380px) { .barrio-hud { margin-right:80px; padding:6px 2px; } .barrio-hud dt { font-size:.62rem; letter-spacing:-.02em; } .barrio-hud dd { font-size:1.05rem; } }
+
+.barrio { transition:background-color .5s ease; }
+.barrio[data-tono="1"], .barrio-tonos [data-tono="1"] i { background:#ffb98f; } .barrio[data-tono="2"], .barrio-tonos [data-tono="2"] i { background:#8fd6ae; } .barrio[data-tono="3"], .barrio-tonos [data-tono="3"] i { background:#3a4f86; }
+.barrio-tonos { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:20px; }
+.aprende-app .barrio-tonos p { margin:0 6px 0 0; font-weight:700; }
+.barrio-tonos button { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:6px 16px 6px 8px; border:2px solid #b9cdd6; border-radius:99px; background:#fff; color:#22343f; font-weight:650 !important; }
+.barrio-tonos i { width:26px; height:26px; border-radius:50%; background:#7fd6de; }
+.barrio-tonos button[aria-pressed="true"] { border-color:#22343f; background:#eef6f8; }

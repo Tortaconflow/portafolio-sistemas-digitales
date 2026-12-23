@@ -67,7 +67,12 @@ export interface BarrioState {
   version: 1; seed: number; day: number; confianza: number; monedas: number; saber: number;
   deck: Skill[]; hand: Skill[]; discard: Skill[]; shuffles: number;
   upcoming: string[]; open: OpenEvent[]; grown: Place[]; log: LogEntry[]; plays: number; wins: number; ended: boolean;
+  /** Ambiente elegido por la persona; solo cambia el dibujo. */
+  tono?: number;
 }
+export const TONOS = ["Mañana", "Atardecer", "Selva", "Noche"];
+/** Ayuda justa: quien no lo logró empieza la siguiente semana con más margen. */
+export const HELP = 2;
 const ALL_SKILLS = Object.keys(SKILLS) as Skill[];
 /** Mezcla repetible: la misma partida guardada siempre continúa igual. */
 export function shuffle<T>(items: readonly T[], seed: number): T[] {
@@ -135,7 +140,11 @@ export function endDay(state: BarrioState): BarrioState {
   const morning = arrive({ ...next, day: state.day + 1, monedas: state.monedas + 1 });
   return draw(morning, handSize(morning));
 }
-export const restartBarrio = (state: BarrioState) => createBarrio(state.seed + 1, state.plays, state.wins);
+export const setTono = (state: BarrioState, tono: number): BarrioState => (TONOS[tono] ? { ...state, tono } : state);
+export function restartBarrio(state: BarrioState): BarrioState {
+  const fresh = createBarrio(state.seed + 1, state.plays, state.wins);
+  return { ...fresh, monedas: fresh.monedas + (state.ended && !barrioWon(state) ? HELP : 0), ...(state.tono === undefined ? {} : { tono: state.tono }) };
+}
 
 export function normalizeBarrio(value: unknown): BarrioState {
   if (!value || typeof value !== "object") return createBarrio();
@@ -143,7 +152,7 @@ export function normalizeBarrio(value: unknown): BarrioState {
   const count = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n) && n >= 0 && n < 1e6;
   const cards = (list: unknown): list is Skill[] => Array.isArray(list) && list.length <= 12 && list.every((s) => ALL_SKILLS.includes(s));
   const known = (id: unknown) => EVENTS.some((event) => event.id === id);
-  const ok = v.version === 1 && [v.seed, v.day, v.confianza, v.monedas, v.saber, v.shuffles, v.plays, v.wins].every(count) && v.day! >= 1 && v.day! <= DAYS && v.confianza! <= MAX_TRUST && typeof v.ended === "boolean"
+  const ok = v.version === 1 && [v.seed, v.day, v.confianza, v.monedas, v.saber, v.shuffles, v.plays, v.wins].every(count) && v.day! >= 1 && v.day! <= DAYS && v.confianza! <= MAX_TRUST && typeof v.ended === "boolean" && (v.tono === undefined || (count(v.tono) && v.tono < TONOS.length))
     && cards(v.deck) && cards(v.hand) && cards(v.discard) && v.deck.length + v.hand.length + v.discard.length === 12
     && Array.isArray(v.upcoming) && v.upcoming.every(known) && Array.isArray(v.open) && v.open.every((e) => e && known(e.id) && count(e.since))
     && Array.isArray(v.grown) && v.grown.every((p) => p in PLACES) && Array.isArray(v.log) && v.log.every((e) => e && known(e.id) && count(e.day) && [-1, 0, 1].includes(e.option));

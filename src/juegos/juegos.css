@@ -287,3 +287,49 @@
 .aprende-app .marea-pozas :is(h3,h4), .aprende-app .canales-flujo :is(h3,h4,p), .aprende-app p.lupas-contador, .aprende-app .peticion-tuya, .aprende-app .peticion-tuya p, .aprende-app .agente-pide :is(h3,h4) { color:#fff; }
 .aprende-app .juego-ayuda summary::before { content:"?"; display:inline-grid; place-items:center; width:26px; height:26px; margin-right:9px; border-radius:50%; background:#d6f1f7; color:#0a4a6b; font-weight:800; }
 .aprende-app .juego-ayuda[open] summary::before { content:"×"; }
+
+/* Cinco destellos */
+.destellos-pasos { display:flex; gap:8px; margin:0 0 18px; padding:0; list-style:none; }
+.destellos-pasos li { flex:1; height:12px; border-radius:99px; background:#d5e3e9; }
+.destellos-pasos li[aria-current] { background:#14608b; } .destellos-pasos li[data-ok="true"] { background:#2f9e6d; } .destellos-pasos li[data-ok="false"] { background:#e58a4e; }
+.destellos-carta { display:flex; flex-direction:column; align-items:center; min-height:430px; padding:30px 28px 28px; box-sizing:border-box; border-radius:30px; background:#fff2c9; text-align:center; }
+.destellos-carta[data-tone="bien"] { background:#cdf2dc; } .destellos-carta[data-tone="mal"] { background:#ffe0cd; }
+.aprende-app .destellos-quien { margin:12px 0 0; font-weight:700; color:#46545c; }
+.aprende-app .destellos-texto { max-width:24ch; margin:4px 0 24px; font-family:"Space Grotesk",sans-serif; font-size:clamp(1.55rem,4.5vw,2.3rem); font-weight:700; line-height:1.15; letter-spacing:-.03em; color:#17303c; outline:none; }
+.aprende-app .destellos-porque { max-width:44ch; margin:0 0 22px; font-size:1.15rem; line-height:1.5; color:#17303c; outline:none; }
+.destellos-respuestas { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; width:100%; margin-top:auto; }
+.destellos-respuestas button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:108px; padding:14px 8px; border:0; border-radius:22px; color:#17303c; font-size:1.05rem !important; font-weight:750 !important; line-height:1.2; box-shadow:0 5px 0 #17303c33; transition:transform .12s ease, box-shadow .12s ease; }
+.destellos-respuestas button:active { transform:translateY(4px); box-shadow:0 1px 0 #17303c33; }
+.destellos-respuestas svg { width:34px; height:34px; }
+.destellos-respuestas [data-answer="usar"] { background:#a9dc8a; } .destellos-respuestas [data-answer="revisar"] { background:#a3dff0; } .destellos-respuestas [data-answer="persona"] { background:#ffb7cf; }
+.destellos-carta .aprende-btn { margin-top:auto; min-width:200px; }
+.aprende-app .destellos-pausa { margin:14px 0 0; font-size:.98rem; }
+
+.juegos-rapido { display:flex; align-items:center; gap:18px; margin-bottom:18px; padding:16px 24px; border-radius:24px; background:#fff2c9; color:#17303c !important; text-decoration:none; }
+.juegos-rapido > span { flex:1; display:grid; gap:3px; }
+.juegos-rapido strong { font-size:1.3rem; letter-spacing:-.03em; }
+.juegos-rapido > b { flex:none; padding:12px 22px; border-radius:14px; background:#17303c; color:#fff; }
+
+.ruta { margin:30px 0 34px; }
+.aprende-app .ruta h3 { margin:0; font-size:1.5rem; } .aprende-app .ruta > p { margin:4px 0 20px; }
+.ruta ol { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); margin:0; padding:0; list-style:none; }
+.ruta li { position:relative; }
+.ruta li + li::before { content:""; position:absolute; top:34px; right:calc(50% + 34px); left:calc(-50% + 34px); border-top:5px dotted #8cc6d6; }
+.ruta li[data-done="true"] + li::before { border-top-style:solid; border-color:#2f9e6d; }
+.ruta a { display:flex; flex-direction:column; align-items:center; gap:10px; padding:2px 4px 8px; border-radius:18px; color:#17303c !important; text-align:center; text-decoration:none; }
+.ruta-punto { display:grid; place-items:center; width:64px; height:64px; box-sizing:border-box; border:4px solid #8cc6d6; border-radius:50%; background:#fff; color:#14608b; font-size:1.4rem; font-weight:800; transition:transform .2s ease; }
+.ruta a:hover .ruta-punto { transform:translateY(-4px); }
+.ruta [data-here="true"] .ruta-punto { border-color:#ffc94d; background:#fff2c9; } .ruta [data-done="true"] .ruta-punto { border-color:#2f9e6d; background:#2f9e6d; color:#fff; background:#1f7a52; }
+.ruta a > span:last-child { display:grid; gap:2px; } .ruta small { font-size:.88rem; color:#46606c; } .ruta strong { line-height:1.2; } .ruta em { font-style:normal; font-size:.9rem; color:#46606c; }
+@media (max-width:760px) {
+  .destellos-carta { min-height:420px; padding:22px 14px 16px; }
+  .destellos-respuestas { gap:8px; } .destellos-respuestas button { font-size:.93rem !important; padding:12px 3px; }
+  .juegos-rapido { flex-wrap:wrap; padding:18px; gap:12px; } .juegos-rapido > b { flex:1 0 100%; box-sizing:border-box; text-align:center; }
+  .ruta ol { grid-template-columns:1fr; gap:14px; }
+  .ruta li + li::before { top:-16px; bottom:auto; left:33px; right:auto; height:18px; border-top:0; border-left:5px dotted #8cc6d6; }
+  .ruta li[data-done="true"] + li::before { border-left-style:solid; }
+  .ruta a { flex-direction:row; gap:16px; text-align:left; padding:0; } .ruta li:nth-child(even) a { margin-left:0; }
+}
+@media (prefers-reduced-motion:no-preference) { .destellos-carta { animation:destello-entra .32s cubic-bezier(.2,1.2,.4,1); } @keyframes destello-entra { from { transform:translateX(26px) rotate(1.5deg); } } }
+.aprende-app .juegos-otros { margin:34px 0 16px; }
+@media (max-width:760px) { .destellos-carta { min-height:350px; } .destellos-carta > .gota { width:58px; height:58px; } .aprende-app .destellos-quien { margin-top:6px; } }

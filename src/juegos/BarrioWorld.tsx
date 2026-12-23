@@ -90,6 +90,7 @@ function Body({ id }: { id: PersonId }) {
 }
 /** En la portada estática no se escriben estilos en línea: la política de seguridad del sitio los bloquea. */
 const Still = createContext(false);
+
 function Person({ id, x, y, walk, delay = 0, scale = 0.72 }: { id: PersonId; x: number; y: number; walk?: number; delay?: number; scale?: number }) {
   const still = useContext(Still);
   const [px, py] = at(x, y);
@@ -99,12 +100,21 @@ export function Portrait({ id }: { id: PersonId }) {
   return <svg className="barrio-retrato" viewBox="-34 -78 68 68" aria-hidden="true" stroke={INK} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"><circle cx="0" cy="-44" r="33" fill="#ffe9bd" stroke="none" /><g><path d="M-22-6c0-16 10-22 22-22s22 6 22 22Z" fill={LOOK[id].shirt} /><Head id={id} /></g></svg>;
 }
 
+/** Colores de fachadas y techos por ambiente: panadería, taller, escuela y salón. */
+const PALETTES = [
+  { pan: "#f7b48b", panTecho: "#d8593f", taller: "#5fb7bd", cornisa: "#47959c", escuela: "#ffd98a", escuelaTecho: "#3f8f9b", salon: "#c79be0", salonBorde: "#8f62b3", suelo: "#f3e3c0", pasto: "#a8d67f" },
+  { pan: "#ffd0a6", panTecho: "#b8405e", taller: "#ef8f6b", cornisa: "#c4633f", escuela: "#ffe2a8", escuelaTecho: "#a1476b", salon: "#e7a0b8", salonBorde: "#b35677", suelo: "#fbe0b8", pasto: "#c9cf74" },
+  { pan: "#f4dc96", panTecho: "#4e8a4c", taller: "#7cc3a0", cornisa: "#4b8f70", escuela: "#f6b98b", escuelaTecho: "#2f7566", salon: "#a8cf7e", salonBorde: "#6a9a45", suelo: "#ecdfb6", pasto: "#83c56c" },
+  { pan: "#8f86c9", panTecho: "#5a4a9c", taller: "#5a86bd", cornisa: "#3d6396", escuela: "#b49ad6", escuelaTecho: "#3c5590", salon: "#7f9ad6", salonBorde: "#50699f", suelo: "#b9bddb", pasto: "#6fa392" },
+];
+const Palette = createContext(PALETTES[0]);
 const Grown = ({ on, children }: { on: boolean; children: ReactNode }) => on ? <g className="barrio-crece">{children}</g> : null;
 const Lot = ({ on, children }: { on: boolean; children: ReactNode }) => <g className="barrio-lote" data-on={on}>{children}</g>;
 
 function Bakery({ on }: { on: boolean }) {
+  const c = useContext(Palette);
   return <Lot on={on}>
-    <Box x={0.9} y={1} w={3} d={2.6} h={58} color="#f7b48b" /><Roof x={0.9} y={1} w={3} d={2.6} h={58} rise={34} color="#d8593f" />
+    <Box x={0.9} y={1} w={3} d={2.6} h={58} color={c.pan} /><Roof x={0.9} y={1} w={3} d={2.6} h={58} rise={34} color={c.panTecho} />
     <Front x={1.2} y={3.6} w={0.8} z={0} h={36} fill="#7d4630" /><Front x={2.35} y={3.6} w={1.25} z={13} h={23} fill="#bfeaf0" /><Side x={3.9} y={1.8} d={1} z={16} h={24} fill="#a5d8e0" />
     <Awning x={1} y={3.6} w={2.8} z={50} colors={["#fff6e2", "#e4577a"]} />
     {(() => { const [x, y] = at(2.4, 2.3, 106); return <g transform={`translate(${x} ${y})`}><path d="M-2 14v14h4V14Z" fill="#7d4630" /><path d="M-25 6c-3-14 9-22 25-22s28 8 25 22c-2 9-48 9-50 0Z" fill="#e9a84f" /><path d="M-13-9c2 6 1 12-1 17M0-13c2 8 2 15 0 23M13-9c2 6 1 12-1 17" fill="none" stroke="#a8652a" /></g>; })()}
@@ -112,9 +122,10 @@ function Bakery({ on }: { on: boolean }) {
   </Lot>;
 }
 function Workshop({ on }: { on: boolean }) {
+  const c = useContext(Palette);
   const [bx, by] = at(7.6, 4.35);
   return <Lot on={on}>
-    <Box x={5} y={0.9} w={3.4} d={2.7} h={64} color="#5fb7bd" top="#d8e6df" /><Box x={5} y={0.9} w={3.4} d={0.25} z={64} h={9} color="#47959c" /><Box x={5} y={3.35} w={3.4} d={0.25} z={64} h={9} color="#47959c" />
+    <Box x={5} y={0.9} w={3.4} d={2.7} h={64} color={c.taller} top="#d8e6df" /><Box x={5} y={0.9} w={3.4} d={0.25} z={64} h={9} color={c.cornisa} /><Box x={5} y={3.35} w={3.4} d={0.25} z={64} h={9} color={c.cornisa} />
     <Front x={5.3} y={3.6} w={1.7} z={0} h={42} fill="#2e5560" />{[10, 20, 30].map((z) => <Front key={z} x={5.3} y={3.6} w={1.7} z={z} h={0.5} fill="#8fc4c9" />)}
     <Front x={7.3} y={3.6} w={0.8} z={16} h={22} fill="#d6f3f2" /><Front x={5.2} y={3.62} w={3} z={47} h={13} fill="#ffc94d" /><Side x={8.4} y={1.5} d={1.3} z={20} h={24} fill="#a5d8e0" />
     {(() => { const [x, y] = at(6.7, 2.2, 78); return <g transform={`translate(${x} ${y})`} className="barrio-rueda"><circle r="21" fill="none" stroke={INK} strokeWidth="6" /><circle r="21" fill="none" stroke="#ffc94d" strokeWidth="2.5" /><path d="M-19 0h38M0-19v38M-13-13l26 26M13-13l-26 26" strokeWidth="1.6" /><circle r="4" fill="#e4577a" /></g>; })()}
@@ -122,8 +133,9 @@ function Workshop({ on }: { on: boolean }) {
   </Lot>;
 }
 function School({ on }: { on: boolean }) {
+  const c = useContext(Palette);
   return <Lot on={on}>
-    <Box x={9.6} y={0.7} w={3.8} d={2.9} h={76} color="#ffd98a" /><Roof x={9.6} y={0.7} w={3.8} d={2.9} h={76} rise={30} color="#3f8f9b" />
+    <Box x={9.6} y={0.7} w={3.8} d={2.9} h={76} color={c.escuela} /><Roof x={9.6} y={0.7} w={3.8} d={2.9} h={76} rise={30} color={c.escuelaTecho} />
     <Front x={11} y={3.6} w={1} z={0} h={38} fill="#8a5a3a" />{[9.9, 12.4].map((x) => <g key={x}><Front x={x} y={3.6} w={0.7} z={14} h={20} fill="#bfeaf0" /><Front x={x} y={3.6} w={0.7} z={46} h={18} fill="#bfeaf0" /></g>)}<Front x={11.05} y={3.6} w={0.9} z={46} h={18} fill="#fff6e2" />
     {[1.1, 2.4].map((y) => <Side key={y} x={13.4} y={y} d={0.7} z={42} h={20} fill="#a5d8e0" />)}
     {(() => { const [x, y] = at(11.5, 2.1, 112); return <g transform={`translate(${x} ${y})`}><path d="M-10 10h20v-20l-10-9-10 9Z" fill="#fff6e2" /><path d="M-5 5c0-9 2-11 5-11s5 2 5 11Z" fill="#ffc94d" /></g>; })()}
@@ -131,17 +143,19 @@ function School({ on }: { on: boolean }) {
   </Lot>;
 }
 function Hall({ on }: { on: boolean }) {
+  const c = useContext(Palette);
   return <Lot on={on}>
-    <Box x={0.9} y={7.9} w={3.9} d={2.7} h={46} color="#c79be0" top="#efe1f6" /><Box x={0.75} y={7.75} w={4.2} d={3} z={46} h={7} color="#8f62b3" top="#e7d3f1" />
+    <Box x={0.9} y={7.9} w={3.9} d={2.7} h={46} color={c.salon} /><Box x={0.75} y={7.75} w={4.2} d={3} z={46} h={7} color={c.salonBorde} top={shade(c.salon, 0.6)} />
     {[1.2, 2.5, 3.8].map((x) => { const a = at(x, 10.6, 0), b = at(x + 0.7, 10.6, 0); return <path key={x} d={`M${a}L${a[0]} ${a[1] - 25}Q${(a[0] + b[0]) / 2} ${(a[1] + b[1]) / 2 - 42} ${b[0]} ${b[1] - 25}L${b}Z`} fill="#4d3766" />; })}
     {[8.4, 9.5].map((y) => <Side key={y} x={4.8} y={y} d={0.6} z={14} h={20} fill="#ffe9a8" />)}
     <Grown on={on}><Box x={1.6} y={8.4} w={0.6} d={1.7} z={53} h={8} color="#c98a52" top="#7cc06a" /><Box x={3.3} y={8.4} w={0.6} d={1.7} z={53} h={8} color="#c98a52" top="#7cc06a" /><Bunting from={[4.9, 10.7, 50]} to={[7.6, 10.7, 62]} /></Grown>
   </Lot>;
 }
 function Park({ on }: { on: boolean }) {
+  const c = useContext(Palette);
   const [fx, fy] = at(10.3, 9.2);
   return <Lot on={on}>
-    <Flat x={7.4} y={7.7} w={6} d={3.2} z={2} fill="#a8d67f" /><polygon points={pts([9.4, 7.7, 2.5], [11.2, 7.7, 2.5], [11.2, 10.9, 2.5], [9.4, 10.9, 2.5])} fill="#f1d7a3" />
+    <Flat x={7.4} y={7.7} w={6} d={3.2} z={2} fill={c.pasto} /><polygon points={pts([9.4, 7.7, 2.5], [11.2, 7.7, 2.5], [11.2, 10.9, 2.5], [9.4, 10.9, 2.5])} fill="#f1d7a3" />
     <Tree x={8.3} y={8.3} /><g transform={`translate(${fx} ${fy})`}><ellipse cx="0" cy="4" rx="31" ry="15" fill="#d9c6a8" /><ellipse cx="0" cy="0" rx="25" ry="11" fill="#57c4d6" /><path d="M-4 0v-20h8V0Z" fill="#d9c6a8" /><path className="barrio-agua" d="M0-20c-13-12-18 0-19 14M0-20c13-12 18 0 19 14" fill="none" stroke="#e9fdff" strokeWidth="3" /></g>
     <Box x={11.8} y={9.9} w={1.2} d={0.4} z={4} h={6} color="#c98a52" />
     <Tree x={12.6} y={8.5} size={0.9} color="#6bab4e" />
@@ -152,14 +166,14 @@ function Park({ on }: { on: boolean }) {
 /** Centro visual de cada lugar, en porcentaje del dibujo: ahí se anclan los globos. */
 export const ANCHOR: Record<Place, { left: number; top: number }> = Object.fromEntries((Object.entries({ panaderia: at(2.4, 2.3, 125), taller: at(6.7, 2.2, 112), escuela: at(11.5, 2.1, 142), salon: at(2.9, 9.2, 74), parque: at(10.6, 9, 62) }) as [Place, [number, number]][]).map(([place, [x, y]]) => [place, { left: (x / VIEW.w) * 100, top: (y / VIEW.h) * 100 }])) as Record<Place, { left: number; top: number }>;
 
-export function BarrioScene({ grown, still = false }: { grown: Place[]; still?: boolean }) {
+export function BarrioScene({ grown, still = false, tono = 0 }: { grown: Place[]; still?: boolean; tono?: number }) {
   const on = (place: Place) => grown.includes(place);
   const tiles = [1.5, 3, 4.5, 6, 7.5, 9, 10.5, 12, 13.5];
-  return <Still.Provider value={still}><svg className="barrio-escena" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} aria-hidden="true" stroke={INK} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
+  return <Still.Provider value={still}><Palette.Provider value={PALETTES[tono]}><svg className="barrio-escena" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} aria-hidden="true" stroke={INK} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
     <g className="barrio-olas" fill="none" stroke="#dffaff" strokeWidth="4"><path d="M36 150q14-9 28 0t28 0M700 66q14-9 28 0t28 0M70 470q14-9 28 0t28 0M640 500q14-9 28 0t28 0M20 330q14-9 28 0M752 420q14-9 28 0" /></g>
     <g className="barrio-lancha" transform="translate(96 418)"><path d="M-36 0h76c-4 17-12 23-22 23h-32C-26 23-33 15-36 0Z" fill="#fff6e2" /><path d="M-34 6h70" stroke="#e4577a" strokeWidth="5" /><path d="M-4 0v-42" /><path d="M0-40c20 6 28 20 30 34H0Z" fill="#ffc94d" /></g>
     <Front x={0} y={12} w={14.4} z={-22} h={22} fill="#d49a63" /><Side x={14.4} y={0} d={12} z={-22} h={22} fill="#b67c4c" />
-    <Flat x={0} y={0} w={14.4} d={12} fill="#f3e3c0" />
+    <Flat x={0} y={0} w={14.4} d={12} fill={PALETTES[tono].suelo} />
     <Flat x={0} y={5.1} w={14.4} d={1.9} fill="#8b8f94" />{[0.7, 3, 5.3, 7.6, 9.9, 12.2].map((x) => <Flat key={x} x={x} y={6} w={1.2} d={0.14} fill="#ffe9a8" line={false} />)}
     <g stroke="#d9bd8d" strokeWidth="1.4">{tiles.map((x) => <g key={x}><line x1={at(x, 3.9)[0]} y1={at(x, 3.9)[1]} x2={at(x, 5.1)[0]} y2={at(x, 5.1)[1]} /><line x1={at(x, 7)[0]} y1={at(x, 7)[1]} x2={at(x, 7.6)[0]} y2={at(x, 7.6)[1]} /></g>)}</g>
     {[0, 1, 2, 3, 4].map((i) => <Flat key={i} x={8.7 + i * 0.001} y={5.22 + i * 0.36} w={1.1} d={0.2} fill="#fdf6e6" line={false} />)}
@@ -170,5 +184,5 @@ export function BarrioScene({ grown, still = false }: { grown: Place[]; still?: 
     <Hall on={on("salon")} /><Park on={on("parque")} />
     <Person id="Lupita" x={5.6} y={10.2} delay={-0.8} /><Person id="Don Chuy" x={12.4} y={10.5} delay={-1.6} /><Person id="Abril" x={9.7} y={10.6} delay={-0.3} scale={0.62} />
     <Bush x={0.6} y={11.3} flower="#e4577a" /><Bush x={6.3} y={11.4} /><Palm x={13.9} y={11.4} />
-  </svg></Still.Provider>;
+  </svg></Palette.Provider></Still.Provider>;
 }

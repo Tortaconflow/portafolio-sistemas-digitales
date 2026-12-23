@@ -1,6 +1,8 @@
 import { STATUS_LABEL, type CaminoStatus, type LabId } from "../aprende-camino.ts";
 
 import { BarrioScene } from "./BarrioWorld.tsx";
+import { routeStops } from "./ruta.ts";
+import { Gota } from "./shared.tsx";
 
 const GAMES = [
   { id: "peticion", title: "Dile a Cidi", skill: "1 · Pedir", hook: "Lo que no le dices a la IA, lo inventa." },
@@ -27,11 +29,20 @@ function Cards({ ids, statuses }: { ids: GameId[]; statuses: Statuses }) {
   return <div className={`juegos-lista juegos-lista--${ids.length}`}>{GAMES.filter((game) => ids.includes(game.id)).map((game) => <a href={`#juego-${game.id}`} key={game.id} className={`juegos-card juegos-card--${game.id}`}><Scene id={game.id} /><span className="juegos-texto"><small>{game.skill}</small><strong>{game.title}</strong><span>{game.hook}</span><b>{statuses[game.id] === "en-curso" ? "Continuar" : statuses[game.id] === "recorrido" ? "Volver a jugar" : "Jugar"}{statuses[game.id] !== "nuevo" && <em>{STATUS_LABEL[statuses[game.id]]}</em>}</b></span></a>)}</div>;
 }
 
-export function JuegosCatalog({ statuses, place }: { place: "explorar" | "labs" | "academia"; statuses: Statuses }) {
+function Ruta({ activities }: { activities: unknown }) {
+  const stops = routeStops(activities), here = stops.find((stop) => stop.done < stop.total)?.id;
+  return <nav className="ruta" aria-label="Tu ruta para dominar la IA"><h3>Tu ruta</h3><p>Seis paradas, de un minuto a una semana completa. Entra en el orden que quieras.</p>
+    <ol>{stops.map((stop, i) => <li key={stop.id} data-done={stop.done === stop.total} data-here={stop.id === here}><a href={`#juego-${stop.id}`}><span className="ruta-punto" aria-hidden="true">{stop.id === here ? <Gota size={40} /> : stop.done === stop.total ? "✓" : i + 1}</span><span><small>{stop.skill}</small><strong>{stop.title}</strong><em>{stop.done} de {stop.total}{stop.id === here ? " · Sigue aquí" : ""}</em></span></a></li>)}</ol>
+  </nav>;
+}
+
+export function JuegosCatalog({ statuses, place, activities }: { place: "explorar" | "labs" | "academia"; statuses: Statuses; activities: unknown }) {
   const done = AI.filter((id) => statuses[id] === "recorrido").length;
   return <section className="juegos" aria-labelledby={`juegos-${place}`}>
     <div className="juegos-intro"><h2 id={`juegos-${place}`}>Domina la IA jugando</h2><p>Ayuda a un barrio entero o practica una habilidad a la vez. Sin registro y a tu ritmo.</p></div>
     <a className="juegos-grande" href="#juego-barrio"><BarrioScene still grown={["panaderia", "taller", "escuela", "salon", "parque"]} /><span><small>El juego grande</small><strong>Barrio Raíz</strong><span>Siete días, doce dilemas y una mano de cartas para que tus vecinos usen bien la IA.</span><b>{statuses.barrio === "en-curso" ? "Continuar la semana" : statuses.barrio === "recorrido" ? "Vivir otra semana" : "Entrar al barrio"}</b></span></a>
+    <a className="juegos-rapido" href="#juego-destellos"><Gota size={64} /><span><strong>Cinco destellos</strong><span>¿Tienes un minuto? Cinco situaciones con IA y tú decides qué hacer.</span></span><b>{statuses.destellos === "nuevo" ? "Jugar cinco" : "Otros cinco"}</b></a>
+    {place !== "academia" && <Ruta activities={activities} />}
     <h3 className="juegos-otros">Practica una habilidad{done > 0 ? ` · ${done} de 4` : ""}</h3>
     <Cards ids={AI} statuses={statuses} />
     {place === "labs" && <><h3 className="juegos-otros">Para organizar tu trabajo</h3><Cards ids={["marea"]} statuses={statuses} /></>}

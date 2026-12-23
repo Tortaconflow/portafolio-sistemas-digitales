@@ -6,6 +6,8 @@ import { CASES, createLupas, decide, checkOf, normalizeLupas, openCase, scoreLup
 import * as P from "../../src/juegos/peticion.ts";
 import * as A from "../../src/juegos/agente.ts";
 import * as B from "../../src/juegos/barrio.ts";
+import * as D from "../../src/juegos/destellos.ts";
+import { TOTALS, routeStops } from "../../src/juegos/ruta.ts";
 import { labStatuses, readCamino } from "../../src/aprende-camino.ts";
 
 /** Mejor entrega posible explorando todas las decisiones, con pérdidas permitidas. */
@@ -174,4 +176,30 @@ test("Barrio Raíz: conserva las doce cartas, los sucesos y la partida guardada"
   assert.equal(new Set(s.log.map((entry) => entry.id)).size, s.log.length);
   assert.equal(B.normalizeBarrio({ ...s, hand: ["trampa"] }).day, 1);
   assert.equal(B.restartBarrio(s).plays, 1);
+});
+
+test("Barrio Raíz: perder da margen, ganar no lo cambia, y el ambiente se conserva", () => {
+  const lost = shortcuts(4), won = careful(2);
+  assert.equal(B.restartBarrio(lost).monedas, B.createBarrio().monedas + B.HELP);
+  assert.equal(B.restartBarrio(won).monedas, B.createBarrio().monedas);
+  assert.equal(B.normalizeBarrio(B.restartBarrio(B.setTono(won, 2))).tono, 2);
+  assert.equal(B.normalizeBarrio({ ...B.createBarrio(), tono: 9 }).tono, undefined);
+});
+test("Cinco destellos: lo fallado regresa y con buen criterio todo queda firme", () => {
+  for (const answer of ["usar", "revisar", "persona"]) assert.equal(D.DESTELLOS.filter((d) => d.answer === answer).length, 8);
+  let s = D.createDestellos();
+  const wrong = s.round[0], bad = (["usar", "revisar"] as const).find((a) => a !== D.destelloOf(wrong).answer)!;
+  s = D.answerDestello(s, bad);
+  while (!D.roundOver(s)) s = D.answerDestello(s, D.destelloOf(s.round[s.answers.length]).answer);
+  assert.equal(D.hits(s), 4);
+  assert.deepEqual(D.normalizeDestellos(JSON.parse(JSON.stringify(s))), s);
+  s = D.createDestellos(s.box, s.rounds);
+  assert.ok(s.round.includes(wrong));
+  for (let i = 0; i < 20 && D.firm(s) < 24; i++) { while (!D.roundOver(s)) s = D.answerDestello(s, D.destelloOf(s.round[s.answers.length]).answer); if (D.firm(s) < 24) s = D.createDestellos(s.box, s.rounds); }
+  assert.equal(D.firm(s), 24);
+  assert.equal(routeStops({ "juego-destellos": s })[0].done, 24);
+});
+test("La ruta cuenta lo mismo que hay en cada juego", () => {
+  assert.deepEqual([TOTALS.destellos, TOTALS.peticion, TOTALS.lupas, TOTALS.canales, TOTALS.agente], [D.DESTELLOS.length, P.PEDIDOS.length, CASES.length, LEVELS.length, A.MISSIONS.length]);
+  assert.ok(routeStops(undefined).every((stop) => stop.done === 0));
 });

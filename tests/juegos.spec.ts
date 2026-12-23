@@ -85,3 +85,32 @@ test("el catálogo abre Barrio Raíz y las prácticas", async ({ page }) => {
   await page.locator(".juegos-grande:visible").click();
   await expect(page.locator("#juego-barrio .juego")).toBeVisible();
 });
+
+test("Cinco destellos explica cada respuesta, guarda la ronda y mueve la ruta", async ({ page }) => {
+  await ready(page, "destellos");
+  await sound(page, "destellos");
+  for (let i = 0; i < 5; i++) {
+    await page.locator(".destellos-respuestas button").nth(1).click();
+    await expect(page.locator(".destellos-porque")).toBeFocused();
+    if (i === 1) await sound(page, "destellos");
+    if (i < 4) await page.getByRole("button", { name: "Siguiente" }).click();
+  }
+  await page.getByRole("button", { name: "Ver mi ronda" }).click();
+  await sound(page, "destellos");
+  await page.waitForTimeout(300);
+  await page.reload();
+  await page.getByRole("button", { name: "Otros cinco" }).click();
+  await expect(page.locator(".destellos-respuestas button")).toHaveCount(3);
+});
+
+test("la ruta y el ambiente del barrio funcionan y son legibles", async ({ page }) => {
+  await page.goto("/comunidad/#laboratorios");
+  const route = page.getByRole("navigation", { name: "Tu ruta para dominar la IA" }).locator("visible=true");
+  await expect(route.locator("li")).toHaveCount(6);
+  await page.waitForTimeout(900);
+  expect((await new AxeBuilder({ page }).include(".juegos").analyze()).violations.map((v) => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
+  await route.getByRole("link", { name: /Barrio Raíz/ }).click();
+  await page.getByRole("button", { name: "Noche" }).click();
+  await expect(page.locator(".barrio")).toHaveAttribute("data-tono", "3");
+  await sound(page, "barrio");
+});
