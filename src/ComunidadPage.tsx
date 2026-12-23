@@ -1,4 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { AprendeCamino, ShareButton } from "./AprendeCamino.tsx";
+import { labStatuses, readCamino, STATUS_LABEL } from "./aprende-camino.ts";
+import { transition } from "./transitions.ts";
 import { SiteFooter } from "./KnowledgePage.tsx";
 import { AprendeAeroHero, AprendeHeader, AprendeIcon, AprendeRaizSignature } from "./AprendeAeroHero.tsx";
 import { CalleVivaSimulator, DEFAULT_CUADERNO_STATE, type CuadernoState } from "./ComunidadMission.tsx";
@@ -124,7 +128,10 @@ export function ComunidadPage() {
     return persist(next).ok;
   };
   const navigate = (hash: string) => {
-    setLocation(readLocation(hash));
+    const destination = readLocation(hash);
+    if (destination.space !== location.space || destination.lab !== location.lab)
+      transition("cambio-espacio", () => flushSync(() => setLocation(destination)));
+    else setLocation(destination);
     if (window.location.hash !== hash) window.location.hash = hash;
     else window.requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" }));
   };
@@ -139,11 +146,13 @@ export function ComunidadPage() {
   };
   const solved = COMMUNITY_MISSIONS.filter((mission) => state.cuaderno.missions[mission.id]?.solved).length;
   const isHidden = (space: Space) => ready && location.space !== space;
+  const camino = readCamino(state);
+  const labStatus = labStatuses(state);
   const labs = [
-    { hash: "#lab-empezar-cero", kind: "3 turnos · Tu historia cambia", title: "Empezar desde cero", description: "Intercambia, conversa o pon un límite. Cada decisión abre un recorrido distinto.", tone: "sage" },
-    { hash: "#calle-viva", kind: "3 negocios · Decisiones y práctica", title: "La Calle Viva", description: "Entra a un taller, una cocina o una tienda. Observa qué cambia con tus decisiones.", tone: "yellow" },
-    { hash: "#lab-fundador", kind: "Estrategia · Caso ficticio", title: "El laboratorio del fundador", description: "Haz crecer CÍDIKS entre proyectos, tiempo y educación abierta.", tone: "lavender" },
-    { hash: "#lab-branding", kind: "Identidad · Caso ficticio", title: "Una marca que se entiende", description: "Conecta lo que prometes, lo que muestras y la evidencia que tienes.", tone: "terracotta" },
+    { id: "cero" as const, hash: "#lab-empezar-cero", kind: "3 turnos · Tu historia cambia", title: "Empezar desde cero", description: "Intercambia, conversa o pon un límite. Cada decisión abre un recorrido distinto.", tone: "sage" },
+    { id: "calle" as const, hash: "#calle-viva", kind: "3 negocios · Decisiones y práctica", title: "La Calle Viva", description: "Entra a un taller, una cocina o una tienda. Observa qué cambia con tus decisiones.", tone: "yellow" },
+    { id: "fundador" as const, hash: "#lab-fundador", kind: "Estrategia · Caso ficticio", title: "El laboratorio del fundador", description: "Haz crecer CÍDIKS entre proyectos, tiempo y educación abierta.", tone: "lavender" },
+    { id: "branding" as const, hash: "#lab-branding", kind: "Identidad · Caso ficticio", title: "Una marca que se entiende", description: "Conecta lo que prometes, lo que muestras y la evidencia que tienes.", tone: "terracotta" },
   ];
   return <div className="taller-shell aprende-app" data-ready={ready} onClick={(event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
@@ -157,9 +166,9 @@ export function ComunidadPage() {
       {ready && location.space !== "explorar" && <div className="container aprende-compact-intro"><p className="aprende-kicker">CÍDIKS · Laboratorio abierto</p><h1>{SPACES.find((s) => s.id === location.space)?.label}</h1></div>}
       <div className="aprende-space-bar"><div className="container"><nav aria-label="Espacios de aprendizaje" className="aprende-space-nav">{SPACES.map((item) => <a key={item.id} href={`#${item.id}`} aria-current={location.space === item.id ? "page" : undefined}><AprendeIcon kind={item.id === "explorar" ? "compass" : item.id === "laboratorios" ? "play" : item.id === "academia" ? "spark" : "notebook"} /><span className="aprende-space-name"><strong>{item.label}</strong><span>{item.detail}</span></span></a>)}</nav><p className="taller-pulse"><span>{state.evidence.length} {state.evidence.length === 1 ? "trabajo propio" : "trabajos propios"}</span><span>{solved}/3 en La Calle Viva · {state.cuaderno.readGuides.length}/10 guías · {state.cuaderno.completedSteps.length}/15 pasos</span><span>{ready ? saved ? "Guardado en este navegador" : "Sesión sin guardar" : "Preparando tu espacio…"}</span></p></div></div>
       <div className="container aprende-notices">{warning && <p className="aprende-warning" role="status">{warning} <a href="#mi-espacio">Abrir respaldos</a></p>}{recoveryWarnings.length > 0 && <details><summary>Información sobre el progreso recuperado</summary>{recoveryWarnings.map((text, i) => <p key={i}>{text}</p>)}</details>}<noscript><p>Las guías y los cursos se pueden consultar aquí. Activa JavaScript para jugar, escribir y guardar tu práctica.</p></noscript></div>
-      <div id="explorar" className="container aprende-space" hidden={isHidden("explorar")}><AprendeExplore saved={state.savedCardIds} onToggleSave={(id) => update((prev) => ({ ...prev, savedCardIds: prev.savedCardIds.includes(id) ? prev.savedCardIds.filter((item) => item !== id) : [...prev.savedCardIds, id] }))} onOpen={navigate} /></div>
+      <div id="explorar" className="container aprende-space" hidden={isHidden("explorar")}><AprendeCamino camino={camino} /><AprendeExplore saved={state.savedCardIds} onToggleSave={(id) => update((prev) => ({ ...prev, savedCardIds: prev.savedCardIds.includes(id) ? prev.savedCardIds.filter((item) => item !== id) : [...prev.savedCardIds, id] }))} onOpen={navigate} /></div>
       <section id="laboratorios" className="container aprende-space" hidden={isHidden("laboratorios")} aria-labelledby="laboratorios-heading"><div className="aprende-section-heading"><div><p className="aprende-kicker">Laboratorios</p><h2 id="laboratorios-heading">Aquí se aprende probando</h2></div><p>Elige un reto. Observa las consecuencias y vuelve a intentarlo con otra estrategia.</p></div>
-        <div className="aprende-lab-catalog" hidden={ready && location.lab !== null}>{labs.map((lab) => <a href={lab.hash} className={`aprende-lab-card aprende-idea--${lab.tone}`} key={lab.hash}><span className="aprende-kicker">{lab.kind}</span><h3>{lab.title}</h3><p>{lab.description}</p><span className="aprende-lab-cta">Entrar al laboratorio</span></a>)}</div>
+        <div className="aprende-lab-catalog" hidden={ready && location.lab !== null}>{labs.map((lab) => <a href={lab.hash} className={`aprende-lab-card aprende-idea--${lab.tone}`} key={lab.hash}><span className="aprende-kicker">{lab.kind}</span><h3>{lab.title}</h3><p>{lab.description}</p><span className="aprende-lab-status" data-status={labStatus[lab.id]}>{STATUS_LABEL[labStatus[lab.id]]}</span><span className="aprende-lab-cta">{labStatus[lab.id] === "en-curso" ? "Continuar" : labStatus[lab.id] === "recorrido" ? "Probar otra estrategia" : "Entrar al laboratorio"}</span></a>)}</div>
         {ready && location.lab && <a href="#laboratorios" className="aprende-back-link">Elegir otro laboratorio</a>}
         <div id="lab-empezar-cero" hidden={ready && location.lab !== "cero"}>
           <AprendeZeroJourney state={normalizeZeroJourney(state.activities["empezar-cero-v2"])} onChange={(next) => setActivity("empezar-cero-v2", next)} onSave={(title, text) => saveEvidence("empezar-cero", title, text)} />
@@ -174,7 +183,7 @@ export function ComunidadPage() {
         <div hidden={ready && !location.resources}><AprendeResources cuaderno={state.cuaderno} updateCuaderno={updateCuaderno} /></div>
       </section>
       <div id="mi-espacio" className="container aprende-space" hidden={isHidden("mi-espacio")}><AprendeNotebook state={state} onUpdate={update} onSaveEvidence={(title, text) => saveEvidence("trabajo-libre", title, text)} onImport={acceptImport} onNavigate={navigate} onUpdateCuaderno={updateCuaderno} onResetCuaderno={resetCuaderno} /></div>
-      <section className="container aprende-community-close"><div><p className="aprende-kicker">Conocimiento que circula</p><h2>Lo que aprendes puede ayudar a alguien más.</h2><p>Comparte una idea, ofrece un intercambio justo o explica lo que descubriste. Participar no te obliga a comprar ni a entregar tus datos.</p><a href="/conocimiento/">Visitar la Sala de Lectura <span aria-hidden="true">↗</span></a></div><AprendeRaizSignature /></section><TallerStoneBand />
+      <section className="container aprende-community-close"><div><p className="aprende-kicker">Conocimiento que circula</p><h2>Lo que aprendes puede ayudar a alguien más.</h2><p>Comparte una idea, ofrece un intercambio justo o explica lo que descubriste. Participar no te obliga a comprar ni a entregar tus datos.</p><div className="aprende-actions"><ShareButton label="Invitar a alguien a un reto" title="Un reto para pensar juntos" text="Tienes $0 y diez horas. ¿Qué harías? Prueba este reto gratuito y cuéntame qué decidiste." hash="#lab-empezar-cero" /><a href="/conocimiento/">Visitar la Sala de Lectura <span aria-hidden="true">↗</span></a></div></div><AprendeRaizSignature /></section><TallerStoneBand />
     </main><SiteFooter />
   </div>;
 }

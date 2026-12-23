@@ -1,0 +1,71 @@
+/* Comunidad: siguiente paso visible, navegación de app en celular y la misma agua del resto del sitio. */
+body:has(.aprende-app) { background:#e4fcff; }
+.aprende-app .editorial-footer { background:none; border-color:#c4dce5; }
+.aprende-app .taller-pulse { font-family:inherit; border:0; border-radius:0; box-shadow:none; background:none; }
+
+.camino { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); align-items:center; gap:28px 44px; margin:30px 0 10px; padding:30px 34px; border-radius:26px; background:linear-gradient(140deg,#0a4a6b,#0c6b86); color:#fff; box-shadow:0 14px 36px #0a4a6b30, inset 0 1px #ffffff52; }
+.aprende-app .camino .aprende-kicker { color:#b9f5e8; margin-bottom:6px; }
+.camino h2 { margin:0 0 6px; font-size:clamp(1.7rem,3vw,2.3rem); line-height:1.15; letter-spacing:-.04em; color:#fff; }
+.camino-next > p:not(.aprende-kicker) { margin:0 0 18px; color:#e2f7fb; }
+.aprende-app .camino .aprende-btn { background:#fff; border-color:#fff; color:#0a4a6b !important; }
+.aprende-app .camino a:focus-visible { outline-color:#b9f5e8 !important; }
+.camino-stones { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:0; padding:0; list-style:none; }
+.camino-stones li { position:relative; }
+.camino-stones li:not(:last-child)::after { content:""; position:absolute; top:24px; left:calc(50% + 28px); right:calc(-50% + 28px); height:3px; border-radius:3px; background:#ffffff40; }
+.camino-stones li[data-status="recorrido"]:not(:last-child)::after { background:#b9f5e8; }
+.camino-stones a { display:flex; flex-direction:column; align-items:center; gap:10px; padding-inline:6px; color:#fff; text-align:center; text-decoration:none; border-radius:14px; }
+.camino-stone { display:grid; place-items:center; width:50px; height:50px; border:2px solid #ffffff80; border-radius:52% 48% 46% 54% / 55% 50% 50% 45%; font-size:1.1rem; font-weight:800; transition:transform .2s ease; }
+.camino-stones li[data-status="en-curso"] .camino-stone { border-color:#fff; background:#ffffff33; box-shadow:0 0 0 5px #ffffff24; }
+.camino-stones li[data-status="recorrido"] .camino-stone { border-color:#b9f5e8; background:#b9f5e8; color:#0a4a6b; }
+.camino-stones a:hover .camino-stone { transform:translateY(-3px); }
+.camino-stones strong { display:block; font-size:.94rem; line-height:1.25; }
+.camino-stones small { display:block; margin-top:4px; font-size:.8rem; color:#d5f0f6; }
+
+.aprende-lab-status { align-self:flex-start; margin:-10px 0 18px; padding:5px 12px; border-radius:99px; background:#ffffffb8; color:#2d5265; font-size:.82rem; font-weight:700; }
+.aprende-lab-status[data-status="en-curso"] { background:#14608b; color:#fff; }
+.aprende-lab-status[data-status="recorrido"] { background:#d7f3e4; color:#1d5a3f; }
+.aprende-paper > .aprende-btn { margin:0 8px 8px 0; }
+.aprende-share-notice { margin:4px 0 0; font-size:.9rem; }
+.aprende-share-notice:empty { display:none; }
+.aprende-community-close .aprende-actions { gap:8px 20px; }
+.aprende-launch-card, .aprende-lab-card, .aprende-idea { transition:transform .22s ease, box-shadow .22s ease, border-color .2s ease; }
+@media (hover:hover) { :is(.aprende-launch-card,.aprende-lab-card):hover { transform:translateY(-4px); } }
+
+@media (max-width:900px) { .camino { grid-template-columns:1fr; } }
+@media (max-width:640px) {
+  html:has(.aprende-app) { scroll-padding-bottom:92px; }
+  .aprende-app { padding-bottom:calc(76px + env(safe-area-inset-bottom)); }
+  .aprende-space-nav { position:fixed; z-index:40; inset:auto 0 0; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2px; padding:6px 6px calc(6px + env(safe-area-inset-bottom)); background:#fbfeff; border-top:1px solid #c4dce5; box-shadow:0 -6px 24px #0a4a6b1f; }
+  .aprende-app .aprende-space-nav > a { flex-direction:column; justify-content:center; gap:3px; min-height:58px; padding:6px 2px; text-align:center; }
+  .aprende-space-nav > a > .aprende-icon { width:24px; height:24px; flex-basis:24px; }
+  .aprende-app .aprende-space-nav a strong { font-size:.78rem; line-height:1.2; white-space:nowrap; }
+  .aprende-app .taller-pulse { border-top:0; }
+
+  .camino { margin-top:20px; padding:24px 20px; border-radius:22px; }
+  .camino .aprende-btn { width:100%; }
+  .camino-stones { grid-template-columns:1fr; gap:14px; }
+  .camino-stones a { flex-direction:row; gap:14px; min-height:44px; padding:0; text-align:left; }
+  .camino-stone { flex:none; width:44px; height:44px; }
+  .camino-stones li:not(:last-child)::after { top:46px; bottom:-12px; left:21px; right:auto; width:3px; height:auto; }
+
+  .aprende-filter-list { flex-wrap:nowrap; margin:18px -16px 20px; padding:4px 16px 10px; overflow-x:auto; scrollbar-width:none; scroll-snap-type:x proximity; }
+  .aprende-filter-list .aprende-chip { flex:none; scroll-snap-align:start; scroll-margin-left:16px; }
+  .aprende-board .aprende-idea { display:grid; grid-template-columns:58px minmax(0,1fr); column-gap:16px; padding:20px 18px; }
+  .aprende-board .aprende-idea > * { grid-column:1 / -1; }
+  .aprende-board .aprende-idea-art { grid-column:1; grid-row:1 / span 2; width:58px; height:58px; margin:2px 0 0; }
+  .aprende-board .aprende-idea-art::before { display:none; }
+  .aprende-board .aprende-shape { width:46px; height:46px; }
+  .aprende-board .aprende-shape--comercial, .aprende-board .aprende-shape--emprendimiento { box-shadow:inset 3px 3px 9px #ffffffd1; }
+  .aprende-board .aprende-idea > .aprende-kicker { grid-column:2; margin:0; font-size:.75rem; }
+  .aprende-board .aprende-idea > h3 { grid-column:2; margin:4px 0 6px; font-size:1.2rem; }
+  .aprende-board .aprende-idea > p:not(.aprende-kicker) { margin:6px 0 4px; }
+  .aprende-board .aprende-card-actions { margin-top:8px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .cambio-espacio .aprende-main { view-transition-name:espacio; }
+  .cambio-espacio .aprende-space-nav { view-transition-name:barra; }
+  ::view-transition-group(espacio) { animation:none; }
+  ::view-transition-group(barra) { z-index:2; animation:none; }
+  .cambio-espacio::view-transition-old(espacio) { animation:sale .11s ease-in both; }
+  .cambio-espacio::view-transition-new(espacio) { animation:entra .34s .1s cubic-bezier(.2,.8,.2,1) both; }
+}

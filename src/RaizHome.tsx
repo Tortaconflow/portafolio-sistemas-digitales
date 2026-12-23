@@ -4,6 +4,7 @@ import {Shoal} from "./Shoal";
 import { Waterline } from "./Dive";
 import { AeroLake, LakeSources } from "./AeroLake";
 import { useEffect, useRef, useState } from "react";
+import { readCamino, type CaminoNext } from "./aprende-camino.ts";
 import { track } from "./analytics.ts";
 import { content as c, isWebUrl } from "./content.ts";
 import { OriginSection } from "./HomeJourney.tsx";
@@ -39,7 +40,7 @@ function RaizHero() {
             {r.actions.learn} <Arrow />
           </a>
         </div>
-        <p className="raiz-contact-prompt">{r.hero.contactPrompt}</p>
+        <a className="raiz-contact-prompt" href="#necesidades">{r.hero.contactPrompt} <span aria-hidden="true">↓</span></a>
       </div>
 
       <AeroLake alt={r.hero.imageAlt} />
@@ -60,6 +61,7 @@ function PricingWindow() {
             <p className="raiz-price">
               {plan.price === 0 ? r.prices.free : `${c.pricing.from} $${plan.price.toLocaleString("es-MX")} ${c.pricing.currency}`}
             </p>
+            <a className="raiz-plan-link" href={`#plan-${plan.id}`} aria-label={`Ver plan: ${plan.name}`}>Ver plan</a>
           </article>
         ))}
       </div>
@@ -253,7 +255,24 @@ function RaizProcess() {
 }
 
 
-function RaizHomeView() {
+/** Solo aparece si en este navegador hay una práctica empezada. */
+function ResumeLearning() {
+  const [next, setNext] = useState<CaminoNext | null>(null);
+  useEffect(() => {
+    try {
+      const camino = readCamino(JSON.parse(localStorage.getItem("cidiks_aprende_integrado_v1") || "null"));
+      if (camino.started) setNext(camino.next);
+    } catch { /* Sin acceso al guardado: la sección funciona igual. */ }
+  }, []);
+  return next && (
+    <a className="raiz-resume" href={`/comunidad/${next.hash}`}>
+      <span><small>Tu siguiente paso en Comunidad</small><strong>{next.title}</strong></span>
+      <b>{next.action} <span aria-hidden="true">→</span></b>
+    </a>
+  );
+}
+
+function RaizHomeView({ wanted = [], onToggle }: { wanted?: string[]; onToggle?: (slug: string) => void }) {
   return (
     <div className="raiz">
       <RaizHero />
@@ -269,11 +288,15 @@ function RaizHomeView() {
       <Shoal level={3} />
       <section id="necesidades" className="raiz-wrap raiz-section" aria-labelledby="raiz-needs">
         <h2 id="raiz-needs">{r.needs.title}</h2>
+        <p className="raiz-needs-help">Marca lo que te pasa y mándamelo en un solo mensaje, o abre cada tema para ver cómo lo resolvemos.</p>
         <ul className="raiz-needs">
           {c.services.items.map(({ title, subtitle, slug }) => (
-            <li key={title}>
+            <li key={title} className={wanted.includes(slug) ? "is-wanted" : undefined}>
               <h3><a className="raiz-text-link" href={`#servicio-${slug}`}>{title} <Arrow /></a></h3>
               <p>{subtitle}</p>
+              <button type="button" className="need-add" aria-pressed={wanted.includes(slug)} aria-label={`${wanted.includes(slug) ? "En mi consulta" : "Esto me pasa"}: ${title}`} onClick={() => onToggle?.(slug)}>
+                <span aria-hidden="true">{wanted.includes(slug) ? "✓" : "+"}</span> {wanted.includes(slug) ? "En mi consulta" : "Esto me pasa"}
+              </button>
             </li>
           ))}
         </ul>
@@ -287,6 +310,7 @@ function RaizHomeView() {
       <section id="aprende" className="raiz-community" aria-labelledby="raiz-learn">
         <div className="raiz-wrap raiz-community-layout">
           <div className="raiz-community-lead">
+            <ResumeLearning />
             <p className="raiz-label">CÍDIKS · Aprender también es construir</p>
             <h2 id="raiz-learn">Las grandes ideas empiezan jugando.</h2>
             <p>{r.learn.text} En la comunidad puedes practicar decisiones, explorar IA con criterio y guardar tu propio trabajo. No necesitas tener un negocio para empezar.</p>

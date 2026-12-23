@@ -13,6 +13,7 @@ export function AprendeExplore({ saved, onToggleSave, onOpen }: { saved: string[
     <div className="aprende-filter-list" role="group" aria-label="Filtrar ideas por tema">
       {LEARNING_MODES.map((item) => <button type="button" key={item.id} className="aprende-chip" aria-pressed={mode === item.id} onClick={() => setMode(item.id)}>{item.label}</button>)}
     </div>
+    <p className="visually-hidden" role="status">{mode === "todos" ? "" : `${cards.length} ${cards.length === 1 ? "idea" : "ideas"} de este tema`}</p>
     <div className="aprende-board">
       {cards.map((card) => <article key={card.id} className={`aprende-idea aprende-idea--${card.tone}`}>
         <div className="aprende-idea-art" aria-hidden="true"><span className={`aprende-shape aprende-shape--${card.mode}`} /></div>
@@ -46,7 +47,7 @@ export function AprendeStrategy({ scenario, state, onChange, onSave }: { scenari
       <label className="aprende-field">{scenario.reflectionPrompt}<textarea value={state.reflection} onChange={(e) => onChange({ ...state, reflection: e.target.value })} placeholder="Deja una acción concreta que puedas revisar después." /></label>
       <p className="aprende-transfer"><strong>Llévalo a tu contexto:</strong> {scenario.realWorldTransfer}</p>
       <div className="aprende-actions"><button type="button" className="aprende-btn" disabled={!state.reflection.trim()} onClick={save}>Guardar mi estrategia</button><button type="button" className="aprende-btn aprende-btn--secondary" onClick={() => { onChange(replayStrategy(state)); setNotice(""); }}>Probar otra estrategia</button></div>
-      <p role="status">{notice}</p><p className="aprende-fine">Explorar alternativas no certifica dominio. Revisa la razón y el producto que puedes aplicar.</p>
+      <p role="status">{notice}</p>{notice && <a className="aprende-back-link" href="#mi-espacio">Ver mis trabajos</a>}<p className="aprende-fine">Explorar alternativas no certifica dominio. Revisa la razón y el producto que puedes aplicar.</p>
     </>}
     {state.attempts.length > 0 && <details className="aprende-attempts"><summary>Comparar mis estrategias anteriores</summary>{state.attempts.map((attempt, i) => <article key={i}><h4>{scenario.decisions.find((d) => d.id === attempt.selectedId)?.label || "Estrategia anterior"}</h4><p className="aprende-preline"><strong>Mi razón:</strong> {attempt.reason || "Sin anotar"}</p><p className="aprende-preline"><strong>Mi reflexión:</strong> {attempt.reflection || "Sin anotar"}</p></article>)}</details>}
   </article>;

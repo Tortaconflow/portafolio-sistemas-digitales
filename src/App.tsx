@@ -1,5 +1,6 @@
 import { flushSync } from "react-dom";
 import { ServiceTray } from "./ServiceTray";
+import { PricingSection } from "./PricingSection";
 import { buildWhatsAppUrl } from "./contact-utils";
 import { transition } from "./transitions";
 import { Dive } from "./Dive";
@@ -14,6 +15,7 @@ import { useSectionEvent } from "./section-events";
 import {
   lazy,
   Suspense,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -60,12 +62,13 @@ function viewForHash(hash: string): View {
   if (hash === "#ingenieria") return "ingenieria";
   if (["#casos", "#paraiso-laguna", "#altitud"].includes(hash))
     return "proyectos";
-  if (["#servicios", "#proceso", "#precios"].includes(hash) || hash.startsWith("#servicio-")) return "servicios";
+  if (["#servicios", "#proceso", "#precios"].includes(hash) || /^#(servicio|plan)-/.test(hash)) return "servicios";
   if (["#sobre-mi", "#contacto"].includes(hash)) return "perfil";
   if (["#diagnostico", "#oportunidad", "#agente-astra"].includes(hash))
     return "diagnostico";
   return "inicio";
 }
+const planFor = (hash: string) => c.pricing.plans.findIndex((plan) => hash === `#plan-${plan.id}`);
 function ButtonLink({
   children,
   href = "#contacto",
@@ -411,7 +414,7 @@ export function App() {
     () => window.location.hash === "#altitud",
   );
   const [servicePanel, setServicePanel] = useState(() =>
-    window.location.hash === "#precios"
+    window.location.hash === "#precios" || planFor(window.location.hash) >= 0
       ? "precios"
       : window.location.hash === "#proceso"
         ? "proceso"
@@ -422,11 +425,12 @@ export function App() {
   );
   const [menu, setMenu] = useState(false),
     [project, setProject] = useState<Project | null>(null),
-    [planIndex, setPlanIndex] = useState(0),
+    [planIndex, setPlanIndex] = useState(() => Math.max(0, planFor(window.location.hash))),
     [interest, setInterest] = useState("");
   const [sector, setSector] = useState(c.ui.all);
   const [serviceHash, setServiceHash] = useState(() => window.location.hash);
   const [wanted, setWanted] = useState<string[]>([]);
+  const toggleWanted = useCallback((slug: string) => setWanted((now) => now.includes(slug) ? now.filter((item) => item !== slug) : [...now, slug]), []);
   const [quickContact, setQuickContact] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [showScenarios, setShowScenarios] = useState(
@@ -479,12 +483,13 @@ export function App() {
       setCaseOpen(hash === "#paraiso-laguna");
       setAltitudOpen(hash === "#altitud");
       setServicePanel(
-        hash === "#precios"
+        hash === "#precios" || planFor(hash) >= 0
           ? "precios"
           : hash === "#proceso"
             ? "proceso"
             : "servicios",
       );
+      if (planFor(hash) >= 0) setPlanIndex(planFor(hash));
       setProfilePanel(hash === "#contacto" ? "contacto" : "perfil");
       setMenu(false);
       if (hash === "#oportunidad") setShowScenarios(true);
@@ -524,7 +529,7 @@ export function App() {
       transition("cambio-vista", () => {
         flushSync(syncRoute);
         const destination = document.getElementById(hash.slice(1));
-        if (hash.startsWith("#servicio-") && destination) destination.scrollIntoView({ behavior: "instant" });
+        if (/^#(servicio|plan)-/.test(hash) && destination) destination.scrollIntoView({ behavior: "instant" });
         else window.scrollTo({ top: 0, behavior: "instant" });
       });
     };
@@ -560,7 +565,7 @@ export function App() {
       "#diagnostico": "Orientación inicial",
     };
     const service = c.services.items.find((s) => window.location.hash === `#servicio-${s.slug}`);
-    const title = service?.title ?? titles[window.location.hash];
+    const title = service?.title ?? c.pricing.plans[planFor(window.location.hash)]?.name ?? titles[window.location.hash];
     document.title = title
       ? title + " | CÍDIKS"
       : c.seo.title;
@@ -570,7 +575,6 @@ export function App() {
       else if (id && id !== "main") document.getElementById(id)?.scrollIntoView();
     });
   }, [view, caseOpen, altitudOpen, servicePanel, profilePanel, serviceHash]);
-  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const portfolio = view !== "proyectos" || (!caseOpen && !altitudOpen);
   const plan = c.pricing.plans[planIndex];
   const pending = releaseIssues();
@@ -673,7 +677,7 @@ export function App() {
       </header>
       {portfolio && <Dive home={view === "inicio"} />}
       <main id="main" data-portfolio={portfolio ? view : undefined}>
-        {view === "inicio" && <RaizHome />}
+        {view === "inicio" && <RaizHome wanted={wanted} onToggle={toggleWanted} />}
         {view === "ingenieria" && <div id="ingenieria">
           <Suspense fallback={<p role="status">Cargando casos de ingeniería…</p>}><EngineeringLab /></Suspense>
         </div>}
@@ -1074,8 +1078,8 @@ export function App() {
                   type="button"
                   className="service-add"
                   aria-pressed={wanted.includes(s.slug)}
-                  aria-label={`Añadir a mi consulta: ${s.title}`}
-                  onClick={() => setWanted((now) => now.includes(s.slug) ? now.filter((slug) => slug !== s.slug) : [...now, s.slug])}
+                  aria-label={`${wanted.includes(s.slug) ? "En mi consulta" : "Añadir a mi consulta"}: ${s.title}`}
+                  onClick={() => toggleWanted(s.slug)}
                 >
                   <span aria-hidden="true">{wanted.includes(s.slug) ? "✓" : "+"}</span>
                   {wanted.includes(s.slug) ? "En mi consulta" : "Añadir a mi consulta"}
@@ -1118,106 +1122,13 @@ export function App() {
             </div>
           </div>
         </section>
-        <section
-          id="precios"
-          className="section container pricing-section"
+        <PricingSection
           hidden={view !== "servicios" || servicePanel !== "precios"}
-        >
-          <Heading
-            label={c.pricing.label}
-            title={c.pricing.title}
-            body={c.pricing.body}
-          />
-          <div
-            className="pricing-tabs"
-            role="tablist"
-            aria-label={c.pricing.tabsLabel}
-          >
-            {c.pricing.plans.map((p, i) => (
-              <button
-                key={p.id}
-                role="tab"
-                id={`tab-${p.id}`}
-                aria-selected={i === planIndex}
-                aria-controls="price-panel"
-                tabIndex={i === planIndex ? 0 : -1}
-                ref={(el) => {
-                  tabs.current[i] = el;
-                }}
-                onClick={() => setPlanIndex(i)}
-                onKeyDown={(e) => {
-                  const next =
-                    e.key === "ArrowRight"
-                      ? (i + 1) % 3
-                      : e.key === "ArrowLeft"
-                        ? (i + 2) % 3
-                        : e.key === "Home"
-                          ? 0
-                          : e.key === "End"
-                            ? 2
-                            : null;
-                  if (next !== null) {
-                    e.preventDefault();
-                    setPlanIndex(next);
-                    tabs.current[next]?.focus();
-                  }
-                }}
-              >
-                {p.name}
-              </button>
-            ))}
-          </div>
-          <div
-            className="price-panel surface-glass surface-glass--medium"
-            id="price-panel"
-            role="tabpanel"
-            aria-labelledby={`tab-${plan.id}`}
-            tabIndex={0}
-          >
-            <div className="price-summary" key={plan.id}>
-              <span className="eyebrow">{plan.name}</span>
-              <div className="price">
-                {plan.price > 0 && (
-                  <span className="price-from">{c.pricing.from}</span>
-                )}
-                <strong>${plan.price.toLocaleString("es-MX")}</strong>
-                <span>{c.pricing.currency}</span>
-              </div>
-              <h3>{plan.subtitle}</h3>
-              <p>{plan.description}</p>
-              <ButtonLink onClick={() => setInterest(plan.name)}>
-                {plan.cta}
-              </ButtonLink>
-            </div>
-            <div className="price-details">
-              <p className="eyebrow">{c.pricing.includes}</p>
-              <ul className="checklist">
-                {plan.items.map((x) => (
-                  <li key={x}>{x}</li>
-                ))}
-              </ul>
-              <p className="small muted">{plan.note}</p>
-            </div>
-          </div>
-          <div className="pricing-notes">
-            <strong>{c.pricing.advance}</strong>
-            <p>{c.pricing.extra}</p>
-          </div>
-          <div className="custom-project">
-            <div>
-              <h3>{c.ui.custom}</h3>
-              <p>{c.ui.customBody}</p>
-            </div>
-            <a
-              href="#contacto"
-              className="inline-link"
-              onClick={() => setInterest("A medida")}
-            >
-              {c.ui.customCta}
-              <Arrow />
-            </a>
-          </div>
-        </section>
+          planIndex={planIndex}
+          onPlan={setPlanIndex}
+          needs={c.services.items.filter((item) => wanted.includes(item.slug)).map((item) => item.title)}
+          onInterest={setInterest}
+        />
         {view === "servicios" && servicePanel === "proceso" && (
           <Suspense fallback={<p role="status">Cargando prácticas…</p>}>
             <EngineeringPhilosophy />
@@ -1382,14 +1293,14 @@ export function App() {
           </a>
         </div>
       </footer>
-      {view === "servicios" && !project && !menu && (
+      {(view === "servicios" || view === "inicio") && !project && !menu && (
         <ServiceTray
           slugs={wanted}
           onClear={() => setWanted([])}
           onForm={(titles) => setInterest(titles)}
         />
       )}
-      {quickContact && !(view === "servicios" && wanted.length > 0) && !project && !menu && isWebUrl(c.links.whatsapp) && (
+      {quickContact && !(view === "servicios" && servicePanel === "precios") && !((view === "servicios" || view === "inicio") && wanted.length > 0) && !project && !menu && isWebUrl(c.links.whatsapp) && (
         <aside className="quick-contact">
           <span className="quick-contact-note">{c.ui.quickNote}</span>
           <a
