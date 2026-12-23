@@ -333,3 +333,4 @@
 @media (prefers-reduced-motion:no-preference) { .destellos-carta { animation:destello-entra .32s cubic-bezier(.2,1.2,.4,1); } @keyframes destello-entra { from { transform:translateX(26px) rotate(1.5deg); } } }
 .aprende-app .juegos-otros { margin:34px 0 16px; }
 @media (max-width:760px) { .destellos-carta { min-height:350px; } .destellos-carta > .gota { width:58px; height:58px; } .aprende-app .destellos-quien { margin-top:6px; } }
+@media (max-width:760px) { .destellos-respuestas button { font-size:clamp(.74rem,3.4vw,.95rem) !important; letter-spacing:-.02em; } .destellos-respuestas { gap:6px; } }
