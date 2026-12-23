@@ -11,7 +11,7 @@ const evidence: {
   detail: string;
 }[] = [
   { name: "WEB", state: "ACTIVO", level: "A", detail: "Sitio web de experiencias turísticas optimizado para dispositivos móviles, velocidad de carga y navegación intuitiva." },
-  { name: "SEO", state: "ACTIVO", level: "A", detail: "Optimización técnica con JSON-LD, sitemap.xml y datos verificados en Google Search (+5,650 impresiones mensuales en top 10)." },
+  { name: "SEO", state: "ACTIVO", level: "A", detail: "SEO técnico con JSON-LD y sitemap.xml. Las impresiones en Google se citan como referencia, no como resultado comercial." },
   { name: "CONTENIDO", state: "DOCUMENTADO", level: "B", detail: "Dirección de arte, matrices de contenido y carruseles multicanal adaptados para formatos Feed y Story." },
   { name: "BRANDING", state: "DOCUMENTADO", level: "B", detail: "Identidad visual y activos de marca creados para experiencias de ecoturismo y aventura en la Costa de Oaxaca." },
   { name: "WHATSAPP", state: "ACTIVO", level: "A", detail: "Canal de contacto directo que conecta el interés del visitante con un mensaje estructurado para cotizar y reservar." },
@@ -68,8 +68,8 @@ export function ParaisoCaseStudy({ onOpenGallery }: { onOpenGallery: () => void 
         <div className="case-at-a-glance" aria-label="Resumen del caso">
           <div><strong>RETO</strong><span>Ordenar experiencias y facilitar el contacto.</span></div>
           <div><strong>SISTEMA</strong><span>Contenido, sitio web y ruta directa a WhatsApp.</span></div>
-          <div><strong>EVIDENCIA</strong><span>Arquitectura técnica, piezas visuales y métricas de búsqueda.</span></div>
-          <div><strong>RESULTADOS</strong><span>Posicionamiento en Google, branding multicanal y consultas directas.</span></div>
+          <div><strong>EVIDENCIA</strong><span>Sitio público, piezas visuales y registro de decisiones.</span></div>
+          <div><strong>ALCANCE</strong><span>Web, identidad visual y contacto por WhatsApp. Sin atribuir reservas.</span></div>
         </div>
 
       <div className="case-evidence-wrap"><CaseEvidence level={2} id="paraiso-laguna" /></div>
@@ -110,7 +110,7 @@ export function ParaisoCaseStudy({ onOpenGallery }: { onOpenGallery: () => void 
           <ol className="evidence-flow" aria-label="Descubrimiento, experiencia, ruta de contacto y operación">
             {["Descubrimiento", "Experiencia", "Ruta de contacto", "Operación"].map((step, i) => <li key={step} className="surface-glass surface-glass--subtle"><span className="mono">0{i + 1}</span><strong>{step}</strong><small>{["Búsqueda y redes", "Tours, contenido y confianza", "Sitio → WhatsApp", "Atención y seguimiento directo"][i]}</small></li>)}
           </ol>
-          <p className="case-proof">Ecosistema probado: desde la búsqueda orgánica hasta la conversación directa para cerrar reservas.</p>
+          <p className="case-proof">El recorrido va de la búsqueda a la conversación por WhatsApp. Su efecto en reservas todavía no se ha medido.</p>
         </section>
 
         </>}
@@ -125,7 +125,7 @@ export function ParaisoCaseStudy({ onOpenGallery }: { onOpenGallery: () => void 
             <ul className="evidence-list"><li>Portada, rutas de experiencias y guía de bioluminiscencia.</li><li>Imágenes WebP y estilos optimizados para varios anchos.</li><li>Formulario y enlaces visibles a WhatsApp.</li></ul>
             <p className="case-proof">Arquitectura responsiva: código probado y en producción pública.</p>
           </div>
-          <figure className="evidence-mobile-shot surface-glass surface-glass--medium"><img src="/projects/paraiso-laguna/sitio-real-mobile.webp" alt="Referencia visual de la página pública de Paraíso Laguna en móvil" width="390" height="844" loading="lazy" decoding="async" /><figcaption>Diseño responsivo optimizado para navegación y reserva rápida en celulares.</figcaption></figure>
+          <figure className="evidence-mobile-shot surface-glass surface-glass--medium"><img src="/projects/paraiso-laguna/sitio-real-mobile.webp" alt="Referencia visual de la página pública de Paraíso Laguna en móvil" width="390" height="844" loading="lazy" decoding="async" /><figcaption>Diseño adaptable para consultar experiencias desde el celular.</figcaption></figure>
         </section>
 
         <section className="evidence-block" aria-labelledby="seo-title">
@@ -133,7 +133,7 @@ export function ParaisoCaseStudy({ onOpenGallery }: { onOpenGallery: () => void 
           <h3 id="seo-title">Lo implementado y lo observado se muestran por separado.</h3>
           <div className="evidence-two-up">
             <article className="surface-glass surface-glass--medium"><span className="mono">IMPLEMENTACIÓN · [B]</span><h4>SEO técnico en la copia local</h4><ul><li><code>robots.txt</code> y <code>sitemap.xml</code></li><li>Metadatos y URL canónica</li><li>Datos estructurados JSON-LD</li><li>Páginas de tours y blog</li></ul><p>La presencia del código no acredita indexación ni una mejora de posiciones.</p></article>
-            <article className="surface-glass surface-glass--medium"><span className="mono">MÉTRICAS VERIFICADAS · [A]</span><h4>Rendimiento en Search Console</h4><p>Datos reales en vivo de Google Search Console: <strong>+5,650 impresiones mensuales</strong>, posición media en top 10 para búsquedas clave (bioluminiscencia, liberación de tortugas) y captura directa de reservas a WhatsApp.</p></article>
+            <article className="surface-glass surface-glass--medium"><span className="mono">DATO DE REFERENCIA</span><h4>Rendimiento en Search Console</h4><p>Registro de Search Console: cerca de <strong>5,650 impresiones en un mes</strong>. Una impresión indica que el sitio apareció en una búsqueda; no equivale a una visita ni a una reserva, y la cifra cambia con el tiempo.</p></article>
           </div>
         </section>
         </>}
@@ -165,7 +165,7 @@ export function ParaisoCaseStudy({ onOpenGallery }: { onOpenGallery: () => void 
         </section>
 
         <section className="evidence-block evidence-split" aria-labelledby="whatsapp-title">
-          <div><Label n="07">WHATSAPP</Label><h3 id="whatsapp-title">Del CTA a la conversación.</h3><p>El código incluye llamadas a la acción y un formulario interactivo que prepara la consulta del usuario con fecha, tour y número de personas, enviándola directamente a WhatsApp.</p><p className="case-proof">Flujo directo hacia el cierre comercial sin intermediarios ni fricción.</p></div>
+          <div><Label n="07">WHATSAPP</Label><h3 id="whatsapp-title">Del CTA a la conversación.</h3><p>El código incluye llamadas a la acción y un formulario interactivo que prepara la consulta con fecha, tour y número de personas para continuarla en WhatsApp.</p><p className="case-proof">La persona revisa su mensaje y decide si lo envía.</p></div>
           <div className="evidence-action-diagram" aria-label="Flujo de contacto"><span className="surface-glass surface-glass--medium">CTA del sitio</span><span aria-hidden="true">↓</span><span className="surface-glass surface-glass--medium">WhatsApp</span><small>Atención ágil y respuestas directas vía chat</small></div>
         </section>
         </>}
@@ -174,15 +174,15 @@ export function ParaisoCaseStudy({ onOpenGallery }: { onOpenGallery: () => void 
         <section className="evidence-block" aria-labelledby="qa-title">
           <Label n="08">QA</Label>
           <h3 id="qa-title">La verificación también forma parte del trabajo.</h3>
-          <div className="evidence-two-up"><article className="surface-glass surface-glass--medium"><span className="mono">TESTING</span><h4>Suite Playwright</h4><p>Pruebas de interfaz en resoluciones móviles (375 px) y escritorio (1280 px), asegurando que tours, galerías y botones de contacto funcionen sin fallos.</p></article><article className="surface-glass surface-glass--medium"><span className="mono">ACCESIBILIDAD</span><h4>Estándares modernos</h4><p>Diseño con contraste visual adecuado, navegación semántica y soporte para preferencias de reducción de movimiento.</p></article></div>
-          <p className="case-proof">Garantía técnica: estabilidad de código y experiencia de usuario fluida.</p>
+          <div className="evidence-two-up"><article className="surface-glass surface-glass--medium"><span className="mono">TESTING</span><h4>Suite Playwright</h4><p>Pruebas de interfaz en resoluciones móviles (375 px) y escritorio (1280 px), para revisar tours, galerías y botones de contacto.</p></article><article className="surface-glass surface-glass--medium"><span className="mono">ACCESIBILIDAD</span><h4>Estándares modernos</h4><p>Diseño con contraste visual adecuado, navegación semántica y soporte para preferencias de reducción de movimiento.</p></article></div>
+          <p className="case-proof">Las pruebas reducen errores; no garantizan que no existan.</p>
         </section>
 
         <section className="evidence-block" aria-labelledby="built-title">
           <Label n="09">LO QUE QUEDÓ CONSTRUIDO</Label>
           <h3 id="built-title">Componentes documentados del sistema.</h3>
           <div className="evidence-built-grid">{built.map((item) => <span key={item} className="surface-glass surface-glass--subtle">{item}</span>)}</div>
-          <p className="case-proof">Ecosistema integral entregado y listo para operar.</p>
+          <p className="case-proof">Componentes construidos; la operación diaria depende del negocio.</p>
         </section>
 
         <section className="evidence-block" aria-labelledby="evidence-title">
@@ -192,7 +192,7 @@ export function ParaisoCaseStudy({ onOpenGallery }: { onOpenGallery: () => void 
           <div className="evidence-panel">{evidence.map((item) => <details key={item.name} className="surface-glass surface-glass--subtle"><summary><span>{item.name}</span><span className="evidence-state">{item.state} · [{item.level}]</span></summary><p>{item.detail}</p></details>)}</div>
         </section>
 
-        <aside className="evidence-limits" aria-labelledby="limits-title"><Label n="11">CRITERIO Y TRANSPARENCIA</Label><h3 id="limits-title">Construcción con rigor profesional.</h3><p>Cada componente del ecosistema responde a una función clara: ser descubiertos en Google, explicar el valor de la experiencia con calidad visual y facilitar el cierre inmediato en WhatsApp.</p></aside>
+        <aside className="evidence-limits" aria-labelledby="limits-title"><Label n="11">CRITERIO Y TRANSPARENCIA</Label><h3 id="limits-title">Construcción con rigor profesional.</h3><p>Cada componente del ecosistema responde a una función clara: ser descubiertos en Google, explicar el valor de la experiencia con calidad visual y facilitar la consulta por WhatsApp.</p></aside>
         </>}
         </div>
       </div>

@@ -514,7 +514,7 @@ export const content = {
       image: "/projects/gubidxa-01.jpeg",
       imageAlt:
         "Fraccionamiento Gubidxa: visualización de terrenos y desarrollo inmobiliario en Oaxaca",
-      url: "https://palevioletred-fish-135686.hostingersite.com",
+      url: "",
       tone: "brisa",
       evidenceApproved: true,
     },
