@@ -347,7 +347,7 @@ export default defineConfig({
         });
         // Páginas sencillas sin JavaScript: aviso de privacidad y error 404 (ver ErrorDocument en .htaccess).
         const plainPage = (head: string, body: string) =>
-          `<!doctype html><html lang="es-MX"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#244C3B"><link rel="icon" type="image/png" href="/brand/aero/icon.png">${head}${cssFiles.map((css) => `<link rel="stylesheet" href="/${css.fileName}">`).join("")}</head><body class="knowledge-page">${body}</body></html>`;
+          `<!doctype html><html lang="es-MX"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#244C3B"><link rel="icon" type="image/png" href="/brand/aero/icon.png">${head}${cssFiles.map((css) => `<link rel="stylesheet" href="/${css.fileName}">`).join("")}</head><body class="knowledge-page plain-page">${body}</body></html>`;
         const privacyUrl = domain + PRIVACY_PAGE.path;
         this.emitFile({
           type: "asset",
