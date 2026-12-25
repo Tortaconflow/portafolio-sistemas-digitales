@@ -189,6 +189,7 @@ main[data-portfolio] .raiz-plans {
   overflow: hidden;
 }
 main[data-portfolio] .raiz-plan { background: transparent; border-color: #b9dce2; }
+main[data-portfolio] .raiz-plan h3 { font-family: var(--display-personal); }
 main[data-portfolio="perfil"]:has(.reily-cover) { padding-top: 0; background: transparent; }
 main[data-portfolio] .about-section { padding-block: clamp(36px,5vw,72px); }
 main[data-portfolio] .about-grid { grid-template-columns: 1.4fr 1fr; }
@@ -336,27 +337,27 @@ main[data-portfolio] .reily-cover a:not([aria-current]) { color:var(--ink); back
 }
 @media (max-width:760px) {
   main[data-portfolio] :is(.raiz-hero,.reily-cover) {
-    padding:clamp(195px,54vw,315px) 22px 12px;
+    padding:clamp(164px,44vw,268px) 22px 20px;
     min-height:0;
     background:var(--paper);
   }
   main[data-portfolio] .aero-lake {
-    height:clamp(230px,65vw,380px);
+    height:clamp(202px,56vw,340px);
     object-position:78% 50%;
   }
   main[data-portfolio] :is(.raiz-hero,.reily-cover)::before {
     background:linear-gradient(0deg,#f4fafd 1%,#f4fafdde 12%,transparent 32%);
-    height:clamp(230px,65vw,380px);
+    height:clamp(202px,56vw,340px);
   }
   main[data-portfolio] .reily-copy { width:100%; }
-  main[data-portfolio] .raiz-hero h1 { font-size:clamp(1.8rem,8.2vw,2.65rem); margin-bottom:12px; }
+  main[data-portfolio] .raiz-hero h1 { font-size:clamp(1.75rem,7.9vw,2.65rem); margin-bottom:10px; }
   main[data-portfolio] .reily-byline,main[data-portfolio] .reily-cover .eyebrow {
-    margin-bottom:10px; font-size:.7rem; letter-spacing:.06em;
+    margin-bottom:8px; font-size:.7rem; letter-spacing:.06em;
   }
-  main[data-portfolio] .raiz-hero .raiz-actions { margin-top:16px; gap:2px 16px; }
+  main[data-portfolio] .raiz-hero .raiz-actions { margin-top:14px; gap:2px 16px; }
   main[data-portfolio] .raiz-hero .raiz-button { margin:0; justify-content:center; width:100%; padding:12px; }
   main[data-portfolio] .raiz-hero .raiz-text-link { font-size:.9rem; }
-  main[data-portfolio] .raiz-contact-prompt { margin-top:3px; font-size:.8rem; }
+  main[data-portfolio] .raiz-contact-prompt { margin-top:4px; margin-bottom:6px; font-size:.8rem; }
   main[data-portfolio] .aero-light { height:190px; }
   main[data-portfolio] .reily-cover::before {
     background:linear-gradient(0deg,#f4fafd 1%,transparent 44%),url("/aprende/cidi-aero-hero-v2.webp") left 73%/220% auto no-repeat;
@@ -372,18 +373,19 @@ main[data-portfolio] .reily-cover a:not([aria-current]) { color:var(--ink); back
 }
 .glass-signature > img { display:block; width:92px; height:auto; }
 .glass-root {
-  display:grid; place-items:center; position:relative;
+  display:grid; place-items:center; position:relative; overflow:hidden;
   width:54px; height:54px; border-radius:50%;
 }
 .glass-root img { width:100%; height:auto; filter:drop-shadow(0 2px 1px #07546855); }
 .glass-root::after {
-  content:""; position:absolute; inset:0; mask:url("/brand/aero/simbolo.webp") center/contain no-repeat;
-  background:linear-gradient(115deg,transparent 43%,#fff9 49%,transparent 54%) 100% 50% / 340% 100%;
+  content:""; position:absolute; inset:-10% -65%; pointer-events:none;
+  background:linear-gradient(115deg,transparent 43%,#fff9 50%,transparent 57%);
+  transform:translate3d(-72%,0,0);
 }
 @media (prefers-reduced-motion:no-preference) {
   .glass-root::after { animation:shine-root 6s infinite; }
 }
-@keyframes shine-root { 0% { background-position:100% 50%; } 34%,100% { background-position:0% 50%; } }
+@keyframes shine-root { 0% { transform:translate3d(-72%,0,0); } 34%,100% { transform:translate3d(72%,0,0); } }
 .raiz-hero .lake-toggle {
   position:absolute; z-index:2; bottom:24px; right:4%; width:44px; height:44px;
   display:grid; place-items:center; padding:0; border:1px solid white;
@@ -395,6 +397,9 @@ body:has(.lake-toggle[data-paused=true]) .glass-root::after, body:has(.lake-togg
   .glass-root { width:44px; height:44px; }
   .raiz-hero .lake-toggle { top:12px; right:12px; bottom:auto; }
 }
+@media (max-width:600px) {
+  .raiz-hero .lake-toggle { left:12px; right:auto; }
+}
 @media (prefers-reduced-motion:reduce) { main[data-portfolio] .lake-toggle { display:none; } }
 main[data-portfolio] .editorial-symbol img { width:clamp(196px,21vw,278px); }
 .glass-root img { filter:drop-shadow(0 3px 3px #007cba33); }
@@ -403,6 +408,9 @@ main[data-portfolio] .raiz-plan { box-shadow:inset 0 2px 2px white; }
   display:block; width:46px; aspect-ratio:1; margin-bottom:5px;
   background:url("/brand/aero/iconos.webp") 50% 100% / 300% 300% no-repeat;
   mix-blend-mode:multiply;
+}
+@media(max-width:760px){
+  .aero-plan-icon { width:36px; margin-bottom:3px; }
 }
 .raiz-plan:nth-child(2) .aero-plan-icon { background-position:50% 0; }
 .raiz-plan:nth-child(3) .aero-plan-icon { background-position:100% 50%; }

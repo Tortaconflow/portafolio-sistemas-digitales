@@ -195,7 +195,7 @@ export function FloatingAssistant({ whatsappUrl }: { whatsappUrl?: string }) {
         >
           <header className="cidiks-chat-head">
             <div className="cidiks-chat-brand">
-              <img src={content.brand.assistantMark} width="38" height="38" alt="" />
+              <img src={content.brand.symbol} width="38" height="38" alt="" />
               <div>
                 <strong>CÍDIKS IA</strong>
                 <span>Asistente digital</span>
