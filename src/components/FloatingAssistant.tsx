@@ -263,7 +263,7 @@ export function FloatingAssistant({ whatsappUrl }: { whatsappUrl?: string }) {
             }}
           >
             <p className="cidiks-chat-privacy" id="cidiks-chat-privacy">
-              Este chat usa una IA de Cloudflare: puede recibir lo que escribes y tus últimos 6 mensajes. No escribas datos personales como tu dirección o datos bancarios.
+              Este chat usa una IA de Cloudflare: puede recibir lo que escribes y tus últimos 6 mensajes. No escribas datos personales como tu dirección o datos bancarios. <a href="/privacidad/">Aviso de privacidad</a>
             </p>
             <input
               type="text"

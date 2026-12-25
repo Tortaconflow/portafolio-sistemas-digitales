@@ -1334,6 +1334,7 @@ export function App() {
             Contacto
             <Arrow />
           </a>
+          <a href="/privacidad/">Privacidad</a>
         </div>
         <div className="footer-bottom">
           <span>

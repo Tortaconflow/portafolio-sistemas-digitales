@@ -1,5 +1,6 @@
 Options -Indexes
 DirectoryIndex index.html
+ErrorDocument 404 /404.html
 AddType image/avif .avif
 # Un solo dominio canónico: el chat (Worker) solo acepta https://reilycastro.com
 # y así Google no ve el sitio duplicado en www.

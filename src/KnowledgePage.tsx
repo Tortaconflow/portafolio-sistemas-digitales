@@ -87,6 +87,7 @@ export function SiteFooter() {
       <a href="/#inicio">Cídiks · Reily Castro</a>
       <p>Comprender la raíz. Construir con sentido. · Oaxaca, México</p>
       <a href="/#contacto">Cuéntame qué quieres resolver ↗</a>
+      <a href="/privacidad/">Aviso de privacidad</a>
     </footer>
   );
 }

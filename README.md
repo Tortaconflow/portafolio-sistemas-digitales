@@ -1,6 +1,6 @@
 # Portafolio · Reily Jesus Castro Vicuña
 
-Web en español de México, con React, TypeScript y Vite. Sitio estático sin backend, CMS ni credenciales en el navegador. Código en `Tortaconflow/portafolio-sistemas-digitales`, **público temporalmente por indicación del propietario**. El dominio final es `https://reilycastro.com`; el sitio publicado y su TLS se verificaron el 29 de septiembre de 2026.
+Web en español de México, con React, TypeScript y Vite. Sitio estático sin CMS ni credenciales en el navegador; el chat con IA usa un Worker de Cloudflare (`worker/`). Código en `Tortaconflow/portafolio-sistemas-digitales`, **público temporalmente por indicación del propietario**. El dominio final es `https://reilycastro.com`; el sitio publicado y su TLS se verificaron el 29 de septiembre de 2026.
 
 ## Navegación del portafolio
 
@@ -48,7 +48,7 @@ Guarda imágenes autorizadas, preferentemente WebP o AVIF, en `public/projects/`
 
 El formulario requiere nombre, negocio y problema, ofrece contexto adicional opcional y valida los campos, prepara un texto, permite revisarlo y copiarlo, y abre un `mailto:` con asunto y cuerpo codificados. El usuario debe completar el envío en su aplicación de correo. Messenger abre la URL configurada; se copia y pega el mensaje manualmente porque no todos los enlaces de Messenger aceptan texto precargado. No hay envíos automáticos ni base de datos. Los datos se mantienen en memoria hasta recargar o cerrar la página.
 
-WhatsApp tiene una URL configurada en `src/content.ts`; su recepción real debe probarse con el propietario. No se instaló analítica sin un identificador del propietario; el servicio puede incluir su configuración una vez elegida la herramienta.
+WhatsApp tiene una URL configurada en `src/content.ts`; su recepción real debe probarse con el propietario. La home y las guías usan Google Analytics; `/comunidad/`, `/asesor-ia/` y `/privacidad/` no. El aviso vive en `src/PrivacyPage.tsx`: actualízalo si cambian la analítica, el chat o el formulario.
 
 ## Antes del lanzamiento
 
@@ -62,6 +62,8 @@ npm run check:evolution
 Este control comprueba los campos que implementa `scripts/check-release.ts`; pasó con el dominio final y los datos configurados. No sustituye la verificación externa de permisos, enlaces ni recepción de canales de contacto. `content.seo.allowIndexing` está activo para el dominio final; el build emite `index, follow`, `robots.txt` permite rastreo y se genera `sitemap.xml` con el dominio y las once URLs editoriales. La versión publicada se verificó contra los hashes del build el 29 de septiembre de 2026. La indexación efectiva en buscadores requiere seguimiento por separado.
 
 ## Publicación en Hostinger
+
+**Flujo vigente:** un push a `main` ejecuta el workflow completo. Solo si todo pasa, el job `publicar` avanza la rama `produccion`, que es la que Hostinger compila. No subas cambios directamente a `produccion`. Lo que sigue es el registro de etapas anteriores.
 
 La compilación de GitHub Actions de `2f0a07e` terminó correctamente. Después del push a `origin/main`, `https://reilycastro.com` sirvió los mismos hashes CSS/JS, canonical, `robots.txt` y sitemap del build; la ruta `/#altitud` y sus imágenes se verificaron en producción. El workflow de GitHub Actions compila y crea el artefacto; Hostinger sirve la versión estática.
 
