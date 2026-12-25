@@ -164,6 +164,36 @@ test("una oferta sin respuesta no inventa un cliente ni ingresos y repetir conse
   await expect(page.getByText("Mi acuerdo de prueba · Empezar desde cero", { exact: true })).toBeVisible();
 });
 
+
+test("la guía de acuerdo ayuda sin sobrescribir el borrador y persiste", async ({ page }) => {
+  const state = createAprendeState();
+  state.activities["empezar-cero-v2"] = {
+    version: 2, skill: "redaccion", choices: ["muestra-propia", "publicar-permitido", "cerrar-semana"],
+    revealed: false, finished: true, reflection: "", attempts: [],
+  };
+  await page.addInitScript(({ key, value }) => {
+    if (localStorage.getItem(key) === null) localStorage.setItem(key, value);
+  }, { key: STORE, value: JSON.stringify(state) });
+  await page.goto(PATH + "#lab-empezar-cero");
+  const game = page.locator('[aria-labelledby="cero-juego-title"]');
+  const draft = game.getByLabel("Mi acuerdo de prueba", { exact: true });
+  await game.getByText("Necesito ayuda para escribir mi acuerdo", { exact: true }).click();
+  const guide = game.getByRole("button", { name: "Usar guía de acuerdo", exact: true });
+  await guide.click();
+  await expect(draft).toHaveValue(/Yo aportaría:/);
+  await expect(draft).toHaveValue(/Límites y cambios por confirmar:/);
+  await expect(guide).toBeDisabled();
+  const agreement = "Puedo redactar un aviso. A cambio recibiría impresiones; revisaríamos el viernes. No incluye cambios ilimitados.";
+  await draft.fill(agreement);
+  await page.reload();
+  await expect(draft).toHaveValue(agreement);
+  await game.getByText("Necesito ayuda para escribir mi acuerdo", { exact: true }).click();
+  await expect(guide).toBeDisabled();
+  await game.getByRole("button", { name: "Guardar mi acuerdo", exact: true }).click();
+  await page.goto(PATH + "#mi-espacio");
+  await expect(page.getByText("Mi acuerdo de prueba · Empezar desde cero", { exact: true })).toBeVisible();
+});
+
 test("un trueque cubre una necesidad sin crear efectivo y el acuerdo entregado se restaura con su respaldo", async ({ page, browser, baseURL }) => {
   await page.goto(`${PATH}#lab-empezar-cero`);
   const game = page.locator('[aria-labelledby="cero-juego-title"]');
