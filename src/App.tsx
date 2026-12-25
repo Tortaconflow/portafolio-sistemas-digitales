@@ -723,7 +723,15 @@ export function App() {
       <main id="main" data-portfolio={portfolio ? view : undefined}>
         {view === "inicio" && <RaizHome wanted={wanted} onToggle={toggleWanted} />}
         {view === "ingenieria" && <div id="ingenieria">
-          <Suspense fallback={<p role="status">Cargando casos de ingeniería…</p>}><EngineeringLab /></Suspense>
+          <Suspense fallback={
+            <div
+              className="container lazy-placeholder placeholder-case surface-glass surface-glass--strong"
+              role="status"
+            >
+              <div className="lazy-placeholder-indicator" aria-hidden="true" />
+              <span>Cargando laboratorio 3D de ingeniería aplicada…</span>
+            </div>
+          }><EngineeringLab /></Suspense>
         </div>}
         {view === "diagnostico" && (
           <>
