@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { DAYS, EVENTS, GOAL_PLACES, GOAL_TRUST, MAX_TRUST, PLACES, SKILLS, TONOS, WISE, HELP, barrioWon, endDay, expiring, missing, normalizeBarrio, resolve, restartBarrio, setTono, swapCard, type BarrioState, type Effects, type Skill } from "./barrio.ts";
 import { ANCHOR, BarrioScene, Portrait, type PersonId } from "./BarrioWorld.tsx";
+import { BarrioPostal } from "./BarrioPostal.tsx";
 import { GameFrame, GameResult, TakeAway, useSound, type SaveWork } from "./shared.tsx";
 
 const ICON: Record<Skill, string> = {
@@ -13,6 +14,9 @@ const LABELS: [keyof Effects, string][] = [["confianza", "Confianza"], ["monedas
 const eventOf = (id: string) => EVENTS.find((event) => event.id === id)!;
 const Deltas = ({ effects, place }: { effects: Effects; place?: string }) => <ul className="barrio-cambios">{LABELS.map(([key, name]) => effects[key] ? <li key={key} data-up={effects[key]! > 0}>{effects[key]! > 0 ? "+" : "−"}{Math.abs(effects[key]!)} {name}</li> : null)}{place && <li data-up="true">{place} mejoró</li>}</ul>;
 
+/** Cidi celebra los aciertos y saca la lupa cuando algo salió mal. */
+const Reaccion = ({ grew, bien }: { grew: boolean; bien: boolean }) => <p className="barrio-cidi" data-bien={bien}><img src={`/barrio/cidi-${bien ? "festeja" : "lupa"}.webp`} width={84} height={84} alt="" /><strong>{grew ? "¡El barrio creció!" : bien ? "¡Bien pensado!" : "Ojo, miremos qué pasó."}</strong></p>;
+
 type Outcome = { id: string; option: number; grew: boolean } | null;
 
 export default function BarrioGame({ value, onChange, onSave }: { value: unknown; onChange: (next: BarrioState) => void; onSave: SaveWork }) {
@@ -23,6 +27,7 @@ export default function BarrioGame({ value, onChange, onSave }: { value: unknown
   const [outcome, setOutcome] = useState<Outcome>(null);
   const [news, setNews] = useState("Toca el globo de Doña Meche para escucharla.");
   const panel = useRef<HTMLHeadingElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const shown = outcome ? eventOf(outcome.id) : openId && state.open.some((event) => event.id === openId) ? eventOf(openId) : null;
   const cards = picked.map((i) => state.hand[i]);
   const urgent = expiring(state).map((event) => event.id);
@@ -51,7 +56,7 @@ export default function BarrioGame({ value, onChange, onSave }: { value: unknown
 
   return <GameFrame id="barrio" kicker="Domina la IA · El juego grande" title="Barrio Raíz" promise="Siete días en una cuadra junto al mar. Los vecinos descubren la IA y tú tienes una mano de cartas para ayudarles a usarla bien." sound={toggle}
     how={["Toca un globo para escuchar a un vecino.", "Elige una salida y pon las cartas que pide, desde tu mano o tocando sus fichas. Los atajos no piden cartas, pero tienen consecuencias.", "Lo que no atiendes hoy espera hasta mañana. Las cartas que no uses se quedan contigo.", `Termina la semana con ${GOAL_TRUST} de confianza y ${GOAL_PLACES} lugares mejorados. Con ${WISE} de saber, tu mano crece.`]}>
-    <div className="barrio" data-tono={state.tono ?? 0} data-open={!!shown && !state.ended}>
+    <div className="barrio" ref={stage} data-tono={state.tono ?? 0} data-open={!!shown && !state.ended}>
       <dl className="barrio-hud"><div><dt>Confianza</dt><dd>{state.confianza}<small>/{MAX_TRUST}</small></dd></div><div><dt>Monedas</dt><dd>{state.monedas}</dd></div><div><dt>Saber</dt><dd>{state.saber}</dd></div><div><dt>Lugares</dt><dd>{state.grown.length}<small>/5</small></dd></div></dl>
       <div className="barrio-dia"><span>Día</span><strong>{state.day}</strong><span>de {DAYS}</span></div>
       <div className="barrio-ventana"><div className="barrio-mundo" style={anchor ? { "--px": anchor.left, "--py": anchor.top, transformOrigin: `${anchor.left}% ${anchor.top}%` } as CSSProperties : undefined}>
@@ -69,13 +74,14 @@ export default function BarrioGame({ value, onChange, onSave }: { value: unknown
             <div className="barrio-ranuras">{option.needs.length ? option.needs.map((skill) => <button type="button" className="barrio-ranura" key={skill} data-skill={skill} aria-pressed={cards.includes(skill)} disabled={!state.hand.includes(skill)} onClick={() => pick(cards.includes(skill) ? picked.find((n) => state.hand[n] === skill)! : state.hand.indexOf(skill))}><Icon skill={skill} />{SKILLS[skill].name}</button>) : <span data-free="true">Sin cartas</span>}</div>
             <button type="button" className="barrio-hacer" disabled={!ready} onClick={() => decide(i)}>{ready ? "Hacer esto" : lack.length ? `No tienes: ${lack.map((skill) => SKILLS[skill].name).join(", ")}` : "Pon las cartas que pide"}</button>
           </div>; })}</div></>
-          : <div className="barrio-resultado"><p>{shown.options[outcome.option].result}</p><Deltas effects={shown.options[outcome.option].effects} place={outcome.grew ? PLACES[shown.place] : undefined} /><button type="button" className="aprende-btn" onClick={close}>Seguir en el barrio</button></div>}
+          : <div className="barrio-resultado"><Reaccion grew={outcome.grew} bien={(shown.options[outcome.option].effects.confianza ?? 0) >= 0} /><p>{shown.options[outcome.option].result}</p><Deltas effects={shown.options[outcome.option].effects} place={outcome.grew ? PLACES[shown.place] : undefined} /><button type="button" className="aprende-btn" onClick={close}>Seguir en el barrio</button></div>}
       </section>}
 
       {!state.ended && <div className="barrio-mano"><h3 className="visually-hidden">Tu mano</h3><ul>{state.hand.map((skill, i) => { const on = picked.includes(i); return <li key={`${i}-${skill}-${state.day}`} style={{ "--i": i - (state.hand.length - 1) / 2 } as CSSProperties}><button type="button" className="barrio-carta" data-skill={skill} aria-pressed={on} draggable onDragStart={(event) => event.dataTransfer.setData("text/plain", String(i))} onClick={() => pick(i)}><Icon skill={skill} /><strong>{SKILLS[skill].name}</strong><span>{SKILLS[skill].use}</span></button></li>; })}</ul>
         <div className="barrio-acciones"><button type="button" className="barrio-cambiar" disabled={picked.length !== 1 || state.monedas < 1} onClick={change}>Cambiar carta · 1 moneda</button><button type="button" className="aprende-btn" onClick={sleep}>Terminar el día{urgent.length > 0 && <small>{urgent.length === 1 ? "1 vecino se queda sin ayuda" : `${urgent.length} vecinos se quedan sin ayuda`}</small>}</button></div></div>}
     </div>
     <div className="barrio-tonos" role="group" aria-labelledby="barrio-tonos-title"><p id="barrio-tonos-title">Ponle tu ambiente</p>{TONOS.map((name, i) => <button type="button" key={name} data-tono={i} aria-pressed={(state.tono ?? 0) === i} onClick={() => { onChange(setTono(state, i)); play("toca"); }}><i aria-hidden="true" />{name}</button>)}</div>
+    <BarrioPostal stage={stage} datos={`Día ${state.day} de ${DAYS} · ${state.grown.length} de 5 lugares · Confianza ${state.confianza}/${MAX_TRUST}`} />
     {state.ended && <GameResult key={state.plays} tone={won ? "gana" : "sigue"} mood={won ? "feliz" : "preocupada"} title={won ? "El barrio echó raíces" : state.confianza === 0 ? "El barrio dejó de confiar" : "La semana terminó y falta por hacer"}>
       <p>{won ? "Usaste la IA donde ayudaba y pusiste a una persona donde hacía falta." : `Lograste ${state.confianza} de confianza y ${state.grown.length} ${state.grown.length === 1 ? "lugar mejorado" : "lugares mejorados"}. La meta es ${GOAL_TRUST} y ${GOAL_PLACES}. Prueba cambiar las cartas que no te sirven y atender primero lo que vence hoy. Para la próxima, tus vecinos juntaron ${HELP} monedas extra.`}</p>
       <ol className="agente-registro">{state.log.map((entry, i) => { const event = eventOf(entry.id); return <li key={i} data-ok={entry.option === 0 || (entry.option === 1 && (event.options[1].effects.confianza ?? 0) >= 0)}><p><strong>Día {entry.day}. {event.who}:</strong> {event.says}</p><p>{entry.option < 0 ? "Se quedó sin ayuda." : event.options[entry.option].result}</p></li>; })}</ol>
