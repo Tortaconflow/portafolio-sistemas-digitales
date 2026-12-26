@@ -1,6 +1,9 @@
 import { useState, type RefObject } from "react";
 import { crearPostal } from "./barrio-postal.ts";
 
+/** Va dentro del texto: junto a una imagen, varias apps ignoran el campo url. */
+const ENLACE = "https://reilycastro.com/comunidad/#juego-barrio";
+
 export function BarrioPostal({ stage, datos }: { stage: RefObject<HTMLDivElement | null>; datos: string }) {
   const [card, setCard] = useState<{ url: string; file: File; datos: string } | null>(null);
   const [notice, setNotice] = useState("");
@@ -21,7 +24,7 @@ export function BarrioPostal({ stage, datos }: { stage: RefObject<HTMLDivElement
     setBusy(false);
   };
   const share = async () => {
-    try { await navigator.share({ files: [card!.file], text: "Así va mi barrio en Barrio Raíz. ¿Cómo quedaría el tuyo?" }); }
+    try { await navigator.share({ files: [card!.file], text: `Así va mi barrio en Barrio Raíz. ¿Cómo quedaría el tuyo? ${ENLACE}` }); }
     catch (error) { if ((error as Error).name !== "AbortError") setNotice("No se pudo compartir. Descarga la imagen."); }
   };
 

@@ -34,6 +34,27 @@ test("Barrio Raíz se juega completo, guarda la semana y se puede ganar", async 
   await expect(page.locator(".barrio-dia strong")).toHaveText("1");
 });
 
+test("Barrio Raíz: la postal no corta la isla y se comparte con enlace", async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.canShare = () => true;
+    navigator.share = async (data) => { (window as any).compartido = { text: data?.text, type: data?.files?.[0]?.type }; };
+  });
+  await ready(page, "barrio");
+  await page.getByRole("button", { name: "Hacer postal de mi barrio" }).click();
+  const card = page.locator(".barrio-postal img");
+  await expect(card).toBeVisible();
+  // Las orillas de la isla y la franja sobre la palmera deben ser solo mar.
+  const edges = await card.evaluate(async (img: HTMLImageElement) => {
+    await img.decode();
+    const canvas = document.createElement("canvas"); canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+    const ctx = canvas.getContext("2d")!; ctx.drawImage(img, 0, 0);
+    return [[0, 600, 12, 300], [canvas.width - 12, 600, 12, 300], [400, 312, 260, 10]].map(([x, y, w, h]) => new Set(new Uint32Array(ctx.getImageData(x, y, w, h).data.buffer)).size);
+  });
+  expect(edges).toEqual([1, 1, 1]);
+  await page.getByRole("button", { name: "Compartir", exact: true }).click();
+  expect(await page.evaluate(() => (window as any).compartido)).toEqual({ text: expect.stringContaining("https://reilycastro.com/comunidad/#juego-barrio"), type: "image/png" });
+});
+
 test("Barrio Raíz: el atajo no pide cartas y baja la confianza", async ({ page }) => {
   await ready(page, "barrio");
   await page.getByRole("button", { name: /Doña Meche/ }).focus();

@@ -1,5 +1,7 @@
 /** Postal del barrio: el dibujo tal como va, más sus números, en una imagen para compartir. */
 const W = 1080, H = 1350;
+/** La isla va de 30 a 822 y la palmera asoma por arriba: este encuadre deja aire en las tres orillas. */
+const MARCO = { y: -40, w: 852, h: 600 };
 
 const load = (src: string) => new Promise<HTMLImageElement>((resolve, reject) => {
   const image = new Image();
@@ -27,8 +29,9 @@ export async function crearPostal(scene: SVGSVGElement, fondo: string, lines: { 
     if (filter !== "none") image.setAttribute("filter", filter);
   }));
   copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-  copy.setAttribute("width", "1640");
-  copy.setAttribute("height", "1120");
+  copy.setAttribute("viewBox", `0 ${MARCO.y} ${MARCO.w} ${MARCO.h}`);
+  copy.setAttribute("width", String(MARCO.w * 2));
+  copy.setAttribute("height", String(MARCO.h * 2));
   const barrio = await load(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(copy))}`);
   const cidi = await load("/barrio/cidi-festeja.webp");
   await document.fonts.ready;
@@ -37,7 +40,7 @@ export async function crearPostal(scene: SVGSVGElement, fondo: string, lines: { 
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d")!;
   ctx.fillStyle = fondo; ctx.fillRect(0, 0, W, H);
-  ctx.drawImage(barrio, -60, 290, 1200, 1200 * 1120 / 1640);
+  ctx.drawImage(barrio, 0, 310, W, W * MARCO.h / MARCO.w);
   ctx.textAlign = "center";
   ctx.fillStyle = "#fffdf6"; ctx.beginPath(); ctx.roundRect(60, 60, W - 120, 250, 40); ctx.fill();
   ctx.fillStyle = "#22343f";
