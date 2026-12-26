@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { KnowledgePage, StaticHome } from "./src/KnowledgePage.tsx";
 import { EDUCATION_ARTICLES } from "./src/education.ts";
 import { content, isWebUrl, releaseIssues } from "./src/content.ts";
+import { NotFoundPage, PRIVACY_PAGE, PrivacyPage } from "./src/PrivacyPage.tsx";
 import { AdvisorPage } from "./src/advisor/AdvisorPage.tsx";
 import { ComunidadPage } from "./src/ComunidadPage.tsx";
 import {
@@ -22,6 +23,8 @@ const escapeHtml = (s: string) =>
         c
       ]!,
   );
+const socialTags = (title: string, description: string, url: string) =>
+  `<meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:url" content="${escapeHtml(url)}"><meta name="twitter:title" content="${escapeHtml(title)}"><meta name="twitter:description" content="${escapeHtml(description)}">`;
 export default defineConfig({
   plugins: [
     react(),
@@ -125,10 +128,10 @@ export default defineConfig({
       ${domain ? `<link rel="canonical" href="${escapeHtml(domain)}/" /><meta property="og:url" content="${escapeHtml(domain)}/" /><meta property="og:image" content="${escapeHtml(domain + content.seo.image)}" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />` : ""}
       <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>`;
         return html
-          .replace("<!-- SEO_CONTENT -->", tags)
+          .replace("<!-- SEO_CONTENT -->", () => tags) // Función: "$$" en el texto no se interpreta como patrón.
           .replace(
             '<div id="root"></div>',
-            `<div id="root">${renderToStaticMarkup(createElement(StaticHome))}</div>`,
+            () => `<div id="root">${renderToStaticMarkup(createElement(StaticHome))}</div>`,
           );
       },
       generateBundle(_options, bundle) {
@@ -284,7 +287,7 @@ export default defineConfig({
           this.emitFile({
             type: "asset",
             fileName: page.path.slice(1) + "index.html",
-            source: `<!doctype html><html lang="es-MX"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#244C3B"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><meta name="robots" content="${ready ? "index, follow" : "noindex, nofollow"}"><link rel="canonical" href="${escapeHtml(url)}"><link rel="icon" type="image/png" href="/brand/aero/icon.png"><meta property="og:type" content="${page.article ? "article" : "website"}"><meta property="og:locale" content="es_MX"><meta property="og:image" content="${escapeHtml(domain + content.seo.image)}"><meta name="twitter:card" content="summary_large_image">${cssFiles.map((css) => `<link rel="stylesheet" href="/${css.fileName}">`).join("")}<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-LEJB4DR0KC"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-LEJB4DR0KC');</script><script type="module" src="/${editorialScript.fileName}"></script></head><body class="knowledge-page">${renderToStaticMarkup(createElement(KnowledgePage, { article: page.article }))}</body></html>`,
+            source: `<!doctype html><html lang="es-MX"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#244C3B"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><meta name="robots" content="${ready ? "index, follow" : "noindex, nofollow"}"><link rel="canonical" href="${escapeHtml(url)}"><link rel="icon" type="image/png" href="/brand/aero/icon.png"><meta property="og:type" content="${page.article ? "article" : "website"}">${socialTags(title, description, url)}<meta property="og:locale" content="es_MX"><meta property="og:image" content="${escapeHtml(domain + content.seo.image)}"><meta name="twitter:card" content="summary_large_image">${cssFiles.map((css) => `<link rel="stylesheet" href="/${css.fileName}">`).join("")}<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-LEJB4DR0KC"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-LEJB4DR0KC');</script><script type="module" src="/${editorialScript.fileName}"></script></head><body class="knowledge-page">${renderToStaticMarkup(createElement(KnowledgePage, { article: page.article }))}</body></html>`,
           });
         }
         const advisorUrl = domain + content.advisor.path;
@@ -299,7 +302,7 @@ export default defineConfig({
         this.emitFile({
           type: "asset",
           fileName: content.advisor.path.slice(1) + "index.html",
-          source: `<!doctype html><html lang="es-MX"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#244C3B"><title>${escapeHtml(content.advisor.title)}</title><meta name="description" content="${escapeHtml(content.advisor.description)}"><meta name="robots" content="${ready ? "index, follow" : "noindex, nofollow"}"><link rel="canonical" href="${escapeHtml(advisorUrl)}"><link rel="icon" type="image/png" href="/brand/aero/icon.png"><meta property="og:type" content="website"><meta property="og:locale" content="es_MX"><meta property="og:image" content="${escapeHtml(domain + content.seo.image)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escapeHtml(content.advisor.title)}"><meta name="twitter:description" content="${escapeHtml(content.advisor.description)}"><meta name="twitter:image" content="${escapeHtml(domain + content.seo.image)}">${advisorCss.map((css) => `<link rel="stylesheet" href="/${css.fileName}">`).join("")}<script type="application/ld+json">${JSON.stringify(advisorSchema).replace(/</g, "\\u003c")}</script><script type="module" src="/${advisorScript.fileName}"></script></head><body class="knowledge-page advisor-page">${renderToStaticMarkup(createElement(AdvisorPage))}</body></html>`,
+          source: `<!doctype html><html lang="es-MX"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#244C3B"><title>${escapeHtml(content.advisor.title)}</title><meta name="description" content="${escapeHtml(content.advisor.description)}"><meta name="robots" content="${ready ? "index, follow" : "noindex, nofollow"}"><link rel="canonical" href="${escapeHtml(advisorUrl)}"><link rel="icon" type="image/png" href="/brand/aero/icon.png"><meta property="og:type" content="website"><meta property="og:title" content="${escapeHtml(content.advisor.title)}"><meta property="og:description" content="${escapeHtml(content.advisor.description)}"><meta property="og:url" content="${escapeHtml(advisorUrl)}"><meta property="og:locale" content="es_MX"><meta property="og:image" content="${escapeHtml(domain + content.seo.image)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escapeHtml(content.advisor.title)}"><meta name="twitter:description" content="${escapeHtml(content.advisor.description)}"><meta name="twitter:image" content="${escapeHtml(domain + content.seo.image)}">${advisorCss.map((css) => `<link rel="stylesheet" href="/${css.fileName}">`).join("")}<script type="application/ld+json">${JSON.stringify(advisorSchema).replace(/</g, "\\u003c")}</script><script type="module" src="/${advisorScript.fileName}"></script></head><body class="knowledge-page advisor-page">${renderToStaticMarkup(createElement(AdvisorPage))}</body></html>`,
         });
         const communityIssues = [
           ...communityRouteIssues(),
@@ -342,6 +345,26 @@ export default defineConfig({
           fileName: COMMUNITY_PAGE.path.slice(1) + "index.html",
           source: `<!doctype html><html lang="es-MX"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#133B2D"><title>${escapeHtml(COMMUNITY_PAGE.title)}</title><meta name="description" content="${escapeHtml(COMMUNITY_PAGE.description)}"><meta name="robots" content="${ready ? "index, follow" : "noindex, nofollow"}"><link rel="canonical" href="${escapeHtml(communityUrl)}"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="48x48" href="/brand/favicon/favicon-48.png"><link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon/favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="/brand/favicon/apple-touch-icon.png"><meta property="og:title" content="${escapeHtml(COMMUNITY_PAGE.title)}"><meta property="og:description" content="${escapeHtml(COMMUNITY_PAGE.description)}"><meta property="og:url" content="${escapeHtml(communityUrl)}"><meta property="og:type" content="website"><meta property="og:locale" content="es_MX"><meta property="og:image" content="${escapeHtml(domain + content.seo.image)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escapeHtml(COMMUNITY_PAGE.title)}"><meta name="twitter:description" content="${escapeHtml(COMMUNITY_PAGE.description)}"><meta name="twitter:image" content="${escapeHtml(domain + content.seo.image)}">${[...cssFiles, ...communityStyles].map((css) => `<link rel="stylesheet" href="/${css.fileName}">`).join("")}<script type="application/ld+json">${JSON.stringify(communitySchema).replace(/</g, "\\u003c")}</script></head><body class="knowledge-page community-page"><div id="comunidad-root">${renderToString(createElement(ComunidadPage))}</div><script type="module" src="/${communityScript.fileName}"></script></body></html>`,
         });
+        // Páginas sencillas sin JavaScript: aviso de privacidad y error 404 (ver ErrorDocument en .htaccess).
+        const plainPage = (head: string, body: string) =>
+          `<!doctype html><html lang="es-MX"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#244C3B"><link rel="icon" type="image/png" href="/brand/aero/icon.png">${head}${cssFiles.map((css) => `<link rel="stylesheet" href="/${css.fileName}">`).join("")}</head><body class="knowledge-page plain-page">${body}</body></html>`;
+        const privacyUrl = domain + PRIVACY_PAGE.path;
+        this.emitFile({
+          type: "asset",
+          fileName: PRIVACY_PAGE.path.slice(1) + "index.html",
+          source: plainPage(
+            `<title>${escapeHtml(PRIVACY_PAGE.title)}</title><meta name="description" content="${escapeHtml(PRIVACY_PAGE.description)}"><meta name="robots" content="${ready ? "index, follow" : "noindex, nofollow"}"><link rel="canonical" href="${escapeHtml(privacyUrl)}">${socialTags(PRIVACY_PAGE.title, PRIVACY_PAGE.description, privacyUrl)}`,
+            renderToStaticMarkup(createElement(PrivacyPage)),
+          ),
+        });
+        this.emitFile({
+          type: "asset",
+          fileName: "404.html",
+          source: plainPage(
+            '<title>Página no encontrada | CÍDIKS</title><meta name="robots" content="noindex">',
+            renderToStaticMarkup(createElement(NotFoundPage)),
+          ),
+        });
         this.emitFile({
           type: "asset",
           fileName: "robots.txt",
@@ -351,7 +374,7 @@ export default defineConfig({
           this.emitFile({
             type: "asset",
             fileName: "sitemap.xml",
-            source: `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/", ...pages.map((page) => page.path), content.advisor.path, COMMUNITY_PAGE.path].map((path) => `<url><loc>${escapeHtml(domain + path)}</loc><lastmod>${path === content.advisor.path ? "2026-10-10" : path === COMMUNITY_PAGE.path ? COMMUNITY_PAGE.lastmod : lastmod}</lastmod></url>`).join("")}</urlset>`,
+            source: `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/", ...pages.map((page) => page.path), content.advisor.path, COMMUNITY_PAGE.path, PRIVACY_PAGE.path].map((path) => `<url><loc>${escapeHtml(domain + path)}</loc><lastmod>${path === content.advisor.path ? "2026-10-10" : path === COMMUNITY_PAGE.path ? COMMUNITY_PAGE.lastmod : path === PRIVACY_PAGE.path ? PRIVACY_PAGE.updated : lastmod}</lastmod></url>`).join("")}</urlset>`,
           });
       },
     },

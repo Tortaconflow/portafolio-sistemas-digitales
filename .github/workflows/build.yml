@@ -1,7 +1,7 @@
 name: Verificar y empaquetar
 on:
   push:
-    branches: [main]
+    branches: [main, "mejora/**"]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -29,3 +29,17 @@ jobs:
           path: dist/
           include-hidden-files: true
           retention-days: 14
+  # Hostinger compila la rama "produccion": solo avanza cuando todo lo anterior pasó.
+  publicar:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: publicar
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git push origin "HEAD:refs/heads/produccion"

@@ -3,8 +3,9 @@ import { ServiceTray } from "./ServiceTray";
 import { PricingSection } from "./PricingSection";
 import { buildWhatsAppUrl } from "./contact-utils";
 import { transition } from "./transitions";
-import { Dive } from "./Dive";
-import { PortfolioBrand } from "./PortfolioBrand";
+import { Dive } from "./Dive.tsx";
+import { PortfolioBrand } from "./PortfolioBrand.tsx";
+import { initAdaptiveQuality } from "./quality.ts";
 import { track } from "./analytics";
 import { OriginSection } from "./HomeJourney";
 import { CaseEvidence } from "./CaseEvidence";
@@ -14,6 +15,7 @@ import { FloatingAssistant } from "./components/FloatingAssistant";
 import { useSectionEvent } from "./section-events";
 import {
   lazy,
+  memo,
   Suspense,
   useCallback,
   useEffect,
@@ -401,9 +403,49 @@ function CaseDialog({
     </dialog>
   );
 }
+const METHOD_EVENT_PAYLOAD = { location: "method" } as const;
+
+const QuickContactBar = memo(function QuickContactBar({ href, suppressed }: { href: string; suppressed: boolean }) {
+  const [visible, setVisible] = useState(() => typeof window !== "undefined" && window.scrollY > 300);
+  useEffect(() => {
+    const onScroll = () => {
+      const next = window.scrollY > 300;
+      setVisible((prev) => (prev === next ? prev : next));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  if (!visible || suppressed || !isWebUrl(c.links.whatsapp)) return null;
+  return (
+    <aside className="quick-contact">
+      <span className="quick-contact-note">{c.ui.quickNote}</span>
+      <a
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={c.ui.quickContact}
+        onClick={() =>
+          track("contact_click", {
+            channel: "whatsapp",
+            origin: "direct",
+          })
+        }
+      >
+        <span className="quick-contact-text">{c.ui.quickContact}</span>
+        <span className="quick-contact-text-mobile" aria-hidden="true">
+          WhatsApp
+        </span>
+        <Arrow />
+      </a>
+    </aside>
+  );
+});
+
 export function App() {
   const lastTrackedRoute = useRef<string | null>(null);
-  const methodRef = useSectionEvent("methodology_view", { location: "method" });
+  const headerRef = useRef<HTMLElement>(null);
+  const methodRef = useSectionEvent("methodology_view", METHOD_EVENT_PAYLOAD);
   const [view, setView] = useState<View>(() =>
     viewForHash(window.location.hash),
   );
@@ -431,8 +473,6 @@ export function App() {
   const [serviceHash, setServiceHash] = useState(() => window.location.hash);
   const [wanted, setWanted] = useState<string[]>([]);
   const toggleWanted = useCallback((slug: string) => setWanted((now) => now.includes(slug) ? now.filter((item) => item !== slug) : [...now, slug]), []);
-  const [quickContact, setQuickContact] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [showScenarios, setShowScenarios] = useState(
     window.location.hash === "#oportunidad",
   );
@@ -521,6 +561,9 @@ export function App() {
       const hash = link.getAttribute("href") || "#inicio";
       if (hash === "#main") return;
       event.preventDefault();
+      if ((hash === "#inicio" || hash === "#") && window.scrollY > window.innerHeight * 0.8) {
+        document.dispatchEvent(new Event("cidiks:surface-reset"));
+      }
       const before = window.location.hash;
       const changesView = viewForHash(before) !== viewForHash(hash) ||
         ["#paraiso-laguna", "#altitud", "#precios", "#proceso", "#contacto"].some((id) => id === hash || id === before);
@@ -543,14 +586,14 @@ export function App() {
     };
   }, []);
   useEffect(() => {
-    const updateScroll = () => {
-      setScrolled(window.scrollY > 24);
-      setQuickContact(window.scrollY > 300);
+    const updateHeaderScroll = () => {
+      headerRef.current?.classList.toggle("is-scrolled", window.scrollY > 24);
     };
-    updateScroll();
-    window.addEventListener("scroll", updateScroll, { passive: true });
-    return () => window.removeEventListener("scroll", updateScroll);
-  }, [view]);
+    updateHeaderScroll();
+    window.addEventListener("scroll", updateHeaderScroll, { passive: true });
+    return () => window.removeEventListener("scroll", updateHeaderScroll);
+  }, []);
+  useEffect(() => initAdaptiveQuality(), []);
   useEffect(() => {
     const titles: Record<string, string> = {
       "#casos": "Proyectos y evidencia",
@@ -601,7 +644,8 @@ export function App() {
         {c.ui.skip}
       </a>
       <header
-        className={`site-header surface-glass surface-glass--subtle ${scrolled ? "is-scrolled" : ""}`}
+        ref={headerRef}
+        className="site-header surface-glass surface-glass--subtle"
       >
         <div className="container nav-row">
           <a
@@ -679,7 +723,15 @@ export function App() {
       <main id="main" data-portfolio={portfolio ? view : undefined}>
         {view === "inicio" && <RaizHome wanted={wanted} onToggle={toggleWanted} />}
         {view === "ingenieria" && <div id="ingenieria">
-          <Suspense fallback={<p role="status">Cargando casos de ingeniería…</p>}><EngineeringLab /></Suspense>
+          <Suspense fallback={
+            <div
+              className="container lazy-placeholder placeholder-case surface-glass surface-glass--strong"
+              role="status"
+            >
+              <div className="lazy-placeholder-indicator" aria-hidden="true" />
+              <span>Cargando laboratorio 3D de ingeniería aplicada…</span>
+            </div>
+          }><EngineeringLab /></Suspense>
         </div>}
         {view === "diagnostico" && (
           <>
@@ -885,10 +937,10 @@ export function App() {
             </Suspense>
           </>
         )}
+        {view === "proyectos" && !caseOpen && !altitudOpen && (
         <section
           id="casos"
           className="section cases-section"
-          hidden={view !== "proyectos" || caseOpen || altitudOpen}
         >
           <div className="container">
             <Heading
@@ -1018,10 +1070,12 @@ export function App() {
             <p className="small muted case-footnote">{c.cases.footnote}</p>
           </div>
         </section>
+        )}
+        {view === "servicios" && servicePanel === "servicios" && (
+        <>
         <section
           className="section container method-section"
           aria-label={c.method.title}
-          hidden={view !== "servicios" || servicePanel !== "servicios"}
         >
           <Heading
             label={c.method.label}
@@ -1044,7 +1098,6 @@ export function App() {
         <section
           id="capacidades"
           className="section container"
-          hidden={view !== "servicios" || servicePanel !== "servicios"}
         >
           <Heading label={c.services.label} title={c.services.title} />
           <div className="service-grid">
@@ -1097,11 +1150,13 @@ export function App() {
             ))}
           </div>
         </section>
+        </>
+        )}
+        {view === "servicios" && servicePanel === "proceso" && (
         <section
           ref={methodRef}
           id="proceso"
           className="section process-section"
-          hidden={view !== "servicios" || servicePanel !== "proceso"}
         >
           <div className="container">
             <div className="process-header">
@@ -1122,13 +1177,16 @@ export function App() {
             </div>
           </div>
         </section>
+        )}
+        {view === "servicios" && servicePanel === "precios" && (
         <PricingSection
-          hidden={view !== "servicios" || servicePanel !== "precios"}
+          hidden={false}
           planIndex={planIndex}
           onPlan={setPlanIndex}
           needs={c.services.items.filter((item) => wanted.includes(item.slug)).map((item) => item.title)}
           onInterest={setInterest}
         />
+        )}
         {view === "servicios" && servicePanel === "proceso" && (
           <Suspense fallback={<p role="status">Cargando prácticas…</p>}>
             <EngineeringPhilosophy />
@@ -1158,10 +1216,10 @@ export function App() {
             </nav>
           </div>
         )}
+        {view === "perfil" && profilePanel === "perfil" && (
         <section
           id="sobre-mi"
           className="section about-section"
-          hidden={view !== "perfil" || profilePanel !== "perfil"}
         >
           <div className="container about-grid">
             <div className="about-art surface-glass surface-glass--medium">
@@ -1187,12 +1245,13 @@ export function App() {
             </div>
           </div>
         </section>
+        )}
         {view === "perfil" && profilePanel === "perfil" && (
           <OriginSection detailed />
         )}
+        {view === "perfil" && profilePanel === "perfil" && (
         <section
           className="section container faq-section"
-          hidden={view !== "perfil" || profilePanel !== "perfil"}
         >
           <Heading label={c.faq.label} title={c.faq.title} />
           <div>
@@ -1207,6 +1266,7 @@ export function App() {
             ))}
           </div>
         </section>
+        )}
         {view === "perfil" && profilePanel === "contacto" && (
           <Contact interest={interest} />
         )}
@@ -1282,6 +1342,7 @@ export function App() {
             Contacto
             <Arrow />
           </a>
+          <a href="/privacidad/">Privacidad</a>
         </div>
         <div className="footer-bottom">
           <span>
@@ -1300,29 +1361,14 @@ export function App() {
           onForm={(titles) => setInterest(titles)}
         />
       )}
-      {quickContact && !(view === "servicios" && servicePanel === "precios") && !((view === "servicios" || view === "inicio") && wanted.length > 0) && !project && !menu && isWebUrl(c.links.whatsapp) && (
-        <aside className="quick-contact">
-          <span className="quick-contact-note">{c.ui.quickNote}</span>
-          <a
-            href={quickHref}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={c.ui.quickContact}
-            onClick={() =>
-              track("contact_click", {
-                channel: "whatsapp",
-                origin: "direct",
-              })
-            }
-          >
-            <span className="quick-contact-text">{c.ui.quickContact}</span>
-            <span className="quick-contact-text-mobile" aria-hidden="true">
-              WhatsApp
-            </span>
-            <Arrow />
-          </a>
-        </aside>
-      )}
+      <QuickContactBar
+        href={quickHref}
+        suppressed={
+          Boolean(project || menu) ||
+          (view === "servicios" && servicePanel === "precios") ||
+          ((view === "servicios" || view === "inicio") && wanted.length > 0)
+        }
+      />
       <CaseDialog project={project} onClose={() => setProject(null)} />
       {!project && !menu && (
         <FloatingAssistant

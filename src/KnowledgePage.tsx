@@ -1,4 +1,5 @@
-import { PortfolioBrand } from "./PortfolioBrand";
+import { Dive } from "./Dive.tsx";
+import { PortfolioBrand } from "./PortfolioBrand.tsx";
 import { content as c } from "./content.ts";
 import { COMMUNITY_ROUTES } from "./comunidad.ts";
 import { EDUCATION_ARTICLES, type EducationArticle } from "./education.ts";
@@ -8,6 +9,7 @@ export function StaticHome() {
   return (
     <>
       <SiteHeader portfolio />
+      <Dive home />
       <main id="main" data-portfolio="inicio">
         <RaizHome />
       </main>
@@ -85,6 +87,7 @@ export function SiteFooter() {
       <a href="/#inicio">Cídiks · Reily Castro</a>
       <p>Comprender la raíz. Construir con sentido. · Oaxaca, México</p>
       <a href="/#contacto">Cuéntame qué quieres resolver ↗</a>
+      <a href="/privacidad/">Aviso de privacidad</a>
     </footer>
   );
 }

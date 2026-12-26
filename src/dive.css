@@ -2,7 +2,7 @@
 #root:has(> .dive) { isolation:isolate; position:relative; }
 .dive {
   position:absolute; inset:0; z-index:-1; pointer-events:none; overflow:clip;
-  background:#e4fcff;
+  background:#e4fcff; clip-path:inset(var(--dive-clip,440px) 0 0 0);
 }
 .dive-scene {
   position:sticky; top:0; height:100vh; height:100lvh; overflow:hidden; background:#00699b;
@@ -10,13 +10,14 @@
 }
 .dive-shallows,.dive-garden {
   position:absolute; inset:0;
-  background:url("/brand/aero/superficie.webp") 50% 0/cover no-repeat;
-
+  background:#0a7fb0 50% 0/cover no-repeat;
 }
+/* The surface texture loads after the hero paints so it never competes for LCP. */
+.dive.bg-ready .dive-shallows { background-image:url("/brand/aero/superficie.webp"); }
 .dive-garden { background-image:none; opacity:0;transition:opacity .38s; }
 .dive-ready .dive-garden { background-image:url("/brand/aero/jardin.webp"); }
 @supports (background-image:image-set(url("x.avif") type("image/avif"))) {
-  .dive-shallows { background-image:image-set(url("/brand/agua/superficie.avif") type("image/avif"),url("/brand/aero/superficie.webp") type("image/webp")); }
+  .dive.bg-ready .dive-shallows { background-image:image-set(url("/brand/agua/superficie.avif") type("image/avif"),url("/brand/aero/superficie.webp") type("image/webp")); }
   .dive-ready .dive-garden { background-image:image-set(url("/brand/agua/jardin.avif") type("image/avif"),url("/brand/aero/jardin.webp") type("image/webp")); }
 }
 .lake-picture { display:contents; }
@@ -107,17 +108,19 @@ main[data-portfolio]:not([data-portfolio="inicio"]) {
 }
 main[data-portfolio]:not([data-portfolio="inicio"]) > .view-title { border-radius:var(--arc); padding:var(--pad); }
 @media(max-width:760px) {
+  .dive { --dive-clip:460px; }
   .dive-shallows { background-position:13% center; }
   .dive-garden { background-position:93% center; }
-  main[data-portfolio] .raiz-hero { padding-bottom:65px; background:linear-gradient(#f4fafd 77%,#dbffff 91%,#36dcff); }
+  main[data-portfolio] .raiz-hero { padding-bottom:36px; background:linear-gradient(#f4fafd 77%,#dbffff 91%,#36dcff); }
   main[data-portfolio] .raiz-hero::before { background:linear-gradient(0deg,#f4fafd 1%,#f4fafdde 12%,transparent 32%); }
-  .waterline { height:74px; margin-top:-50px; }
+  .waterline { height:68px; margin-top:-46px; }
+  main[data-portfolio] .waterline + button.shoal.passage { height:clamp(70px,9svh,92px); }
   main[data-portfolio] .raiz > section:is(.raiz-pricing,.raiz-featured,.raiz-community,.raiz-process,.raiz-origin,.raiz-close,.raiz-section:not(.raiz-projects)),body:has(.dive) footer.container {
     width:calc(100% - 32px); margin-inline:auto;
   }
-  main[data-portfolio] .raiz .raiz-pricing { padding-inline:12px; }
-  main[data-portfolio] .raiz-pricing h2 { font-size:clamp(1.42rem,6.5vw,2rem); }
-  main[data-portfolio] .raiz-plan { padding-inline:5px; }
+  main[data-portfolio] .raiz .raiz-pricing { padding-inline:12px; padding-block:14px 22px; }
+  main[data-portfolio] .raiz-pricing h2 { font-size:clamp(1.38rem,6.2vw,2rem); margin-bottom:10px; }
+  main[data-portfolio] .raiz-plan { padding:10px 5px; }
   main[data-portfolio] .raiz .raiz-needs { grid-template-columns:1fr; }
   main[data-portfolio] .raiz-needs li { padding:14px; }
   main[data-portfolio] .raiz-needs li::before { width:45px; float:left; margin-right:14px; }
@@ -129,7 +132,7 @@ main[data-portfolio]:not([data-portfolio="inicio"]) > .view-title { border-radiu
 }
 /* The rim fades into the water rather than ending on a rectangular edge. */
 main[data-portfolio] .raiz-hero { mask-image:linear-gradient(#000 calc(100% - 35px),transparent); }
-body:has(.dive) .site-header { backdrop-filter:none; background:linear-gradient(#fffffffa,#e8fbfff2); }
+body:has(.dive) .site-header { -webkit-backdrop-filter:none; backdrop-filter:none; background:linear-gradient(#fffffffa,#e8fbfff2); }
 main[data-portfolio] .raiz .raiz-roll-heading .raiz-label { color:#dbfaff; }
 main[data-portfolio] .raiz .raiz-needs li a { overflow-wrap:anywhere; }
 @media(max-width:760px) {
@@ -151,8 +154,7 @@ main[data-portfolio] .raiz .raiz-needs li a { overflow-wrap:anywhere; }
 .shore + .shore { left:auto; right:0; transform:scaleX(-1); }
 .reeds { position:absolute; width:100%; height:57%; bottom:-2%; left:-12%; transform-origin:bottom; }
 .shore + .shore .reeds { height:41%; animation-delay:-2s; }
-.plankton,.sparks { position:absolute; inset:0; pointer-events:none;
-}
+.plankton,.sparks { position:absolute; inset:0; pointer-events:none; background-image:var(--reef-glow); }
 .shore .scout { width:62%; position:absolute; top:34%; left:6%; }
 .shore + .shore .scout { top:58%; animation-delay:-4s; }
 .raiz button.shoal { position:relative; overflow:hidden; }
@@ -228,14 +230,19 @@ body:has(.lake-toggle[data-paused=true]) :is(.dive,.shoal) * { animation-play-st
 @media(prefers-reduced-motion:reduce) { .cidi-guide {display:none} }
 
 .fish-tile { display:block;aspect-ratio:224/150; background-size:contain; background-repeat:no-repeat; }
+.fish-0 { background-image:var(--fish-0); }
+.fish-1 { background-image:var(--fish-1); }
+.fish-2 { background-image:var(--fish-2); }
+.fish-3 { background-image:var(--fish-3); }
 
 
 
-.fast-water .glass-root::after { animation-play-state:paused; }
-.fast-water .sparks { animation-play-state:paused; }
+.fast-water .glass-root::after,
+.fast-water :is(.sparks,.reeds,.plankton,.scout,.dive-air i),
+.dive.at-surface :is(.reeds,.plankton,.scout,.dive-air i) { animation-play-state:paused; }
 .raiz .shoal:not(.near) :is(.fish-tile,.sparks) { animation:none; }
 .raiz .shoal.near { isolation:isolate; }
-body:has(.dive) .quick-contact { backdrop-filter:none; }
+body:has(.dive) .quick-contact { -webkit-backdrop-filter:none; backdrop-filter:none; }
 
 
 
@@ -248,7 +255,7 @@ main[data-portfolio] .raiz > section:not(.raiz-hero,.raiz-projects) { isolation:
 /* No crossfade over the lake on a return from the garden. */
 .dive.surface-reset .dive-garden { transition-duration:0s; }
 .lake-window { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:-2; contain:strict; }
-@media(max-width:760px){.lake-window{ height:clamp(230px,65vw,380px); }}
+@media(max-width:760px){.lake-window{ height:clamp(202px,56vw,340px); }}
 .lake-stage,.lake-stage > * { position:absolute; }
 .lake-body { transform-origin:50% 93%; animation:float-cidi 3.1s ease-in-out infinite alternate; }
 .lake-body canvas { display:block; width:100%;height:100%; }
@@ -256,7 +263,7 @@ main[data-portfolio] .raiz > section:not(.raiz-hero,.raiz-projects) { isolation:
 .lake-stage.hello .lake-body { animation:jump-cidi .86s ease-in-out, float-cidi 3.1s .86s ease-in-out infinite alternate; }
 .lake-stage.hello .lake-eyes { animation:blink-cidi 4.5s .8s step-end infinite; }
 .lake-orb { animation:float-orb 2.6s ease-in-out infinite alternate; }
-.lake-ripple { mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent);animation:lake-wave 2s ease-in-out infinite alternate; }
+.lake-ripple { animation:lake-wave 2s ease-in-out infinite alternate; }
 .lake-ring { border:1px solid white;border-radius:50%;animation:lake-rings 2.7s linear infinite; }
 .lake-pearl { border-radius:50%;border:1px solid #fffc;background:radial-gradient(circle at 29% 22%,white 5%,transparent 19%),radial-gradient(transparent 47%,#dcffff77 68%,#fff);animation:lake-rise linear infinite; }
 @keyframes lake-rise { 0%{opacity:0} 14%,76%{opacity:.9} 100%{opacity:0;transform:translate(11px,-42vh)} }
@@ -266,5 +273,10 @@ main[data-portfolio] .raiz > section:not(.raiz-hero,.raiz-projects) { isolation:
 @keyframes float-cidi { from{transform:rotate(-2deg)} to{transform:translateY(-4%) rotate(1.8deg)} }
 @keyframes blink-cidi { 0%,99%{opacity:0} 96%{opacity:1} }
 @keyframes jump-cidi { 50%{transform:translateY(-10%) rotate(-6deg)} }
+.lake-stage.out-of-view { visibility:hidden; }
 .lake-stage:is(.out-of-view,[data-paused=true]) * { animation-play-state:paused!important; }
+html[data-aero-quality="medium"] .lake-pearl:nth-child(even),
+html[data-aero-quality="medium"] .dive-air i:nth-child(even) { display:none; }
+html[data-aero-quality="light"] :is(.lake-pearl,.dive-air i:nth-child(n+4),.cidi-guide i:nth-child(n+3)) { display:none; }
+html[data-aero-quality="light"] :is(.glass-root::after,.plankton,.sparks) { animation:none!important; }
 @media(prefers-reduced-motion:reduce){ .lake-window { display:none } }

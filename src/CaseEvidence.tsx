@@ -39,7 +39,7 @@ const records: Record<string, CaseRecord> = {
     solution:
       "Landing con buscador por presupuesto, calculadora a 42 meses y contacto por WhatsApp. La información jurídica debe confirmarse con el responsable del desarrollo.",
     evidence:
-      "Imagen y enlace a la versión publicada. No se dispone aquí de registros de recepción, ventas o certificación jurídica.",
+      "Fotografía del terreno. El sitio no se enlaza aquí mientras se define su dominio definitivo. No se dispone aquí de registros de recepción, ventas o certificación jurídica.",
     learning:
       "La hipótesis es que el cálculo previo mejora el contexto de la consulta. Debe validarse con conversaciones y mantenimiento del inventario.",
   },

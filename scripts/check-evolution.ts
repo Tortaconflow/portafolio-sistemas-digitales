@@ -193,6 +193,15 @@ for (const path of ["/", content.advisor.path, ...pages]) {
   assert.equal((nav.match(/<a /g) || []).length, 5, `Encabezado con 5 enlaces: ${path}`);
   assert.ok(nav.includes(`href="${COMMUNITY_PAGE.path}"`), `Comunidad en el encabezado: ${path}`);
 }
+for (const path of ["/", content.advisor.path, "/privacidad/", ...pages]) {
+  const page = readFileSync(`dist${path}index.html`, "utf8");
+  for (const property of ["og:title", "og:description", "og:url"])
+    assert.equal(page.split(`property="${property}"`).length - 1, 1, `${property} único: ${path}`);
+}
+assert.ok(html.includes('"priceRange":"$$"'), "El rango de precios conserva los dos signos");
+assert.ok(readFileSync("dist/privacidad/index.html", "utf8").includes(content.links.email), "Privacidad indica un contacto");
+assert.ok(readFileSync("dist/404.html", "utf8").includes('content="noindex"'), "El error 404 no se indexa");
+assert.ok(readFileSync("public/.htaccess", "utf8").includes("ErrorDocument 404 /404.html"));
 const testWindow = {
   cidiksAnalyticsBuffer: [] as Array<{
     event: string;

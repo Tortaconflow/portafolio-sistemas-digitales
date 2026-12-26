@@ -24,14 +24,13 @@ export function AssistantMark({ open }: { open: boolean }) {
       const pose = (dx:number,dy:number,size:number) =>
         `translate(${dx}px,${dy}px) scale(${size})`;
       flight = node.animate([
-        { transform: pose(x,y+16,.35), opacity: 0, offset: 0 },
-        { transform: pose(x,y,narrow?1.55:1.85), opacity: 1, offset: .16 },
-        { transform: pose(x,y-8,narrow?1.45:1.75), offset: .48, easing: "ease-in" },
-        { transform: pose(x*.36,y*.82,1.26), offset: .72, easing: "ease-out" },
-        { transform: pose(0,0,.92), offset: .93 },
+        { transform: pose(x,y+12,.6), opacity: .85, offset: 0 },
+        { transform: pose(x,y,narrow?1.35:1.55), opacity: 1, offset: .22 },
+        { transform: pose(x*.35,y*.75,1.18), offset: .68, easing: "ease-out" },
+        { transform: pose(0,0,.95), offset: .92 },
         { transform: pose(0,0,1), offset: 1 },
-      ], { duration: 2450, id: "cidiks-hacia-ia" });
-    }, 550);
+      ], { duration: 1100, id: "cidiks-hacia-ia" });
+    }, 280);
     reduced.addEventListener("change",stop);
     window.addEventListener("scroll",stop,{passive:true});
     window.addEventListener("resize",stop);
@@ -48,7 +47,7 @@ export function AssistantMark({ open }: { open: boolean }) {
 
   return <>
     <span ref={mark} className="assistant-pearl" aria-hidden="true">
-      <img src={content.brand.assistantMark} width="36" height="36" alt="" />
+      <img src={content.brand.symbol} width="36" height="36" alt="" />
     </span>
     <span className="assistant-label" aria-hidden="true">{open ? "✕" : "IA"}</span>
   </>;
