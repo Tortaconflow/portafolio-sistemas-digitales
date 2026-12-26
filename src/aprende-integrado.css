@@ -183,3 +183,12 @@
 @media (prefers-reduced-motion: reduce) {
   .aprende-app *, .aprende-app *::before, .aprende-app *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Al entrar a un juego, el juego va primero. Los títulos siguen disponibles para lectores de pantalla. */
+.aprende-app[data-jugando="true"] :is(.aprende-compact-intro, #laboratorios > .aprende-section-heading) { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.aprende-app[data-jugando="true"] .taller-pulse { display:none; }
+.aprende-app[data-jugando="true"] .aprende-back-link { margin:8px 0; }
+@media (max-width:600px) {
+  .aprende-app .taller-pulse { flex-direction:row; gap:2px 12px; padding:6px 0 8px; font-size:.78rem; }
+  .aprende-app .aprende-compact-intro { padding-block:14px; }
+}

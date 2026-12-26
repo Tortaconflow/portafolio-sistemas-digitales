@@ -416,7 +416,7 @@ export function CalleVivaSimulator({
       </div>
 
       {/* Tablero Principal del Local */}
-      <article
+      <div
         className="calle-board"
         role="tabpanel"
         id={`panel-${mission.id}`}
@@ -617,7 +617,7 @@ export function CalleVivaSimulator({
             </div>
           </footer>
         </div>
-      </article>
+      </div>
     </div>
   );
 }
