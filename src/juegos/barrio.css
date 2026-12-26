@@ -39,6 +39,7 @@
 .barrio-salida .barrio-hacer { width:100%; min-height:46px; border:0; border-radius:13px; background:#22343f; color:#fff; font-weight:750 !important; }
 .barrio-salida .barrio-hacer:disabled { background:#ece5d3; color:#4b5c66; opacity:1; font-weight:650 !important; }
 .barrio-resultado > p { margin:16px 0; font-size:1.15rem; line-height:1.5; }
+.barrio-resultado > .barrio-porque { padding:12px 14px; border-radius:14px; background:#fff3cf; font-size:1rem; }
 .barrio-cambios { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px; padding:0; list-style:none; }
 .barrio-cambios li { padding:6px 14px; border-radius:99px; background:#ffd9cc; color:#6d2608; font-weight:750; }
 .barrio-cambios li[data-up="true"] { background:#cdf2dc; color:#123f30; }

@@ -203,3 +203,7 @@ test("La ruta cuenta lo mismo que hay en cada juego", () => {
   assert.deepEqual([TOTALS.destellos, TOTALS.peticion, TOTALS.lupas, TOTALS.canales, TOTALS.agente], [D.DESTELLOS.length, P.PEDIDOS.length, CASES.length, LEVELS.length, A.MISSIONS.length]);
   assert.ok(routeStops(undefined).every((stop) => stop.done === 0));
 });
+
+test("Barrio Raíz: cada dilema explica la señal que había que ver", () => {
+  for (const event of B.EVENTS) assert.ok(event.porque.length > 20, event.id);
+});

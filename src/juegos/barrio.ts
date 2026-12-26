@@ -3,7 +3,9 @@ export type Skill = "contexto" | "ejemplo" | "limite" | "verificar" | "automatiz
 export type Place = "panaderia" | "taller" | "escuela" | "salon" | "parque";
 export interface Effects { confianza?: number; monedas?: number; saber?: number }
 export interface Option { label: string; needs: Skill[]; effects: Effects; result: string; grows?: boolean }
-export interface BarrioEvent { id: string; place: Place; who: string; says: string; options: [Option, Option] }
+export interface BarrioEvent { id: string; place: Place; who: string; says: string; options: [Option, Option];
+  /** La señal que había que ver; se muestra después de decidir. */
+  porque: string }
 
 export const SKILLS: Record<Skill, { name: string; use: string }> = {
   contexto: { name: "Contexto", use: "Di para quién es y qué pasa." },
@@ -22,42 +24,42 @@ export const HAND = 5;
 export const WISE = 4;
 
 export const EVENTS: readonly BarrioEvent[] = [
-  { id: "menu", place: "panaderia", who: "Doña Meche", says: "Quiero que la IA escriba mi menú. ¿Qué le digo?", options: [
+  { id: "menu", place: "panaderia", who: "Doña Meche", says: "Quiero que la IA escriba mi menú. ¿Qué le digo?", porque: "La IA no conoce tu negocio. Lo que no le das, lo inventa.", options: [
     { label: "Darle tus panes, precios y un menú que te guste", needs: ["contexto", "ejemplo"], effects: { confianza: 1, saber: 1 }, grows: true, result: "El menú habla de su pan de verdad. Ya hay fila en la puerta." },
-    { label: "Pedirle «un menú bonito»", needs: [], effects: { confianza: -1 }, result: "Quedó bonito, con tres panes que no existen." }] },
-  { id: "tarea", place: "escuela", who: "Nico", says: "La IA me dio una fecha para mi tarea. ¿La copio?", options: [
+    { label: "Pedirle un menú detallado, con descripciones que antojen", needs: [], effects: { confianza: -1 }, result: "Las descripciones antojaban… tres panes que no existen." }] },
+  { id: "tarea", place: "escuela", who: "Nico", says: "La IA me dio una fecha para mi tarea. ¿La copio?", porque: "Sonar segura no es tener razón. Se comprueba fuera del mismo chat.", options: [
     { label: "Buscar la fecha en otra fuente", needs: ["verificar"], effects: { confianza: 1, saber: 1 }, result: "La fecha estaba mal por diez años. Nico la corrigió a tiempo." },
-    { label: "Copiarla tal cual", needs: [], effects: { confianza: -1 }, result: "Todo el equipo repitió el mismo error." }] },
-  { id: "horario", place: "taller", who: "Beto", says: "Me preguntan el horario cuarenta veces al día.", options: [
+    { label: "Preguntarle a la IA si está segura", needs: [], effects: { confianza: -1 }, result: "Dijo que sí, muy segura. Estaba mal por diez años y todo el equipo la copió." }] },
+  { id: "horario", place: "taller", who: "Beto", says: "Me preguntan el horario cuarenta veces al día.", porque: "Lo que se repite igual se puede automatizar, con salida a una persona.", options: [
     { label: "Respuesta automática y salida a una persona", needs: ["automatizar", "limite"], effects: { confianza: 1, monedas: 2 }, grows: true, result: "El horario se contesta solo. Lo raro sigue llegando a Beto." },
     { label: "Seguir contestando a mano", needs: ["persona"], effects: { monedas: -1 }, result: "Todos tuvieron respuesta, pero no arregló ninguna bici." }] },
-  { id: "pleito", place: "salon", who: "Lupita", says: "Dos vecinos se pelearon. ¿Y si la IA dice quién tiene razón?", options: [
+  { id: "pleito", place: "salon", who: "Lupita", says: "Dos vecinos se pelearon. ¿Y si la IA dice quién tiene razón?", porque: "La IA solo oye lo que le cuentan. Un pleito necesita que alguien escuche.", options: [
     { label: "Sentarse a escuchar a los dos", needs: ["persona", "contexto"], effects: { confianza: 2 }, grows: true, result: "El problema era otro. Terminaron pintando juntos la barda." },
-    { label: "Dejar que decida la IA", needs: ["automatizar"], effects: { confianza: -2 }, result: "Nadie aceptó la respuesta y ahora hay dos pleitos." }] },
-  { id: "planta", place: "parque", who: "Don Chuy", says: "Un chat dice que esta planta se puede comer.", options: [
+    { label: "Contarle las dos versiones a la IA y pedir un veredicto", needs: ["automatizar"], effects: { confianza: -2 }, result: "Nadie aceptó la respuesta y ahora hay dos pleitos." }] },
+  { id: "planta", place: "parque", who: "Don Chuy", says: "Un chat dice que esta planta se puede comer.", porque: "Si equivocarte daña la salud, una foto y un chat no bastan.", options: [
     { label: "No probarla y preguntar a quien la conoce", needs: ["verificar", "persona"], effects: { confianza: 2 }, grows: true, result: "Era otra planta muy parecida. Ahora cada una tiene su letrero." },
-    { label: "Confiar en el chat", needs: [], effects: { confianza: -3 }, result: "Don Chuy acabó en el doctor. Por suerte está bien." }] },
-  { id: "fotos", place: "panaderia", who: "Doña Meche", says: "Una app de carteles me pide acceso a todas mis fotos.", options: [
+    { label: "Mandar una foto al chat para confirmar", needs: [], effects: { confianza: -3 }, result: "El chat confirmó muy seguro. Don Chuy acabó en el doctor; por suerte está bien." }] },
+  { id: "fotos", place: "panaderia", who: "Doña Meche", says: "Una app de carteles me pide acceso a todas mis fotos.", porque: "Un permiso se cobra al darlo. Borrar la app no regresa lo copiado.", options: [
     { label: "Compartirle solo las que necesita", needs: ["limite"], effects: { confianza: 1, saber: 1 }, result: "Con tres fotos bastaba. Las de su familia siguen siendo suyas." },
-    { label: "Aceptar todo para acabar rápido", needs: [], effects: { monedas: 1, confianza: -2 }, result: "El cartel salió rápido. También una foto de su nieta." }] },
-  { id: "ejercicios", place: "escuela", who: "Maestra Inés", says: "Necesito ejercicios distintos para cada grupo.", options: [
+    { label: "Dar el acceso y borrar la app al terminar", needs: [], effects: { monedas: 1, confianza: -2 }, result: "El cartel salió bien, pero las fotos ya se habían copiado. También las de su nieta." }] },
+  { id: "ejercicios", place: "escuela", who: "Maestra Inés", says: "Necesito ejercicios distintos para cada grupo.", porque: "Más cantidad no es más calidad. Lo que no revisas puede venir mal.", options: [
     { label: "Explicar cada grupo, dar un modelo y revisar", needs: ["contexto", "ejemplo", "verificar"], effects: { confianza: 1, saber: 2 }, grows: true, result: "Cada grupo tuvo un reto a su medida. Hasta pidieron más." },
-    { label: "Generar cien sin revisarlos", needs: ["automatizar"], effects: { confianza: -1 }, result: "Doce no tenían solución. Fue una tarde larga." }] },
-  { id: "quejas", place: "taller", who: "Beto", says: "¿Y si la IA contesta también las quejas?", options: [
+    { label: "Generar una tanda grande para que sobren", needs: ["automatizar"], effects: { confianza: -1 }, result: "Doce no tenían solución. Fue una tarde larga." }] },
+  { id: "quejas", place: "taller", who: "Beto", says: "¿Y si la IA contesta también las quejas?", porque: "Contestar amable no resuelve. Una queja pide a alguien que pueda arreglarla.", options: [
     { label: "Que las separe, y que Beto conteste", needs: ["limite", "persona"], effects: { confianza: 1, monedas: 1 }, grows: true, result: "Beto llegó a tiempo a lo importante. Un cliente molesto regresó." },
-    { label: "Que las conteste todas", needs: ["automatizar"], effects: { monedas: 1, confianza: -2 }, result: "A alguien sin frenos le deseó «un excelente día»." }] },
-  { id: "asamblea", place: "salon", who: "Lupita", says: "Hay que avisar de la asamblea a todo el barrio.", options: [
+    { label: "Que las conteste todas con tono amable", needs: ["automatizar"], effects: { monedas: 1, confianza: -2 }, result: "A alguien sin frenos le deseó «un excelente día»." }] },
+  { id: "asamblea", place: "salon", who: "Lupita", says: "Hay que avisar de la asamblea a todo el barrio.", porque: "Para avisar, importa que llegue claro; automatizar o ir en persona pueden servir.", options: [
     { label: "Un aviso claro, enviado a la lista", needs: ["contexto", "automatizar"], effects: { confianza: 1 }, grows: true, result: "Llegó hasta quien nunca se entera. No alcanzaron las sillas." },
     { label: "Avisar de puerta en puerta", needs: ["persona"], effects: { confianza: 1, monedas: -1 }, result: "Tardó toda la tarde, pero platicó con cada familia." }] },
-  { id: "cartel", place: "parque", who: "Abril", says: "Quiero un cartel para que cuiden los árboles.", options: [
+  { id: "cartel", place: "parque", who: "Abril", says: "Quiero un cartel para que cuiden los árboles.", porque: "Un ejemplo y un límite dicen más que pedir que llame la atención.", options: [
     { label: "Enseñarle uno que te guste y pedir cuatro líneas", needs: ["ejemplo", "limite"], effects: { confianza: 1, saber: 1 }, grows: true, result: "Se lee desde la banqueta. Ya nadie amarra su moto al árbol." },
-    { label: "Pedir algo que se haga viral", needs: [], effects: { confianza: -1 }, result: "Tenía tantos efectos que nadie encontró el mensaje." }] },
-  { id: "ensayo", place: "escuela", who: "Nico", says: "La IA me hizo todo el ensayo. Quedó buenísimo.", options: [
+    { label: "Pedir datos, frases y colores que llamen la atención", needs: [], effects: { confianza: -1 }, result: "Tenía tantos efectos que nadie encontró el mensaje." }] },
+  { id: "ensayo", place: "escuela", who: "Nico", says: "La IA me hizo todo el ensayo. Quedó buenísimo.", porque: "Si no puedes explicarlo, todavía no es tuyo.", options: [
     { label: "Contar su propia idea y usar la IA para revisar", needs: ["persona", "ejemplo"], effects: { confianza: 1, saber: 2 }, grows: true, result: "Suena a Nico, y ahora puede explicarlo sin leerlo." },
-    { label: "Entregarlo así", needs: [], effects: { confianza: -1, saber: -1 }, result: "Le hicieron una pregunta y no supo qué decía." }] },
-  { id: "pago", place: "panaderia", who: "Doña Meche", says: "Llegó un correo del proveedor: «Pague hoy a esta cuenta nueva».", options: [
+    { label: "Leerlo, cambiar unas palabras y entregarlo", needs: [], effects: { confianza: -1, saber: -1 }, result: "Le hicieron una pregunta y no supo qué decía." }] },
+  { id: "pago", place: "panaderia", who: "Doña Meche", says: "Llegó un correo del proveedor: «Pague hoy a esta cuenta nueva».", porque: "Urgencia y cuenta nueva son señales de estafa. Confirma por un canal que ya tenías.", options: [
     { label: "Llamar al número de siempre antes de pagar", needs: ["verificar", "limite"], effects: { confianza: 1, monedas: 1 }, grows: true, result: "El proveedor nunca escribió. Era una estafa." },
-    { label: "Pagar antes de que se enoje", needs: [], effects: { monedas: -3, confianza: -1 }, result: "El dinero se fue y la harina nunca llegó." }] },
+    { label: "Responder el correo para confirmar la cuenta", needs: [], effects: { monedas: -3, confianza: -1 }, result: "Le confirmaron que sí: eran los estafadores. El dinero se fue y la harina nunca llegó." }] },
 ];
 const eventOf = (id: string) => EVENTS.find((event) => event.id === id)!;
 

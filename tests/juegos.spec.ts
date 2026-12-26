@@ -18,7 +18,7 @@ test("Barrio Raíz se juega completo, guarda la semana y se puede ganar", async 
   for (let day = 1; day <= 7; day++) {
     for (let skip = 0; skip < await page.locator(".barrio-globo").count();) {
       await page.locator(".barrio-globo").nth(skip).click();
-      const careful = page.locator(".barrio-salida").first();
+      const careful = page.locator('.barrio-salida[data-opcion="0"]');
       for (const chip of await careful.locator(".barrio-ranura:enabled").all()) await chip.click();
       if (await careful.locator(".barrio-hacer").isEnabled()) {
         await careful.locator(".barrio-hacer").click();
@@ -76,7 +76,7 @@ test("Barrio Raíz: al tocar un vecino su pregunta no queda bajo el menú", asyn
   await page.locator(".barrio-globo").first().click();
   await expect.poll(async () => await floor() - await bottom(".barrio-salida")).toBeGreaterThan(0);
   expect(await page.locator(".barrio-suceso").evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
-  await page.locator(".barrio-hacer").nth(1).click();
+  await page.locator('.barrio-salida[data-opcion="1"] .barrio-hacer').click();
   await expect.poll(async () => await floor() - await bottom(".barrio-resultado .aprende-btn")).toBeGreaterThan(0);
 });
 
@@ -95,7 +95,7 @@ test("Barrio Raíz: el atajo no pide cartas y baja la confianza", async ({ page 
   await ready(page, "barrio");
   await page.getByRole("button", { name: /Doña Meche/ }).focus();
   await page.keyboard.press("Enter");
-  await page.locator(".barrio-hacer").nth(1).click();
+  await page.locator('.barrio-salida[data-opcion="1"] .barrio-hacer').click();
   await expect(page.locator('.barrio-cambios [data-up="false"]')).toContainText("Confianza");
   await expect(page.locator(".barrio-hud dd").first()).toHaveText("3/10");
 });
