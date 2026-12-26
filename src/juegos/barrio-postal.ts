@@ -21,12 +21,9 @@ const dataUrl = async (url: string) => {
 
 export async function crearPostal(scene: SVGSVGElement, fondo: string, lines: { titulo: string; datos: string; pie: string }) {
   const copy = scene.cloneNode(true) as SVGSVGElement;
-  const originals = [...scene.querySelectorAll("image")];
-  // Una imagen SVG no puede pedir archivos: las piezas viajan dentro, con el tinte del ambiente.
-  await Promise.all([...copy.querySelectorAll("image")].map(async (image, i) => {
+  // Una imagen SVG no puede pedir archivos: las piezas viajan dentro.
+  await Promise.all([...copy.querySelectorAll("image")].map(async (image) => {
     image.setAttribute("href", await dataUrl(image.getAttribute("href")!));
-    const filter = getComputedStyle(originals[i]).filter;
-    if (filter !== "none") image.setAttribute("filter", filter);
   }));
   copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   copy.setAttribute("viewBox", `0 ${MARCO.y} ${MARCO.w} ${MARCO.h}`);
@@ -46,7 +43,7 @@ export async function crearPostal(scene: SVGSVGElement, fondo: string, lines: { 
   ctx.fillStyle = "#22343f";
   ctx.font = '800 92px "Space Grotesk", sans-serif'; ctx.fillText(lines.titulo, W / 2, 180, W - 200);
   ctx.font = '600 40px "Manrope Variable", sans-serif'; ctx.fillText(lines.datos, W / 2, 258, W - 180);
-  ctx.drawImage(cidi, 40, H - 380, 280, 280);
+  ctx.drawImage(cidi, 40, H - 404, 280, 280);
   ctx.fillStyle = "#22343f"; ctx.fillRect(0, H - 110, W, 110);
   ctx.fillStyle = "#fff"; ctx.font = '700 38px "Manrope Variable", sans-serif'; ctx.fillText(lines.pie, W / 2, H - 42, W - 80);
   return canvas;

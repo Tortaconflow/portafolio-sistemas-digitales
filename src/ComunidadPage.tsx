@@ -189,7 +189,7 @@ export function ComunidadPage() {
         {ready && location.lab && <a href="#laboratorios" className="aprende-back-link">Elegir otro laboratorio</a>}
         {GAME_IDS.map((game) => {
           const Game = GAMES[game];
-          return <div id={`juego-${game}`} key={game} hidden={location.lab !== game}>{ready && location.lab === game && <Suspense fallback={<p role="status">Preparando el juego…</p>}><Game value={state.activities[`juego-${game}`]} onChange={(next) => setActivity(`juego-${game}`, next)} onSave={(title, text) => saveEvidence(`juego-${game}`, title, text)} /></Suspense>}</div>;
+          return <div id={`juego-${game}`} key={game} hidden={location.lab !== game}>{ready && location.lab === game && <Suspense fallback={<p role="status" className="juego-cargando">Preparando el juego…</p>}><Game value={state.activities[`juego-${game}`]} onChange={(next) => setActivity(`juego-${game}`, next)} onSave={(title, text) => saveEvidence(`juego-${game}`, title, text)} /></Suspense>}</div>;
         })}
         <div id="lab-empezar-cero" hidden={ready && location.lab !== "cero"}>
           <AprendeZeroJourney state={normalizeZeroJourney(state.activities["empezar-cero-v2"])} onChange={(next) => setActivity("empezar-cero-v2", next)} onSave={(title, text) => saveEvidence("empezar-cero", title, text)} />

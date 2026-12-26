@@ -33,7 +33,12 @@ export default function BarrioGame({ value, onChange, onSave }: { value: unknown
   const urgent = expiring(state).map((event) => event.id);
   const won = barrioWon(state);
   const anchor = shown && !state.ended ? ANCHOR[shown.place] : null;
-  useEffect(() => { if (shown) panel.current?.focus({ preventScroll: window.innerWidth > 820 }); }, [shown?.id, outcome]);
+  useEffect(() => {
+    if (!shown) return;
+    panel.current?.focus({ preventScroll: true });
+    // En celular el menú fijo tapaba la pregunta. Al abrir, sube lo justo; al decidir, deja ver también cómo cambia el lugar.
+    panel.current?.closest("section")?.scrollIntoView({ block: outcome && window.innerWidth <= 820 ? "end" : "nearest" });
+  }, [shown?.id, outcome]);
 
   const pick = (i: number) => { setPicked(picked.includes(i) ? picked.filter((n) => n !== i) : [...picked, i]); play("toca"); };
   const covers = (needs: Skill[]) => { const left = [...cards]; return needs.every((skill) => { const at = left.indexOf(skill); if (at < 0) return false; left.splice(at, 1); return true; }); };

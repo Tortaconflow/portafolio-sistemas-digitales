@@ -1,4 +1,4 @@
-import { createContext, useContext, type CSSProperties } from "react";
+import { createContext, useContext, useId, type CSSProperties } from "react";
 import { PIEZAS } from "./barrio-piezas.ts";
 import type { Place } from "./barrio.ts";
 
@@ -76,10 +76,23 @@ export function Portrait({ id }: { id: PersonId }) {
 /** Suelo por ambiente. */
 const SUELOS = ["#f3e3c0", "#fbe0b8", "#ecdfb6", "#b9bddb"];
 
+/**
+ * Las piezas 3D se hornean de día; cada ambiente las tiñe con una matriz de color.
+ * Safari ignora los filtros CSS dentro de un dibujo SVG, así que el tinte es del propio dibujo y también viaja en la postal.
+ */
+const TINTES = [
+  "",
+  /* sepia(.28) saturate(1.15) */ ".917 .141 .046 0 0 .075 .943 .039 0 0 .05 .066 .855 0 0 0 0 0 1 0",
+  /* hue-rotate(12deg) saturate(1.05) */ ".975 -.175 .201 0 0 .025 1.038 -.064 0 0 -.178 .137 1.041 0 0 0 0 0 1 0",
+  /* brightness(.72) saturate(.8) hue-rotate(14deg) */ ".564 .016 .141 0 0 .054 .694 -.028 0 0 -.075 .215 .581 0 0 0 0 0 1 0",
+];
+const Tinte = createContext<string | undefined>(undefined);
+
 /** Edificio renderizado en Blender con la misma proyección; apagado hasta que el barrio lo mejora. */
 function Pieza({ place, on }: { place: Place; on: boolean }) {
+  const filter = useContext(Tinte);
   const estado = on ? "si" : "no";
-  return <g className={on ? "barrio-crece" : undefined}><image key={estado} className="barrio-pieza" href={`/barrio/${place}-${estado}.webp`} {...PIEZAS[place]} /></g>;
+  return <g className={on ? "barrio-crece" : undefined}><image key={estado} className="barrio-pieza" href={`/barrio/${place}-${estado}.webp`} filter={filter} {...PIEZAS[place]} /></g>;
 }
 
 /** Centro visual de cada lugar, en porcentaje del dibujo: ahí se anclan los globos. */
@@ -88,7 +101,9 @@ export const ANCHOR: Record<Place, { left: number; top: number }> = Object.fromE
 export function BarrioScene({ grown, still = false, tono = 0 }: { grown: Place[]; still?: boolean; tono?: number }) {
   const on = (place: Place) => grown.includes(place);
   const tiles = [1.5, 3, 4.5, 6, 7.5, 9, 10.5, 12, 13.5];
-  return <Still.Provider value={still}><svg className="barrio-escena" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} aria-hidden="true" stroke={INK} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
+  const id = useId();
+  return <Still.Provider value={still}><Tinte.Provider value={TINTES[tono] ? `url(#${id})` : undefined}><svg className="barrio-escena" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} aria-hidden="true" stroke={INK} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
+    {TINTES[tono] && <filter id={id} colorInterpolationFilters="sRGB"><feColorMatrix values={TINTES[tono]} /></filter>}
     <g className="barrio-olas" fill="none" stroke="#dffaff" strokeWidth="4"><path d="M36 150q14-9 28 0t28 0M700 66q14-9 28 0t28 0M70 470q14-9 28 0t28 0M640 500q14-9 28 0t28 0M20 330q14-9 28 0M752 420q14-9 28 0" /></g>
     <g className="barrio-lancha" transform="translate(96 418)"><path d="M-36 0h76c-4 17-12 23-22 23h-32C-26 23-33 15-36 0Z" fill="#fff6e2" /><path d="M-34 6h70" stroke="#e4577a" strokeWidth="5" /><path d="M-4 0v-42" /><path d="M0-40c20 6 28 20 30 34H0Z" fill="#ffc94d" /></g>
     <polygon points={pts([0, 12, -22], [14.4, 12, -22], [14.4, 12, 0], [0, 12, 0])} fill="#d49a63" /><polygon points={pts([14.4, 0, -22], [14.4, 12, -22], [14.4, 12, 0], [14.4, 0, 0])} fill="#b67c4c" />
@@ -103,5 +118,5 @@ export function BarrioScene({ grown, still = false, tono = 0 }: { grown: Place[]
     <Pieza place="salon" on={on("salon")} /><Pieza place="parque" on={on("parque")} />
     <Person id="Lupita" x={5.6} y={10.2} delay={-0.8} /><Person id="Don Chuy" x={12.4} y={10.5} delay={-1.6} /><Person id="Abril" x={9.7} y={10.6} delay={-0.3} scale={0.62} />
     <Bush x={0.6} y={11.3} flower="#e4577a" /><Bush x={6.3} y={11.4} /><Palm x={13.9} y={11.4} />
-  </svg></Still.Provider>;
+  </svg></Tinte.Provider></Still.Provider>;
 }

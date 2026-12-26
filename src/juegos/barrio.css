@@ -4,10 +4,6 @@
 .barrio-ventana { padding-top:64px; box-sizing:border-box; overflow:hidden; }
 .barrio-mundo { position:relative; width:min(100%,960px); margin:0 auto; }
 .barrio-escena { display:block; width:100%; height:auto; overflow:visible; }
-/* Las piezas 3D se hornean de día; cada ambiente las tiñe. */
-.barrio[data-tono="1"] .barrio-pieza { filter:sepia(.28) saturate(1.15); }
-.barrio[data-tono="2"] .barrio-pieza { filter:hue-rotate(12deg) saturate(1.05); }
-.barrio[data-tono="3"] .barrio-pieza { filter:brightness(.72) saturate(.8) hue-rotate(14deg); }
 .barrio-hud { position:absolute; z-index:3; top:16px; left:16px; display:flex; gap:4px; margin:0; padding:8px 12px; border-radius:20px; background:#fffdf6; box-shadow:0 4px 0 #22343f26; }
 .barrio-hud div { min-width:62px; padding:2px 6px; text-align:center; }
 .barrio-hud dt { font-size:.78rem; font-weight:650; color:#4b5c66; }
@@ -24,7 +20,7 @@
 .aprende-app .barrio button:focus-visible { outline:4px solid #22343f !important; outline-offset:3px; }
 .aprende-app .barrio .barrio-noticia { position:relative; z-index:3; width:max-content; max-width:min(560px,calc(100% - 32px)); box-sizing:border-box; margin:-26px auto 76px; padding:12px 22px; border-radius:18px; background:#fffdf6; box-shadow:0 4px 0 #22343f26; font-weight:650; text-align:center; }
 
-.barrio-suceso { position:absolute; z-index:4; top:86px; right:18px; width:min(400px,44%); padding:20px; border:3px solid #22343f; border-radius:26px; background:#fffdf6; box-shadow:0 8px 0 #22343f33; }
+.barrio-suceso { scroll-margin-block:8px; position:absolute; z-index:4; top:86px; right:18px; width:min(400px,44%); padding:20px; border:3px solid #22343f; border-radius:26px; background:#fffdf6; box-shadow:0 8px 0 #22343f33; }
 .barrio-suceso header { display:flex; align-items:center; gap:14px; padding-right:40px; }
 .barrio-suceso h3 { margin:0; font-size:1.35rem; outline-offset:4px; }
 .barrio-suceso header p { margin:2px 0 0; color:#4b5c66; font-weight:650; }

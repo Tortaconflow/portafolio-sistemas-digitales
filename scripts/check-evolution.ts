@@ -98,7 +98,7 @@ assert.equal(communityScripts.length, 2, "Comunidad solo incluye JSON-LD y su m�
 assert.equal(communityScripts[0], '<script type="application/ld+json">');
 assert.match(
   communityScripts[1],
-  /^<script type="module" src="\/assets\/comunidad-[A-Za-z0-9_-]+\.js">$/,
+  /^<script type="module" async src="\/assets\/comunidad-[A-Za-z0-9_-]+\.js">$/,
   "Comunidad solo carga JavaScript propio desde /assets/ (sin scripts en línea ni de terceros)",
 );
 assert.ok(!/<style[\s>]|\sstyle=/.test(community), "Comunidad sin estilos en línea (CSP)");

@@ -37,6 +37,15 @@
 .aprende-app .juegos-card:focus-visible { outline-offset:4px; }
 .juegos-otros { margin:34px 0 16px; font-size:1.35rem; }
 
+/* Llegar por enlace directo a un juego: aquí no hay encabezado fijo que esquivar, y mientras carga se guarda su alto para que la página alcance a bajar hasta él. */
+html:has(.aprende-app [id^="juego-"]:target) { scroll-padding-top:0; }
+.juego-cargando { min-height:100vh; }
+/* Antes de que la página despierte solo se ve el aviso, no la portada de Explorar. Depende del async de vite.config.ts: sin él, :target llega tarde. */
+@media (scripting:enabled) {
+  .aprende-app[data-ready="false"]:has([id^="juego-"]:target) :is(.aprende-main > :not(#laboratorios, .aprende-space-bar, .aprende-notices), .taller-pulse, #laboratorios > :not(:target)) { display:none; }
+  .aprende-app[data-ready="false"] #laboratorios > [id^="juego-"]:target { display:block !important; min-height:100vh; }
+  .aprende-app[data-ready="false"] #laboratorios > [id^="juego-"]:target::before { content:"Preparando el juego…"; }
+}
 .juego { max-width:980px; margin:0 auto 36px; padding:30px; border:1px solid #c0d6e1; border-radius:28px; background:linear-gradient(#fff,#f2fbfe); box-shadow:0 14px 40px #0a4a6b14; }
 .juego :is(h2,h3,h4) { letter-spacing:-.025em; line-height:1.2; }
 .juego-head { display:flex; justify-content:space-between; align-items:flex-start; gap:20px; }

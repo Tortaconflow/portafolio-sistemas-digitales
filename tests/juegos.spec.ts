@@ -55,6 +55,42 @@ test("Barrio Raíz: la postal no corta la isla y se comparte con enlace", async 
   expect(await page.evaluate(() => (window as any).compartido)).toEqual({ text: expect.stringContaining("https://reilycastro.com/comunidad/#juego-barrio"), type: "image/png" });
 });
 
+test("el enlace directo a un juego no enseña otra página y lo deja arriba", async ({ page }) => {
+  // El programa de la página tarda: así se revisa qué ve la persona mientras tanto.
+  let wake = () => {};
+  const waiting = new Promise<void>((resolve) => { wake = resolve; });
+  await page.route(/assets\/comunidad-[^/]+\.js$/, async (route) => { await waiting; await route.continue(); });
+  await page.goto("/comunidad/#juego-barrio", { waitUntil: "commit" });
+  await expect(page.locator(".aprende-space-nav")).toBeVisible();
+  await expect(page.locator(".aprende-hero")).toBeHidden();
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector("#juego-barrio")!, "::before").content)).toContain("Preparando el juego");
+  wake();
+  await expect(page.locator("#juego-barrio .juego")).toBeVisible();
+  await expect.poll(() => page.locator("#juego-barrio .juego").evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBeLessThan(60);
+});
+
+test("Barrio Raíz: al tocar un vecino su pregunta no queda bajo el menú", async ({ page }) => {
+  await ready(page, "barrio");
+  const floor = () => page.evaluate(() => { const nav = document.querySelector(".aprende-space-nav")!; return getComputedStyle(nav).position === "fixed" ? nav.getBoundingClientRect().top : innerHeight; });
+  const bottom = (selector: string) => page.locator(selector).first().evaluate((el) => el.getBoundingClientRect().bottom);
+  await page.locator(".barrio-globo").first().click();
+  await expect.poll(async () => await floor() - await bottom(".barrio-salida")).toBeGreaterThan(0);
+  expect(await page.locator(".barrio-suceso").evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
+  await page.locator(".barrio-hacer").nth(1).click();
+  await expect.poll(async () => await floor() - await bottom(".barrio-resultado .aprende-btn")).toBeGreaterThan(0);
+});
+
+test("Barrio Raíz: cada ambiente tiñe los edificios con un filtro del dibujo", async ({ page }) => {
+  await ready(page, "barrio");
+  // Safari ignora los filtros CSS dentro de un SVG; el tinte tiene que ser un <filter> al que apunte cada pieza.
+  const tint = () => page.locator(".barrio .barrio-pieza").evaluateAll((pieces) => new Set(pieces.map((piece) => { const id = piece.getAttribute("filter")?.match(/^url\(#(.+)\)$/)?.[1]; return id ? document.getElementById(id)?.querySelector("feColorMatrix")?.getAttribute("values") ?? "roto" : "sin tinte"; })).size === 1 && pieces[0].getAttribute("filter"));
+  expect(await tint()).toBe(null);
+  for (const name of ["Atardecer", "Selva", "Noche"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect.poll(tint).toMatch(/^url\(#/);
+  }
+});
+
 test("Barrio Raíz: el atajo no pide cartas y baja la confianza", async ({ page }) => {
   await ready(page, "barrio");
   await page.getByRole("button", { name: /Doña Meche/ }).focus();

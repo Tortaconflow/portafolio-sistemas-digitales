@@ -70,6 +70,7 @@ export function RouteEditorialArt({ routeId }: { routeId: CommunityRouteId }) {
           width={720}
           height={483}
           decoding="async"
+          loading="lazy"
           className="taller-route-img"
         />
       </picture>
