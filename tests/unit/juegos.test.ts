@@ -207,3 +207,23 @@ test("La ruta cuenta lo mismo que hay en cada juego", () => {
 test("Barrio Raíz: cada dilema explica la señal que había que ver", () => {
   for (const event of B.EVENTS) assert.ok(event.porque.length > 20, event.id);
 });
+
+test("Barrio Raíz: lo pendiente vuelve disfrazado, con la misma señal y las mismas cartas", () => {
+  const lost = shortcuts(4), next = B.restartBarrio(lost);
+  assert.ok(next.repaso!.length > 0);
+  for (const event of B.EVENTS) {
+    const otro = B.enSemana({ ...next, repaso: [event.id] }, event.id);
+    assert.notEqual(otro.says, event.says, event.id);
+    assert.equal(otro.porque, event.porque);
+    assert.deepEqual(otro.options.map((o) => [o.needs, o.effects]), event.options.map((o) => [o.needs, o.effects]));
+  }
+  assert.deepEqual(B.normalizeBarrio(JSON.parse(JSON.stringify(next))), next);
+  assert.ok(B.EVENTS.every((event) => event.options.every((option) => option.needs.length > 0)), "ninguna salida se delata por no pedir cartas");
+});
+test("Barrio Raíz: el caso de antes y después se contesta una vez y no se borra", () => {
+  const s = B.answerCaso(B.createBarrio(), "antes", 1);
+  assert.equal(B.answerCaso(s, "antes", 0), s);
+  assert.notEqual(B.casoDe(0, "antes"), B.casoDe(0, "despues"));
+  assert.deepEqual(B.restartBarrio({ ...s, ended: true }).reto, { antes: 1 });
+  assert.equal(B.normalizeBarrio({ ...s, reto: { antes: 7 } }).reto, undefined);
+});

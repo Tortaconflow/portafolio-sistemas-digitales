@@ -145,3 +145,9 @@
 .barrio-postal img { max-width:100%; height:auto; border-radius:18px; box-shadow:0 10px 28px #0a4a6b33; }
 .barrio-postal figcaption { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
 .barrio-postal p:empty { display:none; }
+.barrio-caso { margin-bottom:20px; padding:18px; border:3px solid #22343f; border-radius:22px; background:#fffdf6; color:#22343f; }
+.barrio-caso h3 { margin:0 0 8px; font-size:1.15rem; }
+.aprende-app .barrio-caso p { margin:0 0 12px; font-weight:600; }
+.barrio-caso div { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:8px; }
+.barrio-caso button { min-height:48px; padding:10px 16px; border:2px solid #22343f; border-radius:13px; background:#fff; color:#22343f; font-weight:700 !important; }
+.barrio-caso ul { display:grid; gap:8px; margin:0; padding:0; list-style:none; }

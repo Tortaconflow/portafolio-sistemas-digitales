@@ -1,4 +1,6 @@
 /** Barrio Raíz: siete días, sucesos del barrio y una mano de cartas de criterio. Todo es ficticio. */
+import { DISFRACES } from "./barrio-repaso.ts";
+
 export type Skill = "contexto" | "ejemplo" | "limite" | "verificar" | "automatizar" | "persona";
 export type Place = "panaderia" | "taller" | "escuela" | "salon" | "parque";
 export interface Effects { confianza?: number; monedas?: number; saber?: number }
@@ -26,10 +28,10 @@ export const WISE = 4;
 export const EVENTS: readonly BarrioEvent[] = [
   { id: "menu", place: "panaderia", who: "Doña Meche", says: "Quiero que la IA escriba mi menú. ¿Qué le digo?", porque: "La IA no conoce tu negocio. Lo que no le das, lo inventa.", options: [
     { label: "Darle tus panes, precios y un menú que te guste", needs: ["contexto", "ejemplo"], effects: { confianza: 1, saber: 1 }, grows: true, result: "El menú habla de su pan de verdad. Ya hay fila en la puerta." },
-    { label: "Pedirle un menú detallado, con descripciones que antojen", needs: [], effects: { confianza: -1 }, result: "Las descripciones antojaban… tres panes que no existen." }] },
+    { label: "Pedirle un menú detallado, con descripciones que antojen", needs: ["ejemplo"], effects: { confianza: -1 }, result: "Las descripciones antojaban… tres panes que no existen." }] },
   { id: "tarea", place: "escuela", who: "Nico", says: "La IA me dio una fecha para mi tarea. ¿La copio?", porque: "Sonar segura no es tener razón. Se comprueba fuera del mismo chat.", options: [
     { label: "Buscar la fecha en otra fuente", needs: ["verificar"], effects: { confianza: 1, saber: 1 }, result: "La fecha estaba mal por diez años. Nico la corrigió a tiempo." },
-    { label: "Preguntarle a la IA si está segura", needs: [], effects: { confianza: -1 }, result: "Dijo que sí, muy segura. Estaba mal por diez años y todo el equipo la copió." }] },
+    { label: "Preguntarle a la IA si está segura", needs: ["contexto"], effects: { confianza: -1 }, result: "Dijo que sí, muy segura. Estaba mal por diez años y todo el equipo la copió." }] },
   { id: "horario", place: "taller", who: "Beto", says: "Me preguntan el horario cuarenta veces al día.", porque: "Lo que se repite igual se puede automatizar, con salida a una persona.", options: [
     { label: "Respuesta automática y salida a una persona", needs: ["automatizar", "limite"], effects: { confianza: 1, monedas: 2 }, grows: true, result: "El horario se contesta solo. Lo raro sigue llegando a Beto." },
     { label: "Seguir contestando a mano", needs: ["persona"], effects: { monedas: -1 }, result: "Todos tuvieron respuesta, pero no arregló ninguna bici." }] },
@@ -38,10 +40,10 @@ export const EVENTS: readonly BarrioEvent[] = [
     { label: "Contarle las dos versiones a la IA y pedir un veredicto", needs: ["automatizar"], effects: { confianza: -2 }, result: "Nadie aceptó la respuesta y ahora hay dos pleitos." }] },
   { id: "planta", place: "parque", who: "Don Chuy", says: "Un chat dice que esta planta se puede comer.", porque: "Si equivocarte daña la salud, una foto y un chat no bastan.", options: [
     { label: "No probarla y preguntar a quien la conoce", needs: ["verificar", "persona"], effects: { confianza: 2 }, grows: true, result: "Era otra planta muy parecida. Ahora cada una tiene su letrero." },
-    { label: "Mandar una foto al chat para confirmar", needs: [], effects: { confianza: -3 }, result: "El chat confirmó muy seguro. Don Chuy acabó en el doctor; por suerte está bien." }] },
+    { label: "Mandar una foto al chat para confirmar", needs: ["contexto"], effects: { confianza: -3 }, result: "El chat confirmó muy seguro. Don Chuy acabó en el doctor; por suerte está bien." }] },
   { id: "fotos", place: "panaderia", who: "Doña Meche", says: "Una app de carteles me pide acceso a todas mis fotos.", porque: "Un permiso se cobra al darlo. Borrar la app no regresa lo copiado.", options: [
     { label: "Compartirle solo las que necesita", needs: ["limite"], effects: { confianza: 1, saber: 1 }, result: "Con tres fotos bastaba. Las de su familia siguen siendo suyas." },
-    { label: "Dar el acceso y borrar la app al terminar", needs: [], effects: { monedas: 1, confianza: -2 }, result: "El cartel salió bien, pero las fotos ya se habían copiado. También las de su nieta." }] },
+    { label: "Dar el acceso y borrar la app al terminar", needs: ["automatizar"], effects: { monedas: 1, confianza: -2 }, result: "El cartel salió bien, pero las fotos ya se habían copiado. También las de su nieta." }] },
   { id: "ejercicios", place: "escuela", who: "Maestra Inés", says: "Necesito ejercicios distintos para cada grupo.", porque: "Más cantidad no es más calidad. Lo que no revisas puede venir mal.", options: [
     { label: "Explicar cada grupo, dar un modelo y revisar", needs: ["contexto", "ejemplo", "verificar"], effects: { confianza: 1, saber: 2 }, grows: true, result: "Cada grupo tuvo un reto a su medida. Hasta pidieron más." },
     { label: "Generar una tanda grande para que sobren", needs: ["automatizar"], effects: { confianza: -1 }, result: "Doce no tenían solución. Fue una tarde larga." }] },
@@ -53,13 +55,13 @@ export const EVENTS: readonly BarrioEvent[] = [
     { label: "Avisar de puerta en puerta", needs: ["persona"], effects: { confianza: 1, monedas: -1 }, result: "Tardó toda la tarde, pero platicó con cada familia." }] },
   { id: "cartel", place: "parque", who: "Abril", says: "Quiero un cartel para que cuiden los árboles.", porque: "Un ejemplo y un límite dicen más que pedir que llame la atención.", options: [
     { label: "Enseñarle uno que te guste y pedir cuatro líneas", needs: ["ejemplo", "limite"], effects: { confianza: 1, saber: 1 }, grows: true, result: "Se lee desde la banqueta. Ya nadie amarra su moto al árbol." },
-    { label: "Pedir datos, frases y colores que llamen la atención", needs: [], effects: { confianza: -1 }, result: "Tenía tantos efectos que nadie encontró el mensaje." }] },
+    { label: "Pedir datos, frases y colores que llamen la atención", needs: ["contexto"], effects: { confianza: -1 }, result: "Tenía tantos efectos que nadie encontró el mensaje." }] },
   { id: "ensayo", place: "escuela", who: "Nico", says: "La IA me hizo todo el ensayo. Quedó buenísimo.", porque: "Si no puedes explicarlo, todavía no es tuyo.", options: [
     { label: "Contar su propia idea y usar la IA para revisar", needs: ["persona", "ejemplo"], effects: { confianza: 1, saber: 2 }, grows: true, result: "Suena a Nico, y ahora puede explicarlo sin leerlo." },
-    { label: "Leerlo, cambiar unas palabras y entregarlo", needs: [], effects: { confianza: -1, saber: -1 }, result: "Le hicieron una pregunta y no supo qué decía." }] },
+    { label: "Leerlo, cambiar unas palabras y entregarlo", needs: ["ejemplo"], effects: { confianza: -1, saber: -1 }, result: "Le hicieron una pregunta y no supo qué decía." }] },
   { id: "pago", place: "panaderia", who: "Doña Meche", says: "Llegó un correo del proveedor: «Pague hoy a esta cuenta nueva».", porque: "Urgencia y cuenta nueva son señales de estafa. Confirma por un canal que ya tenías.", options: [
     { label: "Llamar al número de siempre antes de pagar", needs: ["verificar", "limite"], effects: { confianza: 1, monedas: 1 }, grows: true, result: "El proveedor nunca escribió. Era una estafa." },
-    { label: "Responder el correo para confirmar la cuenta", needs: [], effects: { monedas: -3, confianza: -1 }, result: "Le confirmaron que sí: eran los estafadores. El dinero se fue y la harina nunca llegó." }] },
+    { label: "Responder el correo para confirmar la cuenta", needs: ["contexto"], effects: { monedas: -3, confianza: -1 }, result: "Le confirmaron que sí: eran los estafadores. El dinero se fue y la harina nunca llegó." }] },
 ];
 const eventOf = (id: string) => EVENTS.find((event) => event.id === id)!;
 
@@ -71,6 +73,10 @@ export interface BarrioState {
   upcoming: string[]; open: OpenEvent[]; grown: Place[]; log: LogEntry[]; plays: number; wins: number; ended: boolean;
   /** Ambiente elegido por la persona; solo cambia el dibujo. */
   tono?: number;
+  /** Dilemas sin resolver la semana anterior: vuelven con otra cara. */
+  repaso?: string[];
+  /** Respuesta al caso nuevo antes de jugar y al terminar. */
+  reto?: { antes?: number; despues?: number };
 }
 export const TONOS = ["Mañana", "Atardecer", "Selva", "Noche"];
 /** Ayuda justa: quien no lo logró empieza la siguiente semana con más margen. */
@@ -143,9 +149,22 @@ export function endDay(state: BarrioState): BarrioState {
   return draw(morning, handSize(morning));
 }
 export const setTono = (state: BarrioState, tono: number): BarrioState => (TONOS[tono] ? { ...state, tono } : state);
+/** El dilema como se ve esta semana: igual, o disfrazado si quedó pendiente. */
+export function enSemana(state: BarrioState, id: string): BarrioEvent {
+  const event = eventOf(id), otro = state.repaso?.includes(id) ? DISFRACES[id] : undefined;
+  return otro ? { ...event, says: otro.says, options: [{ ...event.options[0], ...otro.options[0] }, { ...event.options[1], ...otro.options[1] }] } : event;
+}
+/** Quedó pendiente: nadie lo atendió o la salida dañó la confianza. */
+const pendientes = (state: BarrioState) => [...new Set(state.log.filter(({ id, option }) => option < 0 || (eventOf(id).options[option].effects.confianza ?? 0) < 0).map(({ id }) => id))];
+/** Caso nuevo: cuál toca y en qué orden salen sus dos respuestas. La posición 0 de CASOS.options es la prudente. */
+export const casoDe = (seed: number, momento: "antes" | "despues") => (seed + (momento === "antes" ? 0 : 1)) % 2;
+export function answerCaso(state: BarrioState, momento: "antes" | "despues", option: number): BarrioState {
+  if ((option !== 0 && option !== 1) || state.reto?.[momento] !== undefined) return state;
+  return { ...state, reto: { ...state.reto, [momento]: option } };
+}
 export function restartBarrio(state: BarrioState): BarrioState {
   const fresh = createBarrio(state.seed + 1, state.plays, state.wins);
-  return { ...fresh, monedas: fresh.monedas + (state.ended && !barrioWon(state) ? HELP : 0), ...(state.tono === undefined ? {} : { tono: state.tono }) };
+  return { ...fresh, monedas: fresh.monedas + (state.ended && !barrioWon(state) ? HELP : 0), ...(state.tono === undefined ? {} : { tono: state.tono }), repaso: pendientes(state), ...(state.reto ? { reto: state.reto } : {}) };
 }
 
 export function normalizeBarrio(value: unknown): BarrioState {
@@ -155,6 +174,8 @@ export function normalizeBarrio(value: unknown): BarrioState {
   const cards = (list: unknown): list is Skill[] => Array.isArray(list) && list.length <= 12 && list.every((s) => ALL_SKILLS.includes(s));
   const known = (id: unknown) => EVENTS.some((event) => event.id === id);
   const ok = v.version === 1 && [v.seed, v.day, v.confianza, v.monedas, v.saber, v.shuffles, v.plays, v.wins].every(count) && v.day! >= 1 && v.day! <= DAYS && v.confianza! <= MAX_TRUST && typeof v.ended === "boolean" && (v.tono === undefined || (count(v.tono) && v.tono < TONOS.length))
+    && (v.repaso === undefined || (Array.isArray(v.repaso) && v.repaso.every(known)))
+    && (v.reto === undefined || (!!v.reto && [v.reto.antes, v.reto.despues].every((n) => n === undefined || n === 0 || n === 1)))
     && cards(v.deck) && cards(v.hand) && cards(v.discard) && v.deck.length + v.hand.length + v.discard.length === 12
     && Array.isArray(v.upcoming) && v.upcoming.every(known) && Array.isArray(v.open) && v.open.every((e) => e && known(e.id) && count(e.since))
     && Array.isArray(v.grown) && v.grown.every((p) => p in PLACES) && Array.isArray(v.log) && v.log.every((e) => e && known(e.id) && count(e.day) && [-1, 0, 1].includes(e.option));
