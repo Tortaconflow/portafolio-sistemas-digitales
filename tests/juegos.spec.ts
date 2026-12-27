@@ -84,6 +84,17 @@ test("Barrio Raíz: al tocar un vecino su pregunta no queda bajo el menú", asyn
   await expect.poll(async () => await floor() - await bottom(".barrio-resultado .aprende-btn")).toBeGreaterThan(0);
 });
 
+test("Barrio Raíz: el caso de antes se ve al llegar y al contestarlo queda el barrio a la vista", async ({ page }) => {
+  await ready(page, "barrio");
+  const floor = await page.evaluate(() => { const nav = document.querySelector(".aprende-space-nav")!; return getComputedStyle(nav).position === "fixed" ? nav.getBoundingClientRect().top : innerHeight; });
+  const bottom = (selector: string) => page.locator(selector).last().evaluate((el) => el.getBoundingClientRect().bottom);
+  await expect.poll(async () => floor - await bottom(".barrio-caso button")).toBeGreaterThan(0);
+  await page.locator(".barrio-caso button").first().click();
+  await expect(page.locator(".barrio-caso")).toHaveCount(0);
+  await expect(page.locator(".barrio")).toBeFocused();
+  await expect.poll(async () => floor - await bottom(".barrio-globo")).toBeGreaterThan(0);
+});
+
 test("Barrio Raíz: cada ambiente tiñe los edificios con un filtro del dibujo", async ({ page }) => {
   await ready(page, "barrio");
   // Safari ignora los filtros CSS dentro de un SVG; el tinte tiene que ser un <filter> al que apunte cada pieza.

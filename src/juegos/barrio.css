@@ -146,8 +146,19 @@
 .barrio-postal figcaption { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
 .barrio-postal p:empty { display:none; }
 .barrio-caso { margin-bottom:20px; padding:18px; border:3px solid #22343f; border-radius:22px; background:#fffdf6; color:#22343f; }
+.barrio:focus { outline:none; }
 .barrio-caso h3 { margin:0 0 8px; font-size:1.15rem; }
 .aprende-app .barrio-caso p { margin:0 0 12px; font-weight:600; }
 .barrio-caso div { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:8px; }
 .barrio-caso button { min-height:48px; padding:10px 16px; border:2px solid #22343f; border-radius:13px; background:#fff; color:#22343f; font-weight:700 !important; }
 .barrio-caso ul { display:grid; gap:8px; margin:0; padding:0; list-style:none; }
+/* En celular el caso cabe entero sobre el menú y deja asomar el barrio. */
+@media (max-width:640px) {
+  .juego:has(> .barrio) .juego-head { position:relative; }
+  .juego:has(> .barrio) .juego-sonido { position:absolute; top:22px; right:0; }
+  .juego > .barrio-caso { margin-bottom:12px; padding:12px; }
+  .juego > .barrio-caso h3 { margin-bottom:4px; font-size:1rem; letter-spacing:-.01em; }
+  .aprende-app .juego > .barrio-caso p { margin-bottom:8px; font-size:.95rem; line-height:1.4; }
+  .juego > .barrio-caso div { grid-template-columns:1fr 1fr; }
+  .juego > .barrio-caso button { padding:8px; font-size:.875rem; line-height:1.3; }
+}
