@@ -92,6 +92,23 @@ export function AprendeZeroJourney({ state, onChange, onSave }: {
           <h4>Llévate un acuerdo que puedas explicar</h4>
           <p>Puede ser real o imaginado. Escribe qué aportas, qué necesitas a cambio, cuántas horas aceptas y qué queda fuera.</p>
           <p className="aprende-fine">{ending.nextStep}</p>
+
+          <details className="cero-rules cero-agreement-guide">
+            <summary>Necesito ayuda para escribir mi acuerdo</summary>
+            <p>Una propuesta clara no obliga a nadie hasta que ambas personas confirmen sus condiciones. Puedes usar esta guía y cambiarla con tus palabras.</p>
+            <ol>
+              <li>¿Qué aportarás y cómo sabrán que está terminado?</li>
+              <li>¿Qué recibirás a cambio y quién lo confirmará?</li>
+              <li>¿Cuánto tiempo necesitas y cuándo revisarían la entrega?</li>
+              <li>¿Qué no incluye y qué harás si cambian las condiciones?</li>
+            </ol>
+            <button type="button" className="aprende-btn aprende-btn--secondary" disabled={Boolean(state.reflection.trim())} onClick={() => {
+              if (state.reflection.trim()) return;
+              onChange({ ...state, reflection: ["Yo aportaría: ", "Recibiría a cambio: ", "Tiempo y fecha de revisión: ", "Límites y cambios por confirmar: "].join(String.fromCharCode(10)) });
+              setNotice("");
+            }}>Usar guía de acuerdo</button>
+            {state.reflection.trim() && <p className="aprende-fine">Tu borrador ya tiene contenido; la guía no lo reemplazará. Puedes copiar las preguntas que te sirvan.</p>}
+          </details>
           <div className="aprende-field"><label htmlFor="cero-juego-acuerdo">Mi acuerdo de prueba</label><textarea id="cero-juego-acuerdo" value={state.reflection} maxLength={10000} onChange={(event) => { onChange({ ...state, reflection: event.target.value }); setNotice(""); }} placeholder="Puedo aportar… A cambio necesito… Dedicaré hasta… horas. Este acuerdo no incluye… Lo revisaríamos…" /></div>
           <div className="aprende-actions"><button type="button" className="aprende-btn" disabled={!state.reflection.trim()} onClick={save}>Guardar mi acuerdo</button><button type="button" className="aprende-btn aprende-btn--secondary" disabled={!state.reflection.trim()} onClick={() => downloadAprendeText("cidiks-mi-acuerdo.txt", agreementText(state))}>Descargar mi acuerdo</button></div>
           <p role="status">{notice}</p>
