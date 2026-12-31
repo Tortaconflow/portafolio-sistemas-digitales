@@ -24,7 +24,19 @@ npm run build
 npm run preview
 ```
 
-`dist/` contiene el build. `vite preview` sirve únicamente para revisar localmente, no es un servidor de producción.
+`dist/` contiene el build estático genérico (compatible con Hostinger, Cloudflare Pages, Netlify, GitHub Pages o cualquier servidor HTTP estático). `vite preview` sirve únicamente para revisar localmente, no es un servidor de producción.
+
+## CÍDIKS Origins V45 (`/origins/`)
+
+La experiencia interactiva **CÍDIKS Origins V45** se compila en `dist/origins/` (`src/origins/`) con rutas relativas (`../assets/`, `./`) para funcionar tanto en la raíz del dominio (`https://reilycastro.com/origins/`) como bajo un subdirectorio estático:
+
+- **Escenas 3D unificadas (`three@0.188.0`)**: la Aldea (`src/origins/aldea.ts`) y el Templo 3D (`src/origins/temple45.ts`, cargado bajo demanda) comparten una única instancia de `three` en el bundle.
+- **V45 PBR Temple Material Pack (`public/origins/textures/` y `public/origins/showcase/`)**:
+  - Texturas WebP `1024²` primarias (`v45_albedo_1024.webp`, `v45_normal_1024.webp`, `v45_roughness_1024.webp`, `v45_ao_1024.webp`).
+  - Respaldo ligero/portátil `512²` WebP (`v45_*_512.webp`) seleccionado automáticamente en dispositivos o viewports compactos, ante error de carga de canal o con `?tex=512` (y `?tex=1024` para forzar alta resolución).
+  - Panel de exhibición v2 dentro del diálogo del Templo (`cidiks_v45_pbr_showcase_v2.png`, `cidiks_v45_pbr_ocaso_v2.jpg` y `metrics_v45_pbr.json`).
+- **Portafolio `archive33` y limpieza de memoria**: `public/origins/archive33.json` y `public/origins/origins-data.json` se cargan bajo demanda; al cerrar el modal o llamar `window.releasePortfolio()`, se cancela cualquier descarga activa y se limpia `iframe.srcdoc` reemplazando los nodos `<iframe>` para liberar memoria sin retener documentos desconectados.
+- **CSP en Apache (`public/.htaccess`)**: conserva intacta la política estricta para las páginas principales e incluye un bloque condicional `<If "%{REQUEST_URI} =~ m#^/origins/#">` para autorizar `iframe.srcdoc` (`frame-src 'self' data: blob:`, `script-src`/`style-src 'self' 'unsafe-inline'`, `media-src 'self' data: blob:`).
 
 ## Editar el contenido
 
@@ -55,11 +67,20 @@ WhatsApp tiene una URL configurada en `src/content.ts`; su recepción real debe 
 Consulta `PENDIENTES.md` y ejecuta:
 
 ```sh
+npm run build
 npm run check:release
 npm run check:evolution
+npm run check:advisor
+npm run check:hybrid
+npm run check:origins
+npm run test:browser
 ```
 
-Este control comprueba los campos que implementa `scripts/check-release.ts`; pasó con el dominio final y los datos configurados. No sustituye la verificación externa de permisos, enlaces ni recepción de canales de contacto. `content.seo.allowIndexing` está activo para el dominio final; el build emite `index, follow`, `robots.txt` permite rastreo y se genera `sitemap.xml` con el dominio y las once URLs editoriales. La versión publicada se verificó contra los hashes del build el 29 de septiembre de 2026. La indexación efectiva en buscadores requiere seguimiento por separado.
+- `check:release`, `check:evolution`, `check:advisor` y `check:hybrid` validan metadatos, enlaces, privacidad de analítica, `.htaccess` y pruebas unitarias.
+- `check:origins` verifica los hashes SHA-256 de las 8 texturas WebP (`1024²` y `512²`), los activos de exhibición v2, `archive33.json`, `origins-data.json` y la portabilidad de rutas relativas en `dist/origins/`.
+- `test:browser` ejecuta la suite Playwright completa (incluyendo WebGL PBR, fallback `512²`, CSP y liberación de memoria de `releasePortfolio()` en `tests/origins.spec.ts`).
+
+Este control comprueba los campos que implementan los scripts en `scripts/` y `tests/`; pasó con el dominio final y los datos configurados. No sustituye la verificación externa de permisos, enlaces ni recepción de canales de contacto. `content.seo.allowIndexing` está activo para el dominio final; el build emite `index, follow`, `robots.txt` permite rastreo y se genera `sitemap.xml` con el dominio, las rutas editoriales y `/origins/`. La versión publicada se verificó contra los hashes del build el 29 de septiembre de 2026. La indexación efectiva en buscadores requiere seguimiento por separado.
 
 ## Publicación en Hostinger
 

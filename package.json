@@ -11,6 +11,7 @@
     "check:evolution": "node --experimental-strip-types scripts/check-evolution.ts",
     "check:advisor": "node --experimental-strip-types scripts/check-advisor.ts && node --experimental-strip-types scripts/check-advisor-integration.ts",
     "check:hybrid": "node --experimental-strip-types --test tests/unit/*.test.ts",
+    "check:origins": "node --experimental-strip-types scripts/check-origins.ts",
     "eval:chat": "node --experimental-strip-types --env-file-if-exists=scripts/chat-eval/.env scripts/chat-eval/run.ts",
     "test:browser": "playwright test"
   },
@@ -19,7 +20,8 @@
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@fontsource/space-grotesk": "^5.3.0",
     "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react-dom": "^19.3.0",
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
@@ -27,6 +29,7 @@
     "@types/node": "^22.20.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "0.188.0",
     "@vitejs/plugin-react": "^6.1.1",
     "typescript": "^7.0.2",
     "vite": "^8.3.8"
