@@ -19,6 +19,9 @@ AddType video/mp4 .mp4
     Header always set Content-Security-Policy "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; frame-src https://challenges.cloudflare.com; form-action 'self'; script-src 'self' https://www.googletagmanager.com https://challenges.cloudflare.com 'sha256-Z50z0pmtHM22/ozkWFlSqf5nI+cmCpDE9qLbe7b1cYg=' 'sha256-JrCilgFsZ7iJdeShkG40g60H/b8yMYWiMKbMPnimB1w='; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com https://cidiks-ia-advisor.reilyvica.workers.dev https://challenges.cloudflare.com; upgrade-insecure-requests"
     Header set Cache-Control "no-cache"
   </FilesMatch>
+  <If "%{REQUEST_URI} =~ m#^/origins/#">
+    Header always set Content-Security-Policy "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; frame-src 'self' data: blob:; form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; upgrade-insecure-requests"
+  </If>
   <FilesMatch "\.(woff2?|css|js)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>

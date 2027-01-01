@@ -15,6 +15,7 @@ import {
   communityRouteIssues,
 } from "./src/comunidad.ts";
 import { communityResourceIssues } from "./src/comunidad-recursos.ts";
+import { renderOriginsDocument } from "./src/origins/template.ts";
 const escapeHtml = (s: string) =>
   s.replace(
     /[&<>"']/g,
@@ -48,6 +49,11 @@ export default defineConfig({
           type: "chunk",
           id: fileURLToPath(new URL("./src/comunidad-entry.ts", import.meta.url)),
           name: "comunidad",
+        });
+        this.emitFile({
+          type: "chunk",
+          id: fileURLToPath(new URL("./src/origins/entry.ts", import.meta.url)),
+          name: "origins",
         });
       },
       transformIndexHtml(html) {
@@ -178,6 +184,14 @@ export default defineConfig({
           : [];
         if (!communityScript || !communityStyles.length)
           throw new Error("Community assets missing");
+        const originsScript = Object.values(bundle).find(
+          (item) => item.type === "chunk" && item.isEntry && item.name === "origins",
+        );
+        const originsCss = originsScript
+          ? stylesFor(originsScript.fileName)
+          : [];
+        if (!originsScript || !originsCss.length)
+          throw new Error("Origins assets missing");
         // Sin esto el navegador descubre cada módulo hasta leer el anterior.
         const communityModules = new Set<string>();
         const collectModules = (file: string) => {
@@ -375,6 +389,14 @@ export default defineConfig({
         });
         this.emitFile({
           type: "asset",
+          fileName: "origins/index.html",
+          source: renderOriginsDocument({
+            jsSrc: "../" + originsScript.fileName,
+            cssHrefs: originsCss.map((c) => "../" + c.fileName),
+          }),
+        });
+        this.emitFile({
+          type: "asset",
           fileName: "robots.txt",
           source: `User-agent: *\n${ready ? "Allow: /" : "Disallow: /"}\n${ready && domain ? `Sitemap: ${domain}/sitemap.xml\n` : ""}`,
         });
@@ -382,10 +404,21 @@ export default defineConfig({
           this.emitFile({
             type: "asset",
             fileName: "sitemap.xml",
-            source: `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/", ...pages.map((page) => page.path), content.advisor.path, COMMUNITY_PAGE.path, PRIVACY_PAGE.path].map((path) => `<url><loc>${escapeHtml(domain + path)}</loc><lastmod>${path === content.advisor.path ? "2026-10-10" : path === COMMUNITY_PAGE.path ? COMMUNITY_PAGE.lastmod : path === PRIVACY_PAGE.path ? PRIVACY_PAGE.updated : lastmod}</lastmod></url>`).join("")}</urlset>`,
+            source: `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/", ...pages.map((page) => page.path), content.advisor.path, COMMUNITY_PAGE.path, "/origins/", PRIVACY_PAGE.path].map((path) => `<url><loc>${escapeHtml(domain + path)}</loc><lastmod>${path === content.advisor.path ? "2026-10-10" : path === COMMUNITY_PAGE.path ? COMMUNITY_PAGE.lastmod : path === "/origins/" ? "2026-12-31" : path === PRIVACY_PAGE.path ? PRIVACY_PAGE.updated : lastmod}</lastmod></url>`).join("")}</urlset>`,
           });
       },
     },
   ],
+  experimental: {
+    renderBuiltUrl(_filename, { hostId, hostType }) {
+      if (
+        (hostType === "js" || hostType === "css") &&
+        (hostId.includes("origins") || hostId.includes("temple45"))
+      ) {
+        return { relative: true };
+      }
+      return undefined;
+    },
+  },
   build: { sourcemap: false },
 });

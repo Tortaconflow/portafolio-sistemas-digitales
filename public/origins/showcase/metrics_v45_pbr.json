@@ -1,0 +1,78 @@
+{
+  "project": "CIDIKS Origins V45 PBR Material Pack",
+  "gpu_name": "Tesla T4",
+  "pytorch_version": "2.14.1+cu130",
+  "seed": 45,
+  "benchmark_2048": {
+    "gpu_median_ms": 70.76,
+    "gpu_runs_ms": [
+      70.89,
+      70.76,
+      70.91,
+      68.65,
+      68.74
+    ],
+    "cpu_median_ms": 3231.26,
+    "cpu_runs_ms": [
+      2778.23,
+      3288.81,
+      3231.26
+    ],
+    "speedup_x": 45.67
+  },
+  "generation_4096_gpu_ms": 318.65,
+  "webp_totals_bytes": {
+    "pack_1024": 1112752,
+    "pack_512": 303720
+  },
+  "files": {
+    "v45_albedo_1024.webp": {
+      "bytes": 186978,
+      "sha256": "2ba87834bdf7c5506a5c5cb784174f78447ac4953bb3fa0eecbd55f1af2ebeaf",
+      "resolution": 1024,
+      "quality": 84
+    },
+    "v45_albedo_512.webp": {
+      "bytes": 54088,
+      "sha256": "5cfe412239fe3abdb9d7d2ab3b6d2f63306690b52607283835082cdae0ce4a71",
+      "resolution": 512,
+      "quality": 82
+    },
+    "v45_normal_1024.webp": {
+      "bytes": 499628,
+      "sha256": "75c395d7610b2bb7be3f9c17ced43a78352537b65b2038919c675e1dc9108469",
+      "resolution": 1024,
+      "quality": 84
+    },
+    "v45_normal_512.webp": {
+      "bytes": 110632,
+      "sha256": "a3ec37c2643f4ae8009bb5c463c76a75abc52397f6ceb836f039cb9caeffe9bc",
+      "resolution": 512,
+      "quality": 82
+    },
+    "v45_roughness_1024.webp": {
+      "bytes": 116624,
+      "sha256": "65d94a3fa6a9e2f2d12a7794d2ffb7f7e2f5cd9ece731355a83f26249ff19c4e",
+      "resolution": 1024,
+      "quality": 84
+    },
+    "v45_roughness_512.webp": {
+      "bytes": 43592,
+      "sha256": "e2ab8364aeea328a4fe30e999216840121fb6c5b05f9ecde616228175cf20f8f",
+      "resolution": 512,
+      "quality": 82
+    },
+    "v45_ao_1024.webp": {
+      "bytes": 309522,
+      "sha256": "4bf3dfb7d18431b5e08f68e7be8da883bce99ae9b63868d44d3f3d82bb128cf0",
+      "resolution": 1024,
+      "quality": 84
+    },
+    "v45_ao_512.webp": {
+      "bytes": 95408,
+      "sha256": "938c6258e798d0ed4d169101642ddb56ede7f9b307540df84354723af1941b95",
+      "resolution": 512,
+      "quality": 82
+    }
+  }
+}
