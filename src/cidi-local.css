@@ -1,0 +1,43 @@
+/* CIDI-LOCAL-PANEL: scoped to Comunidad home; no shared site styles changed. */
+.aprende[data-ap-page="inicio"] .ap-cidi-wrap { margin-block: 24px 4px; }
+.aprende[data-ap-page="inicio"] .ap-cidi-local { color: #173f43; border: 1px solid #b1d8d7; border-radius: 22px; background: linear-gradient(130deg,#f7fdfb,#e8f6f7); box-shadow: 0 12px 32px -22px #387779; overflow: hidden; }
+.ap-cidi-local .ap-cidi-summary { display: flex; align-items: center; gap: 15px; padding: 18px 22px; cursor: pointer; list-style: none; }
+.ap-cidi-local .ap-cidi-summary::-webkit-details-marker { display: none; }
+.ap-cidi-local .ap-cidi-summary::marker { content: ""; }
+.ap-cidi-local .ap-cidi-summary img { display: block; width: 72px; height: 72px; object-fit: contain; flex: none; border-radius: 16px; }
+.ap-cidi-local .ap-cidi-heading { display: grid; flex: 1; min-width: 0; gap: 2px; line-height: 1.45; font-size: 15px; }
+.ap-cidi-local .ap-cidi-heading strong { font: 700 clamp(20px,3vw,27px)/1.2 var(--ap-title,system-ui); }
+.ap-cidi-local .ap-cidi-kicker { font-size: 10px; letter-spacing: .09em; font-weight: 700; color: #326769; }
+.ap-cidi-local .ap-cidi-chevron::after { content: "+"; font-size: 27px; font-weight: 400; }
+.ap-cidi-local[open] .ap-cidi-chevron::after { content: "−"; }
+.ap-cidi-local .ap-cidi-content { padding: 16px 22px 22px; border-top: 1px solid #c7e4e2; }
+.ap-cidi-local .ap-cidi-note { font-size: 14px; margin: 0 0 14px; color: #416062; }
+.ap-cidi-local .ap-cidi-suggestions,.ap-cidi-local .ap-cidi-routes { display: flex; gap: 8px; flex-wrap: wrap; }
+.ap-cidi-local .ap-cidi-suggestions button,.ap-cidi-local .ap-cidi-reset { color: #20575a; border: 1px solid #a8cfcf; background: #fff; border-radius: 12px; min-height: 44px; padding: 8px 12px; font: 600 14px/1.35 system-ui,sans-serif; cursor: pointer; }
+.ap-cidi-local .ap-cidi-suggestions button:hover,.ap-cidi-local .ap-cidi-reset:hover { background: #dff4ef; }
+.ap-cidi-local .ap-cidi-history { display: grid; gap: 10px; margin: 14px 0; }
+.ap-cidi-local .ap-cidi-history:empty { display: none; }
+.ap-cidi-local .ap-cidi-message { background: white; border: 1px solid #d4e8e5; border-radius: 15px; padding: 12px 14px; font-size: 15px; overflow-wrap: anywhere; }
+.ap-cidi-local .ap-cidi-message--user { background: #dff3ee; margin-left: 12%; }
+.ap-cidi-local .ap-cidi-message--cidi { margin-right: 12%; }
+.ap-cidi-local .ap-cidi-message strong { color: #20575a; font-size: 13px; }
+.ap-cidi-local .ap-cidi-message p { margin: 4px 0 0; }
+.ap-cidi-local .ap-cidi-form { margin-top: 16px; }
+.ap-cidi-local .ap-cidi-form label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+.ap-cidi-local .ap-cidi-input-row { display: flex; gap: 8px; }
+.ap-cidi-local input { min-width: 0; flex: 1; min-height: 52px; color: #173f43; background: white; border: 1px solid #8cbbba; border-radius: 13px; padding: 12px; font: 16px/1.35 system-ui,sans-serif; }
+.ap-cidi-local .ap-button { background: #20575a; border-color: #20575a; color: white; }
+.ap-cidi-local .ap-button:hover { background: #164347; border-color: #164347; }
+.ap-cidi-local .ap-cidi-actions { margin-top: 10px; }
+.ap-cidi-local .ap-cidi-routes { margin-top: 16px; padding-top: 14px; border-top: 1px solid #c7e4e2; font-size: 14px; align-items: center; }
+.ap-cidi-local .ap-cidi-routes strong { flex-basis: 100%; }
+.ap-cidi-local .ap-cidi-routes a { color: #20575a; padding: 8px 10px; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; }
+.ap-cidi-local :is(summary,button,a,input):focus-visible { outline: 3px solid #176c80; outline-offset: 3px; }
+@media(max-width: 480px) {
+  .ap-cidi-local .ap-cidi-summary { padding: 14px; gap: 10px; }
+  .ap-cidi-local .ap-cidi-summary img { width: 54px; height: 54px; }
+  .ap-cidi-local .ap-cidi-content { padding: 14px; }
+  .ap-cidi-local .ap-cidi-input-row { flex-wrap: wrap; }
+  .ap-cidi-local .ap-cidi-input-row input { flex-basis: 100%; }
+  .ap-cidi-local .ap-cidi-input-row button { width: 100%; }
+}
