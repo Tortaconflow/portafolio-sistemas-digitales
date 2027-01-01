@@ -36,7 +36,7 @@ export function renderOriginsDocument({
 <body><a class="skip" href="#evidence">Saltar a proyectos</a>
 <div class="experience" id="experience">
 <header class="top"><a class="brand" href="#cover"><img class="mark" src="${BRAND_MARK_DATA_URI}" alt=""><span>CÍDIKS <small>ORIGINS</small></span></a>
-<nav class="mainnav" aria-label="Principal"><a href="#cover">Inicio</a><button id="explore">Aldea 3D</button><a href="#evidence">Proyectos</a><a id="portfolio" href="#stage">Portafolio</a></nav>
+<nav class="mainnav" aria-label="Principal"><a href="../" aria-label="Volver al sitio principal de Cídiks">← Cídiks</a><a href="#cover">Inicio</a><button id="explore">Aldea 3D</button><a href="#evidence">Proyectos</a><a id="portfolio" href="#stage">Portafolio</a></nav>
 <div class="top-right"><button id="motion" aria-pressed="false">Pausar</button><button id="sound" aria-expanded="false" aria-controls="mix"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Sonido</button></div>
 <section id="mix" hidden aria-label="Mezclador de sonido"><div class="mix-head"><strong>Paisaje sonoro</strong><button id="mute">Silenciar</button></div>
 <label><input type="checkbox" id="musicOn"> Música <input type="range" min="0" max="100" value="35" id="musicLevel" aria-label="Volumen de música"></label>

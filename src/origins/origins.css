@@ -193,7 +193,7 @@ background:linear-gradient(174deg,#fff 0%,#c9fff4 27%,#96f6da 48%,#52dcbd 51%,#8
 
 #open43{position:absolute;z-index:6;top:52%;right:13%;border:1px solid #defef2ad;background:rgba(0,48,62,.8);color:#fff;border-radius:30px;backdrop-filter:blur(22px);box-shadow:inset 0 1px 2px #fff9,0 0 24px #18f3bf49;font:600 14px system-ui;padding:12px 18px;cursor:pointer;min-height:44px}
 #cover:not([data-scene="0"]) #open43,#cover.cinematic #open43{display:none}
-@media(max-width:700px){#open43{right:12px;top:35%;padding:9px 12px;font-size:12px}}
+@media(max-width:700px){#open43{left:50%;right:auto;transform:translateX(-50%);top:40%;padding:10px 18px;font-size:13px;white-space:nowrap;box-shadow:inset 0 1px 2px #fff9,0 8px 28px #00242499,0 0 22px #18f3bf44}}
 #temple43{width:min(97vw,1060px);height:auto!important;max-height:95dvh;overflow:auto;padding:0;margin:auto;background:#052b2d;color:#e7fff4;border:1px solid #c2ffee70;border-radius:24px;box-shadow:0 24px 80px #001919bb;box-sizing:border-box;color-scheme:dark;font:15px system-ui}
 #temple43[open]{display:block;height:fit-content!important}#temple43::backdrop{background:#002529bb;backdrop-filter:blur(14px)}
 #temple43 header{position:static;background:linear-gradient(160deg,#a3e4cd30,transparent);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 22px}
