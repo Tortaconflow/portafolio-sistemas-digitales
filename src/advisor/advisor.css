@@ -73,7 +73,7 @@
 .advisor .advisor-reference-card > p { margin-top: 0; }
 .advisor .advisor-reference-card ul { margin: 0 0 12px; padding-left: 18px; }
 .advisor .advisor-reference-card .advisor-reference-meta { margin-top: auto; color: var(--muted, #57625b); font-size: 12px; }
-.advisor .advisor-reference-card > a { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 8px; color: var(--action, #244c3b); font-weight: 600; line-height: 1.6; flex-wrap: wrap; gap: 4px; }
+.advisor .advisor-reference-card > a { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 8px; color: var(--action, #244c3b); font-weight: 600; line-height: 1.6; flex-wrap: wrap; gap: 4px; overflow-wrap: anywhere; }
 .advisor .advisor-reference-card .advisor-choice { margin-top: 8px; }
 .advisor .advisor-reference-entry,
 .advisor .advisor-user-reference { padding: 20px; border: 1px solid var(--line, #ded8cb); border-radius: 8px; }
@@ -190,13 +190,19 @@
   border-color: var(--accent, #244C3B);
   background: rgba(36, 76, 59, 0.05);
 }
+.quick-option:focus-visible,
+.quick-path-btn:focus-visible,
+.quick-deepen-actions a:focus-visible {
+  outline: 2px solid var(--action, #244c3b);
+  outline-offset: 3px;
+}
 .quick-option.is-selected {
   border-color: var(--accent, #244C3B);
   background: rgba(36, 76, 59, 0.1);
 }
 .quick-option span {
   font-size: 0.9rem;
-  opacity: 0.82;
+  color: var(--muted, #57625b);
 }
 .quick-footer {
   display: flex;

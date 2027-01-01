@@ -31,6 +31,12 @@ body.knowledge-page, body:has(main > .view-return) {
   .knowledge-page .editorial-header nav { flex-wrap:nowrap; justify-content:space-between; gap:10px; }
   .knowledge-page .editorial-header nav a.editorial-nav-cta { position:absolute; right:0; top:14px; white-space:nowrap; }
 }
+@media (max-width:420px) {
+  .knowledge-page .editorial-header .brand { gap:8px; }
+  .knowledge-page .editorial-header .cidiks-symbol { width:32px; height:32px; flex-basis:32px; }
+  .knowledge-page .editorial-header .cidiks-wordmark { width:72px; height:28px; }
+  .knowledge-page .editorial-header .brand small { font-size:10px; }
+}
 
 /* ---------- Texto legible ---------- */
 main[data-portfolio] .eyebrow, .case-evidence-wrap .eyebrow { font-size:11px; letter-spacing:.08em; }
@@ -139,9 +145,16 @@ main[data-portfolio] .raiz-roll-heading .raiz-roll-count { margin:0; font:600 14
 @keyframes cambia { from { transform:translateY(10px); } }
 @keyframes sube { from { translate:0 26px; } to { translate:0 0; } }
 @media (max-width:374px) {
-  .knowledge-page .editorial-header nav { gap:4px; }
+  .knowledge-page .editorial-header nav { flex-wrap:wrap; gap:2px 8px; }
   .knowledge-page .editorial-header nav a { font-size:12px; letter-spacing:-.02em; }
-  .knowledge-page .editorial-header nav a.editorial-nav-cta { padding-inline:10px; }
+  .knowledge-page .editorial-header nav a.editorial-nav-cta { font-size:11px; padding-inline:10px; }
+}
+.editorial-header :is(a, button):focus-visible,
+.editorial-footer :is(a, button):focus-visible,
+footer.container :is(a, button):focus-visible,
+.aero-footer-journeys a:focus-visible {
+  outline:3px solid var(--action, #075879);
+  outline-offset:3px;
 }
 
 /* ---------- Inicio: elegir, retomar y ver planes ---------- */

@@ -1,6 +1,5 @@
 import { flushSync } from "react-dom";
 import { ServiceTray } from "./ServiceTray";
-import { PricingSection } from "./PricingSection";
 import { buildWhatsAppUrl } from "./contact-utils";
 import { transition } from "./transitions";
 import { Dive } from "./Dive.tsx";
@@ -8,8 +7,6 @@ import { PortfolioBrand } from "./PortfolioBrand.tsx";
 import { initAdaptiveQuality } from "./quality.ts";
 import { track } from "./analytics";
 import { OriginSection } from "./HomeJourney";
-import { CaseEvidence } from "./CaseEvidence";
-import { Contact } from "./Contact";
 import { RaizHome } from "./RaizHome";
 import { FloatingAssistant } from "./components/FloatingAssistant";
 import { useSectionEvent } from "./section-events";
@@ -25,7 +22,16 @@ import {
   type ReactNode,
 } from "react";
 
-// Lazy load below-the-fold modules to minimize initial hero bundle
+// Lazy load below-the-fold and secondary view modules to minimize initial hero bundle
+const PricingSection = lazy(() =>
+  import("./PricingSection").then((m) => ({ default: m.PricingSection })),
+);
+const CaseEvidence = lazy(() =>
+  import("./CaseEvidence").then((m) => ({ default: m.CaseEvidence })),
+);
+const Contact = lazy(() =>
+  import("./Contact").then((m) => ({ default: m.Contact })),
+);
 const EngineeringLab = lazy(() => import("./EngineeringLab"));
 const ParaisoCaseStudy = lazy(() =>
   import("./ParaisoCaseStudy").then((m) => ({ default: m.ParaisoCaseStudy })),
@@ -394,7 +400,15 @@ function CaseDialog({
               <li key={x}>{x}</li>
             ))}
           </ul>
-          <CaseEvidence key={project.id} id={project.id} />
+          <Suspense
+            fallback={
+              <p role="status" className="small muted">
+                Cargando decisiones y evidencia…
+              </p>
+            }
+          >
+            <CaseEvidence key={project.id} id={project.id} />
+          </Suspense>
           {project.gallery?.length ? (
             <ProjectGallery key={project.id} items={project.gallery} />
           ) : null}
@@ -1179,13 +1193,25 @@ export function App() {
         </section>
         )}
         {view === "servicios" && servicePanel === "precios" && (
-        <PricingSection
-          hidden={false}
-          planIndex={planIndex}
-          onPlan={setPlanIndex}
-          needs={c.services.items.filter((item) => wanted.includes(item.slug)).map((item) => item.title)}
-          onInterest={setInterest}
-        />
+          <Suspense
+            fallback={
+              <div
+                className="container lazy-placeholder placeholder-diagnostic"
+                role="status"
+              >
+                <div className="lazy-placeholder-indicator" aria-hidden="true" />
+                <span>Cargando opciones de inversión…</span>
+              </div>
+            }
+          >
+            <PricingSection
+              hidden={false}
+              planIndex={planIndex}
+              onPlan={setPlanIndex}
+              needs={c.services.items.filter((item) => wanted.includes(item.slug)).map((item) => item.title)}
+              onInterest={setInterest}
+            />
+          </Suspense>
         )}
         {view === "servicios" && servicePanel === "proceso" && (
           <Suspense fallback={<p role="status">Cargando prácticas…</p>}>
@@ -1268,7 +1294,19 @@ export function App() {
         </section>
         )}
         {view === "perfil" && profilePanel === "contacto" && (
-          <Contact interest={interest} />
+          <Suspense
+            fallback={
+              <div
+                className="container lazy-placeholder placeholder-diagnostic"
+                role="status"
+              >
+                <div className="lazy-placeholder-indicator" aria-hidden="true" />
+                <span>Cargando formulario de contacto…</span>
+              </div>
+            }
+          >
+            <Contact interest={interest} />
+          </Suspense>
         )}
         {view !== "inicio" && <aside className="container aero-next-path" aria-label="Continúa tu recorrido en CÍDIKS">
           <p className="eyebrow">Un mismo ecosistema · CÍDIKS</p>
@@ -1306,6 +1344,12 @@ export function App() {
         )}
       </main>
       <footer className="container">
+        <nav className="aero-footer-journeys" aria-label="Explorar el ecosistema CÍDIKS">
+          <a href="/comunidad/">Comunidad</a>
+          <a href="/conocimiento/">Conocimiento</a>
+          <a href="/asesor-ia/">Asesor CÍDIKS</a>
+          <a href="/origins/">CÍDIKS Origins V45</a>
+        </nav>
         <div>
           <a href="#inicio" className="footer-name">
             {portfolio ? <PortfolioBrand /> : <>

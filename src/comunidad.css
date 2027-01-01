@@ -116,6 +116,8 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
+  box-sizing: border-box;
+  max-width: 100%;
   min-height: 46px;
   padding: 10px 18px;
   border-radius: 8px;
@@ -1653,6 +1655,7 @@
   font-size: 0.86rem;
   line-height: 1.5;
   color: var(--tl-texto);
+  overflow-wrap: break-word;
 }
 
 .taller-resource-audit {

@@ -1,10 +1,12 @@
-import { memo, useEffect, useRef } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { ensureReefSprites, fishClass } from "./reef.ts";
 import { Reeds } from "./Shoal.tsx";
 
 function DiveView({ home }: { home: boolean }) {
   const scene = useRef<HTMLDivElement>(null);
+  const [mounted, setMounted] = useState(false);
   useEffect(() => {
+    setMounted(true);
     ensureReefSprites();
     const el = scene.current!;
     const hero = home ? document.querySelector(".raiz-hero") : null;
@@ -135,26 +137,30 @@ function DiveView({ home }: { home: boolean }) {
       <div className="dive-scene">
         <div className="dive-shallows" />
         <div className="dive-garden" />
-        {[0, 1].map((i) => (
-          <div className="shore" key={i}>
-            <Reeds side={i} />
-            <span className="plankton" />
-            <span className={"scout fish-tile " + fishClass(1 + i)} />
-          </div>
-        ))}
-        <div className="dive-air">
-          {Array.from({ length: 8 }, (_, i) => (
-            <i
-              key={i}
-              style={{
-                left: ((i * 39) % 99) + "%",
-                top: ((i * 29) % 103) + "%",
-                width: 6 + ((i * 11) % 24) + "px",
-                animationDelay: -i * 1.83 + "s",
-              }}
-            />
-          ))}
-        </div>
+        {mounted && (
+          <>
+            {[0, 1].map((i) => (
+              <div className="shore" key={i}>
+                <Reeds side={i} />
+                <span className="plankton" />
+                <span className={"scout fish-tile " + fishClass(1 + i)} />
+              </div>
+            ))}
+            <div className="dive-air">
+              {Array.from({ length: 8 }, (_, i) => (
+                <i
+                  key={i}
+                  style={{
+                    left: ((i * 39) % 99) + "%",
+                    top: ((i * 29) % 103) + "%",
+                    width: 6 + ((i * 11) % 24) + "px",
+                    animationDelay: -i * 1.83 + "s",
+                  }}
+                />
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

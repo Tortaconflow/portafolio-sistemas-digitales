@@ -3,24 +3,117 @@ import { flushSync } from "react-dom";
 import { AprendeCamino, ShareButton } from "./AprendeCamino.tsx";
 import { labStatuses, readCamino, STATUS_LABEL } from "./aprende-camino.ts";
 import { transition } from "./transitions.ts";
-import { SiteFooter } from "./KnowledgePage.tsx";
+import { SiteFooter } from "./SiteChrome.tsx";
 import { AprendeAeroHero, AprendeHeader, AprendeIcon, AprendeRaizSignature } from "./AprendeAeroHero.tsx";
-import { CalleVivaSimulator, DEFAULT_CUADERNO_STATE, type CuadernoState } from "./ComunidadMission.tsx";
-import { COMMUNITY_MISSIONS } from "./comunidad-misiones.ts";
+import type { CuadernoState } from "./ComunidadMission.tsx";
 import { COMMUNITY_ROUTES } from "./comunidad.ts";
 import { TallerStoneBand } from "./ComunidadIllustrations.tsx";
-import { AI_CURRICULUM_MODULES, BRANDING_LAB, FOUNDER_GROWTH_LAB } from "./lab-simulator.ts";
-import { AprendeExplore, AprendeStrategy, AprendeZeroLab } from "./AprendePlayground.tsx";
-import { AprendeZeroJourney } from "./AprendeZeroJourney.tsx";
-import { normalizeZeroJourney } from "./aprende-zero-journey.ts";
-import { AprendeNotebook, downloadAprendeText } from "./AprendeNotebook.tsx";
+import { AprendeExplore } from "./AprendeExplore.tsx";
 import { AprendeResources } from "./AprendeResources.tsx";
-import { AprendeIALab } from "./AprendeIALab.tsx";
-import { normalizeIAState } from "./aprende-ia.ts";
-import { normalizeStrategyState, normalizeZeroState } from "./aprende-games.ts";
 import { APRENDE_STORAGE_KEY, createAprendeState, isAprendeState, loadAprendeState, mergeAprendeStates, previewAprendeImport, saveAprendeState, type AprendeState } from "./aprende-storage.ts";
 
 import { JuegosCatalog } from "./juegos/JuegosCatalog.tsx";
+
+const COMMUNITY_MISSION_IDS = ["86-me-gusta-0-pedidos", "costo-oculto-a-mano", "invisible-en-tu-colonia"] as const;
+
+function downloadAprendeText(filename: string, text: string, type = "text/plain;charset=utf-8") {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = document.createElement("a");
+  link.href = url; link.download = filename; document.body.appendChild(link); link.click(); link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function ScrollTargetOnMount() {
+  useEffect(() => {
+    const id = window.location.hash.replace(/^#/, "");
+    if (!id) return;
+    const frame = window.requestAnimationFrame(() => {
+      const target = document.getElementById(id);
+      if (target && !target.closest("[hidden]")) {
+        target.scrollIntoView({ block: "start" });
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+  return null;
+}
+
+const CalleVivaSimulator = lazy(() => import("./ComunidadMission.tsx").then((m) => ({ default: m.CalleVivaSimulator })));
+const MiCuadernoPanel = lazy(() => import("./ComunidadMission.tsx").then((m) => ({ default: m.MiCuadernoPanel })));
+const AprendeNotebook = lazy(() => import("./AprendeNotebook.tsx").then((m) => ({ default: m.AprendeNotebook })));
+
+const LazyZeroLab = lazy(async () => {
+  const [{ AprendeZeroJourney }, { normalizeZeroJourney }, { AprendeZeroLab }, { normalizeZeroState }] = await Promise.all([
+    import("./AprendeZeroJourney.tsx"),
+    import("./aprende-zero-journey.ts"),
+    import("./AprendePlayground.tsx"),
+    import("./aprende-games.ts"),
+  ]);
+  return {
+    default: ({ rawV2, rawLegacy, onChangeV2, onChangeLegacy, onSave }: {
+      rawV2: unknown;
+      rawLegacy: unknown;
+      onChangeV2: (next: unknown) => void;
+      onChangeLegacy: (next: unknown) => void;
+      onSave: (title: string, text: string) => boolean | void;
+    }) => (
+      <>
+        <AprendeZeroJourney state={normalizeZeroJourney(rawV2)} onChange={onChangeV2} onSave={onSave} />
+        {rawLegacy !== undefined && (
+          <details className="cero-legacy">
+            <summary>Tu partida anterior</summary>
+            <p>Conservamos tu recorrido y tus notas con sus reglas originales. Puedes retomarlo aquí; la nueva historia se guarda por separado.</p>
+            <AprendeZeroLab state={normalizeZeroState(rawLegacy)} onChange={onChangeLegacy} onSave={onSave} />
+          </details>
+        )}
+      </>
+    ),
+  };
+});
+
+const LazyStrategyLab = lazy(async () => {
+  const [{ AprendeStrategy }, { normalizeStrategyState }, { FOUNDER_GROWTH_LAB, BRANDING_LAB }] = await Promise.all([
+    import("./AprendePlayground.tsx"),
+    import("./aprende-games.ts"),
+    import("./lab-simulator.ts"),
+  ]);
+  return {
+    default: ({ lab, raw, onChange, onSave }: {
+      lab: "fundador" | "branding";
+      raw: unknown;
+      onChange: (next: unknown) => void;
+      onSave: (title: string, text: string) => boolean | void;
+    }) => {
+      const scenario = lab === "fundador" ? FOUNDER_GROWTH_LAB : BRANDING_LAB;
+      return <AprendeStrategy scenario={scenario} state={normalizeStrategyState(raw, scenario.decisions.map((d) => d.id))} onChange={onChange} onSave={onSave} />;
+    },
+  };
+});
+
+const LazyIALabSection = lazy(async () => {
+  const [{ AprendeIALab }, { normalizeIAState }, { AI_CURRICULUM_MODULES }] = await Promise.all([
+    import("./AprendeIALab.tsx"),
+    import("./aprende-ia.ts"),
+    import("./lab-simulator.ts"),
+  ]);
+  return {
+    default: ({ raw, onChange, onSaveEvidence, onDownloadEvidence }: {
+      raw: unknown;
+      onChange: (next: unknown) => void;
+      onSaveEvidence: (title: string, text: string) => boolean | void;
+      onDownloadEvidence: (title: string, text: string) => void;
+    }) => (
+      <>
+        <AprendeIALab state={normalizeIAState(raw)} onChange={onChange} onSaveEvidence={onSaveEvidence} onDownloadEvidence={onDownloadEvidence} />
+        <details className="aprende-curriculum">
+          <summary>Cómo seguirá esta especialización</summary>
+          <p>La primera práctica está disponible. Los siguientes niveles son el mapa de desarrollo; todavía no son cursos completos ni una acreditación.</p>
+          <ol>{AI_CURRICULUM_MODULES.map((module) => <li key={module.step}><strong>{module.title}</strong><p>{module.focus}</p></li>)}</ol>
+        </details>
+      </>
+    ),
+  };
+});
 
 const CanalesGame = lazy(() => import("./juegos/CanalesGame.tsx"));
 const PeticionGame = lazy(() => import("./juegos/PeticionGame.tsx"));
@@ -134,7 +227,7 @@ export function ComunidadPage() {
     if (!ready || !window.location.hash) return;
     const frame = window.requestAnimationFrame(() => {
       const target = document.getElementById(window.location.hash.slice(1));
-      target?.scrollIntoView({ block: "start" });
+      if (target && !target.closest("[hidden]")) target.scrollIntoView({ block: "start" });
     });
     return () => window.cancelAnimationFrame(frame);
   }, [ready, location]);
@@ -154,13 +247,13 @@ export function ComunidadPage() {
   const setActivity = (id: string, value: unknown) => update((prev) => ({ ...prev, activities: { ...prev.activities, [id]: value } }));
   const saveEvidence = (activityId: string, title: string, text: string): boolean => update((prev) => ({ ...prev, evidence: [...prev.evidence, { id: newId("trabajo"), activityId, title, text, createdAt: new Date().toISOString() }] }));
   const updateCuaderno = (updater: (prev: CuadernoState) => CuadernoState) => { update((prev) => ({ ...prev, cuaderno: updater(prev.cuaderno) })); };
-  const resetCuaderno = () => update((prev) => ({ ...prev, activityArchives: [...prev.activityArchives, { id: newId("cuaderno"), activityId: "calle-viva", data: prev.cuaderno, source: "Reinicio solicitado; versión anterior conservada", archivedAt: new Date().toISOString() }], cuaderno: { ...DEFAULT_CUADERNO_STATE, missions: {}, readGuides: [], completedSteps: [] } }));
+  const resetCuaderno = () => update((prev) => ({ ...prev, activityArchives: [...prev.activityArchives, { id: newId("cuaderno"), activityId: "calle-viva", data: prev.cuaderno, source: "Reinicio solicitado; versión anterior conservada", archivedAt: new Date().toISOString() }], cuaderno: { ...createAprendeState().cuaderno, missions: {}, readGuides: [], completedSteps: [] } }));
   const acceptImport = (text: string) => {
     const candidate = previewAprendeImport(text, stateRef.current);
     if (!candidate.ok) return { ok: false, error: candidate.error };
     return persist(candidate.state, false);
   };
-  const solved = COMMUNITY_MISSIONS.filter((mission) => state.cuaderno.missions[mission.id]?.solved).length;
+  const solved = COMMUNITY_MISSION_IDS.filter((id) => state.cuaderno.missions[id]?.solved).length;
   const isHidden = (space: Space) => ready && location.space !== space;
   const camino = readCamino(state);
   const labStatus = labStatuses(state);
@@ -189,21 +282,23 @@ export function ComunidadPage() {
         {ready && location.lab && <a href="#laboratorios" className="aprende-back-link">Elegir otro laboratorio</a>}
         {GAME_IDS.map((game) => {
           const Game = GAMES[game];
-          return <div id={`juego-${game}`} key={game} hidden={location.lab !== game}>{ready && location.lab === game && <Suspense fallback={<p role="status" className="juego-cargando">Preparando el juego…</p>}><Game value={state.activities[`juego-${game}`]} onChange={(next) => setActivity(`juego-${game}`, next)} onSave={(title, text) => saveEvidence(`juego-${game}`, title, text)} /></Suspense>}</div>;
+          return <div id={`juego-${game}`} key={game} hidden={location.lab !== game}>{ready && location.lab === game && <Suspense fallback={<p role="status" className="juego-cargando">Preparando el juego…</p>}><Game value={state.activities[`juego-${game}`]} onChange={(next) => setActivity(`juego-${game}`, next)} onSave={(title, text) => saveEvidence(`juego-${game}`, title, text)} /><ScrollTargetOnMount /></Suspense>}</div>;
         })}
         <div id="lab-empezar-cero" hidden={ready && location.lab !== "cero"}>
-          <AprendeZeroJourney state={normalizeZeroJourney(state.activities["empezar-cero-v2"])} onChange={(next) => setActivity("empezar-cero-v2", next)} onSave={(title, text) => saveEvidence("empezar-cero", title, text)} />
-          {state.activities["empezar-cero"] !== undefined && <details className="cero-legacy"><summary>Tu partida anterior</summary><p>Conservamos tu recorrido y tus notas con sus reglas originales. Puedes retomarlo aquí; la nueva historia se guarda por separado.</p><AprendeZeroLab state={normalizeZeroState(state.activities["empezar-cero"])} onChange={(next) => setActivity("empezar-cero", next)} onSave={(title, text) => saveEvidence("empezar-cero", title, text)} /></details>}
+          {ready && location.lab === "cero" && <Suspense fallback={<p role="status" className="juego-cargando">Preparando el laboratorio…</p>}><LazyZeroLab rawV2={state.activities["empezar-cero-v2"]} rawLegacy={state.activities["empezar-cero"]} onChangeV2={(next) => setActivity("empezar-cero-v2", next)} onChangeLegacy={(next) => setActivity("empezar-cero", next)} onSave={(title, text) => saveEvidence("empezar-cero", title, text)} /><ScrollTargetOnMount /></Suspense>}
         </div>
-        <div id="calle-viva" hidden={ready && location.lab !== "calle"}><h2>La Calle Viva: pon a prueba tu criterio</h2><p className="aprende-case-label">Tres casos ficticios con consecuencias ilustrativas. Conservamos las prácticas que ya hiciste.</p><CalleVivaSimulator cuaderno={state.cuaderno} onUpdateCuaderno={updateCuaderno} /></div>
-        <div id="lab-fundador" hidden={ready && location.lab !== "fundador"}><AprendeStrategy scenario={FOUNDER_GROWTH_LAB} state={normalizeStrategyState(state.activities["fundador"], FOUNDER_GROWTH_LAB.decisions.map((d) => d.id))} onChange={(next) => setActivity("fundador", next)} onSave={(title, text) => saveEvidence("fundador", title, text)} /></div>
-        <div id="lab-branding" hidden={ready && location.lab !== "branding"}><AprendeStrategy scenario={BRANDING_LAB} state={normalizeStrategyState(state.activities["branding"], BRANDING_LAB.decisions.map((d) => d.id))} onChange={(next) => setActivity("branding", next)} onSave={(title, text) => saveEvidence("branding", title, text)} /></div>
+        <div id="calle-viva" hidden={ready && location.lab !== "calle"}><h2>La Calle Viva: pon a prueba tu criterio</h2><p className="aprende-case-label">Tres casos ficticios con consecuencias ilustrativas. Conservamos las prácticas que ya hiciste.</p>{ready && location.lab === "calle" && <Suspense fallback={<p role="status" className="juego-cargando">Preparando La Calle Viva…</p>}><CalleVivaSimulator cuaderno={state.cuaderno} onUpdateCuaderno={updateCuaderno} /><ScrollTargetOnMount /></Suspense>}</div>
+        <div id="lab-fundador" hidden={ready && location.lab !== "fundador"}>{ready && location.lab === "fundador" && <Suspense fallback={<p role="status" className="juego-cargando">Preparando el laboratorio…</p>}><LazyStrategyLab lab="fundador" raw={state.activities["fundador"]} onChange={(next) => setActivity("fundador", next)} onSave={(title, text) => saveEvidence("fundador", title, text)} /><ScrollTargetOnMount /></Suspense>}</div>
+        <div id="lab-branding" hidden={ready && location.lab !== "branding"}>{ready && location.lab === "branding" && <Suspense fallback={<p role="status" className="juego-cargando">Preparando el laboratorio…</p>}><LazyStrategyLab lab="branding" raw={state.activities["branding"]} onChange={(next) => setActivity("branding", next)} onSave={(title, text) => saveEvidence("branding", title, text)} /><ScrollTargetOnMount /></Suspense>}</div>
       </section>
       <section id="academia" className="container aprende-space" hidden={isHidden("academia")} aria-labelledby="academia-heading"><div className="aprende-section-heading"><div><p className="aprende-kicker">Academia IA</p><h2 id="academia-heading">Usar IA también es aprender a decidir.</h2></div><p>Empieza por verificar una respuesta. Después aplica el criterio a un caso distinto.</p></div><nav className="aprende-subnav" aria-label="Dentro de Academia"><a href="#academia" aria-current={!location.resources ? "page" : undefined}>IA con criterio</a><a href="#rutas-aprendizaje" aria-current={location.resources ? "page" : undefined}>Rutas y cursos gratuitos</a></nav>
-        <div hidden={ready && location.resources}><AprendeIALab state={normalizeIAState(state.activities["ia-criterio-v1"])} onChange={(next) => setActivity("ia-criterio-v1", next)} onSaveEvidence={(title, text) => saveEvidence("ia-criterio-v1", title, text)} onDownloadEvidence={(title, text) => downloadAprendeText("cidiks-ficha-ia.txt", `${title}\n\n${text}`)} /><details className="aprende-curriculum"><summary>Cómo seguirá esta especialización</summary><p>La primera práctica está disponible. Los siguientes niveles son el mapa de desarrollo; todavía no son cursos completos ni una acreditación.</p><ol>{AI_CURRICULUM_MODULES.map((module) => <li key={module.step}><strong>{module.title}</strong><p>{module.focus}</p></li>)}</ol></details><JuegosCatalog place="academia" statuses={labStatus} activities={state.activities} /></div>
+        <div hidden={ready && location.resources}>{ready && location.space === "academia" && !location.resources && <Suspense fallback={<p role="status" className="juego-cargando">Preparando la práctica de IA…</p>}><LazyIALabSection raw={state.activities["ia-criterio-v1"]} onChange={(next) => setActivity("ia-criterio-v1", next)} onSaveEvidence={(title, text) => saveEvidence("ia-criterio-v1", title, text)} onDownloadEvidence={(title, text) => downloadAprendeText("cidiks-ficha-ia.txt", `${title}\n\n${text}`)} /><ScrollTargetOnMount /></Suspense>}<JuegosCatalog place="academia" statuses={labStatus} activities={state.activities} /></div>
         <div hidden={ready && !location.resources}><AprendeResources cuaderno={state.cuaderno} updateCuaderno={updateCuaderno} /></div>
       </section>
-      <div id="mi-espacio" className="container aprende-space" hidden={isHidden("mi-espacio")}><AprendeNotebook state={state} onUpdate={update} onSaveEvidence={(title, text) => saveEvidence("trabajo-libre", title, text)} onImport={acceptImport} onNavigate={navigate} onUpdateCuaderno={updateCuaderno} onResetCuaderno={resetCuaderno} /></div>
+      <div id="mi-espacio" className="container aprende-space" hidden={isHidden("mi-espacio")}>
+        {ready && location.space === "mi-espacio" && <Suspense fallback={<p role="status" className="juego-cargando">Preparando tu espacio…</p>}><AprendeNotebook state={state} onUpdate={update} onSaveEvidence={(title, text) => saveEvidence("trabajo-libre", title, text)} onImport={acceptImport} onNavigate={navigate} /><ScrollTargetOnMount /></Suspense>}
+        <div id="mi-cuaderno" className="aprende-section"><h3>Mi Cuaderno de Taller</h3><p>Conserva las rutas, lecturas y pasos que ya habías marcado en La Calle Viva.</p>{ready && location.space === "mi-espacio" && <Suspense fallback={<p role="status">Preparando tu cuaderno…</p>}><MiCuadernoPanel cuaderno={state.cuaderno} onUpdateCuaderno={updateCuaderno} onResetCuaderno={resetCuaderno} /><ScrollTargetOnMount /></Suspense>}</div>
+      </div>
       <section className="container aprende-community-close"><div><p className="aprende-kicker">Conocimiento que circula</p><h2>Lo que aprendes puede ayudar a alguien más.</h2><p>Comparte una idea, ofrece un intercambio justo o explica lo que descubriste. Participar no te obliga a comprar ni a entregar tus datos.</p><div className="aprende-actions"><ShareButton label="Invitar a alguien a un reto" title="Un reto para pensar juntos" text="Tienes $0 y diez horas. ¿Qué harías? Prueba este reto gratuito y cuéntame qué decidiste." hash="#lab-empezar-cero" /><a href="/conocimiento/">Visitar la Sala de Lectura <span aria-hidden="true">↗</span></a></div></div><AprendeRaizSignature /></section><TallerStoneBand />
     </main><SiteFooter />
   </div>;

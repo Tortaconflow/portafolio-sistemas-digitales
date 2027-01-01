@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import { EXPLORE_CARDS } from "./lab-explore.ts";
 import { MAX_BACKUP_BYTES, createAprendeBackup, previewAprendeImport, type AprendeImportPreview, type AprendeState } from "./aprende-storage.ts";
 import { ShareButton } from "./AprendeCamino.tsx";
-import { MiCuadernoPanel, type CuadernoState } from "./ComunidadMission.tsx";
 
 export function downloadAprendeText(filename: string, text: string, type = "text/plain;charset=utf-8") {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -11,14 +10,12 @@ export function downloadAprendeText(filename: string, text: string, type = "text
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function AprendeNotebook({ state, onUpdate, onSaveEvidence, onImport, onNavigate, onUpdateCuaderno, onResetCuaderno }: {
+export function AprendeNotebook({ state, onUpdate, onSaveEvidence, onImport, onNavigate }: {
   state: AprendeState;
   onUpdate: (updater: (prev: AprendeState) => AprendeState) => void;
   onSaveEvidence: (title: string, text: string) => boolean | void;
   onImport: (text: string) => { ok: boolean; error?: string };
   onNavigate: (hash: string) => void;
-  onUpdateCuaderno: (updater: (prev: CuadernoState) => CuadernoState) => void;
-  onResetCuaderno: () => void;
 }) {
   const [preview, setPreview] = useState<AprendeImportPreview | null>(null);
   const [importText, setImportText] = useState("");
@@ -67,6 +64,5 @@ export function AprendeNotebook({ state, onUpdate, onSaveEvidence, onImport, onN
       {preview?.ok && <div className="aprende-import-preview" aria-label="Vista previa del respaldo"><h4>Revisa antes de combinar</h4><p>{fileName}</p><ul><li>{preview.summary.notes} notas y {preview.summary.savedCards} ideas guardadas.</li><li>{preview.summary.evidence} trabajos y {preview.summary.activities} prácticas.</li><li>{preview.summary.snapshots} copias de versiones anteriores.</li></ul>{preview.warnings.map((warning) => <p key={warning}>{warning}</p>)}<div className="aprende-actions"><button className="aprende-btn" type="button" onClick={acceptImport}>Combinar con mi cuaderno</button><button className="aprende-btn aprende-btn--secondary" type="button" onClick={() => { setPreview(null); setImportText(""); setMessage("Importación cancelada. Tu cuaderno no cambió."); }}>Cancelar importación</button></div></div>}
     </section>
     {(state.archivedNotes.length > 0 || state.activityArchives.length > 0 || state.legacySnapshots.length > 0 || state.savedResources.length > 0) && <details className="aprende-history"><summary>Historial recuperado y versiones conservadas</summary>{state.archivedNotes.map((note) => <article className="aprende-paper" key={note.id}><h4>{note.title}</h4><p className="aprende-preline">{note.text}</p></article>)}{state.savedResources.map((item, i) => <p key={`${item.id}-${i}`}><strong>{item.title}</strong> · {item.institution} · Guardado en una versión anterior.</p>)}<p>{state.activityArchives.length} versiones de prácticas y {state.legacySnapshots.length} copias originales están incluidas en el respaldo.</p>{state.activityArchives.map((item) => <details key={item.id}><summary>Ver práctica conservada: {item.activityId}</summary><pre className="aprende-json">{JSON.stringify(item.data, null, 2)}</pre></details>)}</details>}
-    <div id="mi-cuaderno" className="aprende-section"><h3>Mi Cuaderno de Taller</h3><p>Conserva las rutas, lecturas y pasos que ya habías marcado en La Calle Viva.</p><MiCuadernoPanel cuaderno={state.cuaderno} onUpdateCuaderno={onUpdateCuaderno} onResetCuaderno={onResetCuaderno} /></div>
   </section>;
 }

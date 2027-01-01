@@ -75,6 +75,9 @@ main :is(section, nav)[id] { scroll-margin-top: 100px; }
 
 /* Áreas táctiles cómodas en celular */
 .footer-name, a.inline-link[href="#contacto"] { display: inline-flex; align-items: center; min-height: 44px; }
+.gallery-filters button { min-height: 44px; }
+.gallery-filters button:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+.project-bottom { flex-wrap: wrap; }
 
 /* En celular, el primer precio debe asomar en la primera pantalla. */
 @media (max-width: 600px) {

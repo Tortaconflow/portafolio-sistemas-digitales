@@ -1,6 +1,5 @@
 import { STATUS_LABEL, type CaminoStatus, type LabId } from "../aprende-camino.ts";
 
-import { BarrioScene } from "./BarrioWorld.tsx";
 import { routeStops } from "./ruta.ts";
 import { Gota } from "./shared.tsx";
 
@@ -40,7 +39,7 @@ export function JuegosCatalog({ statuses, place, activities }: { place: "explora
   const done = AI.filter((id) => statuses[id] === "recorrido").length;
   return <section className="juegos" aria-labelledby={`juegos-${place}`}>
     <div className="juegos-intro"><h2 id={`juegos-${place}`}>Domina la IA jugando</h2><p>Ayuda a un barrio entero o practica una habilidad a la vez. Sin registro y a tu ritmo.</p></div>
-    <a className="juegos-grande" href="#juego-barrio"><BarrioScene still grown={["panaderia", "taller", "escuela", "salon", "parque"]} /><span><small>El juego grande</small><strong>Barrio Raíz</strong><span>Siete días, doce dilemas y una mano de cartas para que tus vecinos usen bien la IA.</span><b>{statuses.barrio === "en-curso" ? "Continuar la semana" : statuses.barrio === "recorrido" ? "Vivir otra semana" : "Entrar al barrio"}</b></span></a>
+    <a className="juegos-grande" href="#juego-barrio"><img src="/aprende/barrio-escena.webp" width={820} height={560} alt="" aria-hidden="true" className="barrio-escena" decoding="async" /><span><small>El juego grande</small><strong>Barrio Raíz</strong><span>Siete días, doce dilemas y una mano de cartas para que tus vecinos usen bien la IA.</span><b>{statuses.barrio === "en-curso" ? "Continuar la semana" : statuses.barrio === "recorrido" ? "Vivir otra semana" : "Entrar al barrio"}</b></span></a>
     <a className="juegos-rapido" href="#juego-destellos"><Gota size={64} /><span><strong>Cinco destellos</strong><span>¿Tienes un minuto? Cinco situaciones con IA y tú decides qué hacer.</span></span><b>{statuses.destellos === "nuevo" ? "Jugar cinco" : "Otros cinco"}</b></a>
     {place !== "academia" && <Ruta activities={activities} />}
     <h3 className="juegos-otros">Practica una habilidad{done > 0 ? ` · ${done} de 4` : ""}</h3>

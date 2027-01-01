@@ -23,7 +23,7 @@
 .aprende-app .aprende-icon { width: 22px; height: 22px; flex: 0 0 22px; vertical-align: middle; }
 .aprende-app .aprende-kicker { color: #366576; }
 .aprende-app :is(a, button, input, textarea, select, summary):focus-visible { outline: 3px solid #174e78 !important; outline-offset: 4px; }
-.aprende-app .aprende-btn { gap: 9px; background: #14608b; border-color: #14608b; border-radius: 13px; box-shadow: inset 0 1px 0 #ffffff30, 0 4px 12px #0d6d9120; }
+.aprende-app .aprende-btn { box-sizing: border-box; max-width: 100%; gap: 9px; background: #14608b; border-color: #14608b; border-radius: 13px; box-shadow: inset 0 1px 0 #ffffff30, 0 4px 12px #0d6d9120; }
 .aprende-app .aprende-btn:hover { background: #0e4e74; border-color: #0e4e74; box-shadow: 0 6px 14px #0d6d9129; }
 .aprende-app .aprende-btn--secondary { background: #ffffffdb; color: #164d6a !important; border-color: #98bccf; box-shadow: inset 0 1px 0 #fff, 0 3px 10px #2d6a8610; }
 .aprende-app .aprende-btn--secondary:hover { background: #e5f5fd; border-color: #5089a8; }

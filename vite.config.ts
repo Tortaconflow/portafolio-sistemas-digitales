@@ -3,7 +3,8 @@ import react from "@vitejs/plugin-react";
 import { createElement } from "react";
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { fileURLToPath } from "node:url";
-import { KnowledgePage, StaticHome } from "./src/KnowledgePage.tsx";
+import { KnowledgePage } from "./src/KnowledgePage.tsx";
+import { StaticHome } from "./src/StaticHome.tsx";
 import { EDUCATION_ARTICLES } from "./src/education.ts";
 import { content, isWebUrl, releaseIssues } from "./src/content.ts";
 import { NotFoundPage, PRIVACY_PAGE, PrivacyPage } from "./src/PrivacyPage.tsx";
@@ -192,6 +193,18 @@ export default defineConfig({
           : [];
         if (!originsScript || !originsCss.length)
           throw new Error("Origins assets missing");
+        for (const [fileName, asset] of Object.entries(bundle)) {
+          if (asset.type === "asset" && /(?:^|\/)origins-[^/]+\.css$/.test(fileName)) {
+            const text =
+              typeof asset.source === "string"
+                ? asset.source
+                : Buffer.from(asset.source).toString("utf8");
+            asset.source = text.replace(
+              /url\((["']?)\/origins\/plates\//g,
+              "url($1../origins/plates/",
+            );
+          }
+        }
         // Sin esto el navegador descubre cada módulo hasta leer el anterior.
         const communityModules = new Set<string>();
         const collectModules = (file: string) => {
@@ -371,11 +384,12 @@ export default defineConfig({
         const plainPage = (head: string, body: string) =>
           `<!doctype html><html lang="es-MX"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#244C3B"><link rel="icon" type="image/png" href="/brand/aero/icon.png">${head}${cssFiles.map((css) => `<link rel="stylesheet" href="/${css.fileName}">`).join("")}</head><body class="knowledge-page plain-page">${body}</body></html>`;
         const privacyUrl = domain + PRIVACY_PAGE.path;
+        const privacyImage = domain ? escapeHtml(domain + content.seo.image) : "";
         this.emitFile({
           type: "asset",
           fileName: PRIVACY_PAGE.path.slice(1) + "index.html",
           source: plainPage(
-            `<title>${escapeHtml(PRIVACY_PAGE.title)}</title><meta name="description" content="${escapeHtml(PRIVACY_PAGE.description)}"><meta name="robots" content="${ready ? "index, follow" : "noindex, nofollow"}"><link rel="canonical" href="${escapeHtml(privacyUrl)}">${socialTags(PRIVACY_PAGE.title, PRIVACY_PAGE.description, privacyUrl)}`,
+            `<title>${escapeHtml(PRIVACY_PAGE.title)}</title><meta name="description" content="${escapeHtml(PRIVACY_PAGE.description)}"><meta name="robots" content="${ready ? "index, follow" : "noindex, nofollow"}"><link rel="canonical" href="${escapeHtml(privacyUrl)}"><meta property="og:type" content="website"><meta property="og:locale" content="es_MX">${socialTags(PRIVACY_PAGE.title, PRIVACY_PAGE.description, privacyUrl)}<meta name="twitter:card" content="summary_large_image">${privacyImage ? `<meta property="og:image" content="${privacyImage}"><meta name="twitter:image" content="${privacyImage}">` : ""}`,
             renderToStaticMarkup(createElement(PrivacyPage)),
           ),
         });
@@ -413,12 +427,32 @@ export default defineConfig({
     renderBuiltUrl(_filename, { hostId, hostType }) {
       if (
         (hostType === "js" || hostType === "css") &&
-        (hostId.includes("origins") || hostId.includes("temple45"))
+        (hostId.includes("origins") ||
+          hostId.includes("aldea-scene") ||
+          hostId.includes("temple45"))
       ) {
         return { relative: true };
       }
       return undefined;
     },
   },
-  build: { sourcemap: false },
+  build: {
+    sourcemap: false,
+    rolldownOptions: {
+      output: {
+        manualChunks(moduleId) {
+          if (
+            /[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]/.test(
+              moduleId,
+            )
+          ) {
+            return "vendor-react";
+          }
+          if (/[\\/]node_modules[\\/]three[\\/]/.test(moduleId)) {
+            return "origins-three";
+          }
+        },
+      },
+    },
+  },
 });

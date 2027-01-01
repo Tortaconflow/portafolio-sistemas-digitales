@@ -1065,7 +1065,7 @@ textarea {
 }
 input::placeholder,
 textarea::placeholder {
-  color: #727b84;
+  color: #59616d;
 }
 .privacy {
   font-size: 10px;
@@ -1156,9 +1156,11 @@ footer p {
   font-size: 12px;
 }
 .footer-links a {
-  display: flex;
-  gap: 15px;
-  padding: 12px 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 10px;
+  padding: 8px 0;
 }
 .footer-bottom {
   flex-basis: 100%;
@@ -1175,6 +1177,10 @@ footer p {
 }
 .footer-bottom > a {
   font-size: 20px;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-grid;
+  place-items: center;
   padding: 8px;
 }
 .case-dialog {

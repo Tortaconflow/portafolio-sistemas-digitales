@@ -27,6 +27,7 @@ body:has(.aprende-app) { background:#e4fcff; }
 .aprende-paper > .aprende-btn { margin:0 8px 8px 0; }
 .aprende-share-notice { margin:4px 0 0; font-size:.9rem; }
 .aprende-share-notice:empty { display:none; }
+.aprende-app .juego-cargando { padding:24px 0; color:#315c6e; font-weight:650; }
 .aprende-community-close .aprende-actions { gap:8px 20px; }
 .aprende-launch-card, .aprende-lab-card, .aprende-idea { transition:transform .22s ease, box-shadow .22s ease, border-color .2s ease; }
 @media (hover:hover) { :is(.aprende-launch-card,.aprende-lab-card):hover { transform:translateY(-4px); } }
@@ -38,7 +39,7 @@ body:has(.aprende-app) { background:#e4fcff; }
   .aprende-space-nav { position:fixed; z-index:40; inset:auto 0 0; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2px; padding:6px 6px calc(6px + env(safe-area-inset-bottom)); background:#fbfeff; border-top:1px solid #c4dce5; box-shadow:0 -6px 24px #0a4a6b1f; }
   .aprende-app .aprende-space-nav > a { flex-direction:column; justify-content:center; gap:3px; min-height:58px; padding:6px 2px; text-align:center; }
   .aprende-space-nav > a > .aprende-icon { width:24px; height:24px; flex-basis:24px; }
-  .aprende-app .aprende-space-nav a strong { font-size:.78rem; line-height:1.2; white-space:nowrap; }
+  .aprende-app .aprende-space-nav a strong { font-size:clamp(.68rem,3.4vw,.78rem); line-height:1.2; white-space:nowrap; }
   .aprende-app .taller-pulse { border-top:0; }
 
   .camino { margin-top:20px; padding:24px 20px; border-radius:22px; }

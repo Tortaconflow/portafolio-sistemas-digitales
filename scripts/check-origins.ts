@@ -137,7 +137,9 @@ function checkOriginsHtmlAndBundles(): void {
   }
 
   const assetFiles = readdirSync("dist/assets");
-  const originsChunks = assetFiles.filter((f) => /^(?:origins|temple45)-[A-Za-z0-9_-]+\.js$/.test(f));
+  const originsChunks = assetFiles.filter((f) =>
+    /^(?:origins|origins-three|temple45|aldea-scene)-[A-Za-z0-9_-]+\.js$/.test(f),
+  );
   assert.ok(
     originsChunks.some((f) => f.startsWith("origins-")),
     "Missing dist/assets/origins-*.js chunk",
@@ -148,6 +150,30 @@ function checkOriginsHtmlAndBundles(): void {
       !content.includes('"/assets/') && !content.includes("'/assets/"),
       `Chunk dist/assets/${chunkFile} contains root-anchored "/assets/" path (subpath portability broken)`,
     );
+  }
+
+  const originsCssFiles = assetFiles.filter((f) => /^origins-[A-Za-z0-9_-]+\.css$/.test(f));
+  assert.ok(originsCssFiles.length >= 1, "Missing dist/assets/origins-*.css stylesheet");
+  for (const cssFile of originsCssFiles) {
+    const css = readFileSync(join("dist/assets", cssFile), "utf8");
+    assert.ok(
+      !css.includes("data:image"),
+      `Stylesheet dist/assets/${cssFile} still contains embedded data:image base64`,
+    );
+    assert.ok(
+      !/url\(\s*["']?\/(?:origins|assets)\//i.test(css) &&
+        !css.includes('"/origins/') &&
+        !css.includes("'/origins/") &&
+        !css.includes('"/assets/') &&
+        !css.includes("'/assets/"),
+      `Stylesheet dist/assets/${cssFile} contains root-anchored /origins/ or /assets/ URL`,
+    );
+    for (const plateMatch of css.matchAll(/\.\.\/origins\/plates\/([A-Za-z0-9._-]+)/g)) {
+      const plateFile = plateMatch[1];
+      const distPlate = join("dist/origins/plates", plateFile);
+      assert.ok(existsSync(distPlate), `Referenced origins plate missing in dist: ${distPlate}`);
+      assert.ok(statSync(distPlate).size > 0, `Referenced origins plate is empty: ${distPlate}`);
+    }
   }
 }
 
