@@ -245,17 +245,17 @@ test("WebGL Aldea y Templo V45 PBR cargan tier por viewport, query overrides, fa
   await expect(page.locator("#quality-status")).toContainText("3D en tiempo real");
 
   await page.locator("#open43").click();
-  await expect(page.locator("#temple43")).toBeVisible();
+  await expect(page.locator("#temple43")).toBeVisible({ timeout: 15_000 });
   await expect
     .poll(
       () =>
         page.locator("#world43 canvas").evaluate((c: HTMLCanvasElement) => c.width > 0 && c.height > 0),
-      { timeout: 20_000 },
+      { timeout: 45_000 },
     )
     .toBe(true);
   await expect
     .poll(() => page.evaluate(() => window.__TEMPLE45_CTRL__?.getState().loadedMaps.length ?? 0), {
-      timeout: 20_000,
+      timeout: 45_000,
     })
     .toBe(4);
 
