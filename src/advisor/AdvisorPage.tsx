@@ -17,7 +17,7 @@ export function AdvisorPage() {
           <p className="advisor-lead">Dale forma a lo que tu negocio necesita.</p>
           <p>Cuéntanos qué quieres resolver, explora referencias y prepara un brief
             que puedas revisar antes de conversar con CÍDIKS.</p>
-          <p className="advisor-mode">Asesor guiado CÍDIKS · Diagnóstico paso a paso con reglas guiadas · Sin IA conectada</p>
+          <p className="advisor-mode">5 pasos guiados · Brief listo para WhatsApp · Sin IA conectada</p>
         </div>
         <nav className="aero-advisor-choices" aria-label="Otras formas de explorar CÍDIKS">
           <a href="/#servicios">Ver soluciones digitales</a>

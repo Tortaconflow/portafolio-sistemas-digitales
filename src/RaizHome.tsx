@@ -307,6 +307,44 @@ function RaizHomeView({ wanted = [], onToggle }: { wanted?: string[]; onToggle?:
       <div className="raiz-wrap"><a className="raiz-text-link" href="#ingenieria">Explorar seis casos de ingeniería aplicada <Arrow /></a></div>
 
       <Shoal level={5} />
+      <section className="raiz-origins-spotlight" aria-labelledby="raiz-origins-title">
+        <div className="raiz-wrap raiz-origins-card">
+          <div className="raiz-origins-copy">
+            <p className="raiz-label raiz-origins-kicker">Caso de estudio · Ingeniería en la nube</p>
+            <h2 id="raiz-origins-title">CÍDIKS Origins V45 PBR</h2>
+            <p className="raiz-origins-desc">
+              Generamos materiales PBR 4K (albedo, normal, roughness y oclusión) desde terminal con una
+              <strong> Tesla T4 en Google Colab</strong> y optimizamos la experiencia web para que cargue veloz en celular.
+            </p>
+            <ul className="raiz-origins-stats" aria-label="Métricas reales verificadas">
+              <li><strong>45.7×</strong><span>GPU vs CPU en 2K</span></li>
+              <li><strong>0.32 s</strong><span>4K completo en T4</span></li>
+              <li><strong>−92%</strong><span>peso de CSS inicial</span></li>
+              <li><strong>297 KB</strong><span>pack WebP ligero</span></li>
+            </ul>
+            <div className="raiz-origins-actions">
+              <a className="raiz-button raiz-origins-cta" href="/origins/">
+                Explorar templo 3D <span aria-hidden="true">→</span>
+              </a>
+              <a className="raiz-origins-secondary" href="/origins/showcase/metrics_v45_pbr.json" target="_blank" rel="noopener noreferrer">
+                Ver métricas reales <Arrow />
+              </a>
+            </div>
+          </div>
+          <div className="raiz-origins-media">
+            <img
+              src="/origins/showcase/cidiks_v45_pbr_ocaso_v2.jpg"
+              alt="Textura procedural de piedra caliza y musgo V45 PBR iluminada con luz de ocaso rasante"
+              width="1024"
+              height="1024"
+              loading="lazy"
+              decoding="async"
+            />
+            <span className="raiz-origins-badge">Seed 45 · ACES Filmic</span>
+          </div>
+        </div>
+      </section>
+
       <section id="aprende" className="raiz-community" aria-labelledby="raiz-learn">
         <div className="raiz-wrap raiz-community-layout">
           <div className="raiz-community-lead">
