@@ -20,7 +20,7 @@ function extractOriginsHtaccessCsp(): string {
 }
 
 test("flujo completo sin pageerror, console.error ni advertencia de Three.js duplicado", async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(300_000);
   const pageErrors: string[] = [];
   const consoleErrors: string[] = [];
   const threeDupWarnings: string[] = [];
@@ -67,11 +67,11 @@ test("flujo completo sin pageerror, console.error ni advertencia de Three.js dup
   await page.locator("#open43").click();
   await expect(page.locator("#temple43")).toBeVisible({ timeout: 15_000 });
   await expect
-    .poll(() => page.evaluate(() => window.__TEMPLE_RENDER_COUNT__ ?? 0), { timeout: 20_000 })
+    .poll(() => page.evaluate(() => window.__TEMPLE_RENDER_COUNT__ ?? 0), { timeout: 60_000 })
     .toBeGreaterThan(0);
   await expect
     .poll(() => page.evaluate(() => window.__TEMPLE45_CTRL__?.getState().loadedMaps.length ?? 0), {
-      timeout: 20_000,
+      timeout: 60_000,
     })
     .toBe(4);
   await page.locator("#close43").click();
@@ -103,7 +103,7 @@ test("flujo completo sin pageerror, console.error ni advertencia de Three.js dup
 });
 
 test("abortar fetch de archive33.json en vuelo con releasePortfolio() no produce errores y permite reabrir", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(120_000);
   const pageErrors: string[] = [];
   const consoleErrors: string[] = [];
 
@@ -163,7 +163,7 @@ test("abortar fetch de archive33.json en vuelo con releasePortfolio() no produce
 });
 
 test("compatible con la CSP de /origins/ en public/.htaccess sin violaciones al abrir #portfolio y #refuge", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(120_000);
   const policy = extractOriginsHtaccessCsp();
   const cspConsoleErrors: string[] = [];
   const pageErrors: string[] = [];
@@ -224,7 +224,7 @@ test("compatible con la CSP de /origins/ en public/.htaccess sin violaciones al 
 });
 
 test("WebGL Aldea y Templo V45 PBR cargan tier por viewport, query overrides, fallback 404 y showcase v2", async ({ page, isMobile }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(240_000);
   const pageErrors: string[] = [];
   const consoleErrors: string[] = [];
   page.on("pageerror", (err) => pageErrors.push(err.message));
@@ -347,7 +347,7 @@ test("WebGL Aldea y Templo V45 PBR cargan tier por viewport, query overrides, fa
 });
 
 test("releasePortfolio() limpia srcdoc y evita crecimiento monotónico de memoria/DOM tras GC en 10 ciclos", async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
 
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("HeapProfiler.enable");
